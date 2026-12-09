@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>El libro que perdió sus colores</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8693f"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="robots" content="noindex,nofollow"><style>#clave{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2vh;padding:max(14px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom));background:#f3e3c8 url(portada.webp) center/cover no-repeat;font-family:Nunito,sans-serif;color:#4a3028;text-align:center;transition:opacity .8s}#clave.fuera{opacity:0;pointer-events:none}#clave h1{font:400 clamp(30px,6.5vmin,54px)/1.05 Fondamento,Georgia,serif;margin:0;color:#7a3420;text-shadow:0 2px 0 #fff8e8,0 0 18px #fff6e0}#clave .sub{margin:0;font-weight:800;font-size:clamp(13px,2.4vmin,17px);color:#6a4a3a;text-shadow:0 0 10px #fff6e0}#clave img{height:clamp(110px,30vh,250px);filter:drop-shadow(0 6px 10px #5a3a2a40);animation:resp 4s ease-in-out infinite}@keyframes resp{50%{transform:translateY(-4px)}}#clave form{background:#fffaf0e6;border-radius:18px;padding:12px 16px;box-shadow:0 6px 20px #5a3a2a33;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:460px}#clave form p{width:100%;margin:0;font-size:14px}#clave input{font:16px Nunito,sans-serif;padding:10px 12px;border-radius:12px;border:1px solid #c9a98a;min-width:170px;background:#fff}#clave button{font:800 16px Nunito,sans-serif;padding:10px 18px;border-radius:12px;border:0;background:#c8693f;color:#fff;box-shadow:0 3px 0 #8f3f22}#clave .mal{color:#a3392b}@media (prefers-reduced-motion:reduce){#clave img{animation:none}}</style>
+<title>El libro que perdió sus colores</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8693f"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="robots" content="noindex,nofollow"><style>#clave{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2vh;padding:max(14px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom));background:#f3e3c8 url(portada.webp) center/cover no-repeat;font-family:Nunito,sans-serif;color:#4a3028;text-align:center;transition:opacity .8s}#clave.fuera{opacity:0;pointer-events:none}#clave,#clave *{-webkit-user-select:text;user-select:text;touch-action:manipulation;-webkit-touch-callout:default}#clave h1{font:400 clamp(30px,6.5vmin,54px)/1.05 Fondamento,Georgia,serif;margin:0;color:#7a3420;text-shadow:0 2px 0 #fff8e8,0 0 18px #fff6e0}#clave .sub{margin:0;font-weight:800;font-size:clamp(13px,2.4vmin,17px);color:#6a4a3a;text-shadow:0 0 10px #fff6e0}#clave img{height:clamp(110px,30vh,250px);filter:drop-shadow(0 6px 10px #5a3a2a40);animation:resp 4s ease-in-out infinite}@keyframes resp{50%{transform:translateY(-4px)}}#clave form{background:#fffaf0e6;border-radius:18px;padding:12px 16px;box-shadow:0 6px 20px #5a3a2a33;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:460px}#clave form p{width:100%;margin:0;font-size:14px}#clave input{font:16px Nunito,sans-serif;padding:10px 12px;border-radius:12px;border:1px solid #c9a98a;min-width:170px;background:#fff}#clave button{font:800 16px Nunito,sans-serif;padding:10px 18px;border-radius:12px;border:0;background:#c8693f;color:#fff;box-shadow:0 3px 0 #8f3f22}#clave .mal{color:#a3392b}@media (prefers-reduced-motion:reduce){#clave img{animation:none}}</style>
 <meta name="claude:search" content="Prototipo de juego de plataformas y puzles para el móvil con estética de acuarela y libro de cuentos. Dos hermanas princesas entran en un libro de cuentos desteñido y recorren un jardín de otoño: una revela caminos ocultos con su linterna y empuja macetas, y la otra planea con un diente de león. Se juega con botones táctiles y deslizando capas de papel con el dedo; cada puzle devuelve el color al paisaje.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fondamento&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
@@ -81,7 +81,7 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
 .skipb{position:absolute;z-index:3;right:max(18px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));font:inherit;font-size:12px;color:inherit;opacity:.5;background:none;border:0;padding:6px 8px;margin:-6px -8px;cursor:pointer}
 </style>
 </head>
-<body>
+<body><div id="clave"><h1>El libro que perdió sus colores</h1><p class="sub">Un cuento de Alba y Alejandra</p><img src="hermanas.webp" alt="Alba y Alejandra"><form><p>Escribe la palabra mágica para abrir el libro</p><input type="password" autocomplete="current-password" aria-label="Palabra mágica"><button>Abrir el libro</button><p class="mal" hidden>Esa no es. Prueba otra vez.</p></form></div><script>{const H="dc77489214f22ab63072a88a185fb66bf093d18405947886d1c8ce23785ba1a3",K="libro-clave",el=document.getElementById("clave");let ok=false;try{ok=localStorage.getItem(K)===H}catch(e){}if(!ok){el.hidden=false;for(const t of ["keydown","keyup"])el.addEventListener(t,e=>e.stopPropagation());let mus=false;const musica=()=>{if(mus||!window.Sonido)return;mus=true;try{Sonido.iniciar();Sonido.musica("desvan")}catch(_){}};el.addEventListener("pointerdown",e=>{musica();if(e.target.tagName==="INPUT")setTimeout(()=>e.target.focus(),0)});el.addEventListener("focusin",musica);const f=el.querySelector("form"),i=f.querySelector("input"),m=f.querySelector(".mal");f.onsubmit=async e=>{e.preventDefault();musica();const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(i.value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g,"")));const x=[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,"0")).join("");if(x===H){try{localStorage.setItem(K,H)}catch(_){}i.blur();el.classList.add("fuera");const g=document.getElementById("goC")||document.getElementById("go");if(g)g.click();setTimeout(()=>el.remove(),900)}else{m.hidden=false;i.select()}}}else el.remove()}</script>
 <canvas id="cv"></canvas>
 <div id="hud">
   <div class="t" id="lvt">El libro que perdió sus colores<small>Capítulo 1 · El jardín de otoño</small></div>
@@ -111,7 +111,8 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
 <div id="fade"></div><div id="dlg" class="off"><canvas id="dl" width="600" height="800"></canvas><canvas id="dr" width="600" height="800"></canvas><div class="rib" id="rib"></div><div class="strip"><p id="dprev"></p><p id="dtxt"></p><div class="more">Toca para seguir</div><button id="skip" class="skipb">Saltar diálogo</button></div></div>
 <div id="ov"><div class="card" id="card"></div></div>
 
-<script>/* =====================================================================
+<script>
+/* =====================================================================
    Sonido · "El libro que perdió sus colores"
    Música y efectos sintetizados en el navegador con Web Audio.
    Sin archivos ni conexión: todo se genera en tiempo real.
@@ -332,7 +333,7 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
     const g = ganancia(out); const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(f * 6, t);
     lp.frequency.setTargetAtTime(f * 1.5, t, 0.08); lp.connect(g);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel * 0.45, t + 0.004); g.gain.setTargetAtTime(0, t + 0.004, 0.16);
-    osc('triangle', f, t, fin, lp);
+    osc('triangle', f, t, hasta, lp);
   }
   // Tic de reloj: bloque de madera muy corto (m = altura)
   function reloj(t, m, dur, vel, out) {
@@ -397,6 +398,13 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
   }
   const PENTA_F = [nota('F5'), nota('G5'), nota('A5'), nota('C6'), nota('D6'), nota('F6'), nota('G6'), nota('A6'), nota('C7')];
 
+  /* Tono de cada pista (tónica MIDI y tercera mayor 4 o menor 3) para gotas y transiciones */
+  const TONOS = { jardin: { t: 65, t3: 4 }, final: { t: 65, t3: 4 }, lago: { t: 69, t3: 3 }, bosque: { t: 67, t3: 4 },
+    nubes: { t: 70, t3: 4 }, polilla: { t: 65, t3: 3 }, desvan: { t: 62, t3: 4 } };
+  function escalaActual() {
+    const T = TONOS[pista ? pista.def.nombre : 'jardin'] || TONOS.jardin;
+    return T.t3 === 4 ? [0, 2, 4, 7, 9].map(x => x + T.t) : [0, 3, 5, 7, 10].map(x => x + T.t);
+  }
   /* ---------------- efectos ---------------- */
   const E = {
     paso(t, o) {
@@ -473,7 +481,48 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
       [nota('C6'), nota('F6'), nota('A6')].forEach((m, i) => caja(t + 1.3 + i * 0.22, m, 0.5, 0.6, busSfx));
       piano(t + 1.2, nota('F2'), 3, 0.5, busSfx);
     },
-    gota(t) { [nota('E6'), nota('G6'), nota('C7')].forEach((m, i) => caja(t + i * 0.07, m, 0.3, 0.6, busSfx)); },
+    gota(t, o) { // recoger una gota de color: cada gota seguida sube un escalón de la escala del capítulo (o.i = cuántas llevas)
+      const esc = escalaActual(), i = o.i || 0, m = esc[i % esc.length] + 12 * Math.floor(i / esc.length) + 12;
+      caja(t, m, 0.4, 0.6, busSfx); caja(t + 0.06, m + 7, 0.3, 0.3, busSfx);
+      ruido(t, 0.25, { f: 5000, f2: 9000, q: 3, vol: 0.025, ataque: 0.01 });   // destello
+      tono(t, 0.12, { f: mtof(m) / 2, f2: mtof(m), vol: 0.03, glide: 0.08 });  // "plop" de pintura
+    },
+    gotasTodas(t) { // todas las gotas del nivel recogidas
+      const esc = escalaActual();
+      esc.concat([esc[0] + 12]).forEach((m, i) => caja(t + i * 0.07, m + 12, 0.4, 0.5, busSfx));
+      [esc[0], esc[2], esc[4]].forEach((m, i) => campana(t + 0.5 + i * 0.05, m + 12, 0.35, busSfx, 1.4));
+      colchon(t + 0.4, esc[0] - 12, 1.8, 1.2, busSfx); colchon(t + 0.4, esc[2] - 12, 1.8, 1, busSfx);
+    },
+    /* --- transiciones entre escenas --- */
+    transicion(t, o) { // cambio de escena: pasa la página y suena un acorde en el tono de la escena siguiente
+      E.pagina(t);
+      ruido(t + 0.1, 0.8, { f: 600, f2: 3000, q: 0.7, vol: 0.04, ataque: 0.3 });
+      const T = TONOS[o.a] || TONOS[pista ? pista.def.nombre : 'jardin'] || TONOS.jardin;
+      [T.t, T.t + T.t3, T.t + 7, T.t + 12].forEach((m, i) => arpa(t + 0.45 + i * 0.07, m, 0.4, busSfx));
+    },
+    entrarNivel(t, o) { // el nivel se abre (como un círculo que se agranda)
+      const T = TONOS[o.a] || TONOS.jardin;
+      ruido(t, 0.9, { tipo: 'bandpass', f: 400, f2: 4000, q: 1, vol: 0.05, ataque: 0.5 });
+      [T.t, T.t + 7, T.t + 12, T.t + 12 + T.t3, T.t + 19].forEach((m, i) => caja(t + 0.3 + i * 0.08, m + 12, 0.4, 0.35, busSfx));
+    },
+    salirNivel(t) { // el nivel se cierra
+      ruido(t, 0.8, { tipo: 'bandpass', f: 3500, f2: 400, q: 1, vol: 0.05, ataque: 0.05 });
+      const T = TONOS[pista ? pista.def.nombre : 'jardin'] || TONOS.jardin;
+      [T.t + 19, T.t + 12, T.t + 7, T.t].forEach((m, i) => caja(t + i * 0.09, m + 12, 0.4, 0.3, busSfx));
+    },
+    abrirLibro(t) { // empezar a jugar: el libro se abre
+      tono(t, 0.3, { f: 70, f2: 50, vol: 0.12 });
+      for (let i = 0; i < 6; i++) ruido(t + 0.15 + i * 0.07, 0.12, { f: rnd(1500, 3500), f2: rnd(800, 1500), q: 0.8, vol: 0.05, ataque: 0.02 });
+      ['D5', 'F#5', 'A5', 'D6'].forEach((n, i) => caja(t + 0.6 + i * 0.1, nota(n), 0.5, 0.45, busSfx));
+      ruido(t + 0.6, 1.2, { f: 6000, q: 1, vol: 0.015, ataque: 0.3 });  // polvo dorado
+    },
+    tituloCapitulo(t, o) { // aparece el título del capítulo: el motivo del libro en el tono del capítulo
+      const T = TONOS[['', 'jardin', 'lago', 'bosque', 'nubes', 'final'][o.capitulo || 1]] || TONOS.jardin;
+      const mot = [T.t3 + 12, 2 + 12, 12, 7 + 12];          // 3ª, 2ª, tónica, 5ª (como el arranque del vals)
+      mot.forEach((iv, i) => piano(t + i * 0.32, T.t + iv, i === 3 ? 1.6 : 0.5, 0.5, busSfx));
+      [T.t - 12, T.t - 5].forEach(m => piano(t, m, 2.2, 0.35, busSfx));
+      campana(t + 1.0, T.t + 24, 0.3, busSfx, 1.6);
+    },
     alfiler(t) { campana(t, nota('E7'), 0.5, busSfx, 0.5); campana(t + 0.09, nota('B7') - 12, 0.4, busSfx, 0.9); },
     empujar(t) { // maceta que se arrastra
       const r = ruido(t, 0.35, { tipo: 'lowpass', f: 380, q: 2, vol: 0.18, ataque: 0.03, sostener: true, caida: 0.1 });
@@ -777,12 +826,14 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
 
   // Ajuste fino de volumen por efecto (dB), medido sobre la mezcla con la música.
   const NIVEL = { paso: 8, salto: 5, aterrizar: 2, linterna: -4, linternaApagar: -3, farol: -5, baldosa: -3, baldosaLuna: -2,
-    giro: 1, giroTope: 3, colorVuelve: -2, gota: -8, alfiler: -4, empujar: 5, cambiar: -5, reaparecer: -4, error: 4,
-    capa: 8, pagina: 7, dialogoPasar: 6, zorro: -2, victoria: -3, gotaAgua: -9, chapoteo: 2, onda: -2, reflejo: -5, nenufar: 2, luciernaga: 0, remo: 9, rayoLuna: -4, burbujas: 4, tictac: 0, campanada: -4, engranaje: 0, cambiarHora: -2, pendulo: 4, cuerda: 0, resorte: 3, empujeFuerte: -5, cucu: -1, hojas: 10, viento: 13, nube: 7, nubeRebote: 3, separarse: -5, reunirse: -5, arcoiris: -4, puerta: -2, campanillas: 0, llamada: 0, mariposa: -4, aleteo: 10, pincelada: 6, todoColor: -6, libroCierra: 0, polillaTriste: 2, aguja: 2, crece: -6, mengua: -6, relojArena: 5, trabado: 0, cucuAvanza: -1, nubeHunde: 10, nubeSube: 6, torre: 0, ventanas: -5, elegirColor: 0, tintaBorra: 0, tintaFija: -6, gotaAlas: -3 };
+    giro: 1, giroTope: 3, colorVuelve: -2, gota: -1, alfiler: -4, empujar: 5, cambiar: -5, reaparecer: -4, error: 4,
+    capa: 8, pagina: 7, dialogoPasar: 6, zorro: -2, victoria: -3, gotaAgua: -9, chapoteo: 2, onda: -2, reflejo: -5, nenufar: 2, luciernaga: 0, remo: 9, rayoLuna: -4, burbujas: 4, tictac: 0, campanada: -4, engranaje: 0, cambiarHora: -2, pendulo: 4, cuerda: 0, resorte: 3, empujeFuerte: -5, cucu: -1, hojas: 10, viento: 13, nube: 7, nubeRebote: 3, separarse: -5, reunirse: -5, arcoiris: -4, puerta: -2, campanillas: 0, llamada: 0, mariposa: -4, aleteo: 10, pincelada: 6, todoColor: -6, libroCierra: 0, polillaTriste: 2, gotasTodas: -6, transicion: -2, entrarNivel: 0, salirNivel: 0, abrirLibro: -2, tituloCapitulo: -5, aguja: 2, crece: -6, mengua: -6, relojArena: 5, trabado: 0, cucuAvanza: -1, nubeHunde: 10, nubeSube: 6, torre: 0, ventanas: -5, elegirColor: 0, tintaBorra: 0, tintaFija: -6, gotaAlas: -3 };
   let recFx = [];
   S.efecto = function (nombre, opc) {
     if (!ctx || muted) return;
-    const ah = ctx.currentTime; recFx = recFx.filter(x => x > ah - 0.15); if (recFx.length >= 5) return; recFx.push(ah);
+    // como mucho 5 efectos que empiecen a la vez (ventana de 0,15 s alrededor de su inicio real, contando el retraso)
+    const ah = ctx.currentTime + ((opc && opc.retraso) || 0); recFx = recFx.filter(x => x > ctx.currentTime - 0.2);
+    if (recFx.filter(x => Math.abs(x - ah) < 0.075).length >= 5) return; recFx.push(ah);
     const f = E[nombre]; if (!f) { console.warn('Sonido: efecto desconocido', nombre); return; }
     const g = ctx.createGain(); g.gain.value = Math.pow(10, (NIVEL[nombre] || 0) / 20) * ((opc && opc.vol) || 1);
     g.connect(busSfx); const bus = busSfx; busSfx = g;   // cada efecto pasa por su propio nivel
@@ -928,6 +979,17 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
     });
     return out;
   }
+  // Variante para las vueltas impares: el acompañamiento (arpegios, ondas, pizzicato) cambia de dibujo
+  // dentro de cada compás y la última sección sube la melodía una octava. Mismo número de notas: misma carga.
+  function variante(def) {
+    const pc = def.pulsosCompas, total = def.compases * pc, ev2 = def.ev.map(e => Object.assign({}, e));
+    const grupos = {};
+    ev2.forEach(e => { if (['arpegio', 'onda', 'pizz'].includes(e.capa)) { const k = e.capa + ':' + Math.floor(e.t / pc); (grupos[k] = grupos[k] || []).push(e); } });
+    Object.values(grupos).forEach(g => { const ms = g.map(e => e.m).reverse(); g.forEach((e, i) => { e.m = ms[i]; }); });
+    ev2.forEach(e => { if (e.capa === 'melodia' && e.i !== 'piano' && e.t >= total * 0.75 && e.m < 84) e.m += 12; });
+    ev2.forEach(e => { if (e.capa === 'melodia' && e.i === 'piano' && e.t >= total * 0.75 && e.m >= 60 && e.m < 79) e.m += 12; });
+    def.ev2 = ev2; return def;
+  }
   const AC_J = { // acordes del jardín: [bajo, tonos]
     F: ['F2', 'F3 A3 C4'], Am: ['A2', 'E3 A3 C4'], Bb: ['Bb2', 'F3 Bb3 D4'], Dm: ['D2', 'D3 F3 A3'],
     Gm: ['G2', 'D3 G3 Bb3'], C: ['C3', 'E3 G3 C4'], C7: ['C3', 'E3 G3 Bb3'], 'F/C': ['C3', 'F3 A3 C4'],
@@ -962,9 +1024,11 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
   function cancionDesvan() {
     // 6/8 contado en corcheas: caja de música de cuna, como un libro viejo que se abre.
     const mel = ['A5:3 F#5:2 E5:1', 'D5:3 F#5:3', 'B5:2 A5:1 G5:2 F#5:1', 'E5:6', 'A5:3 F#5:2 A5:1', 'D6:3 B5:3', 'G5:2 F#5:1 E5:2 C#5:1', 'D5:6',
-      'B5:3 D6:3', 'A5:3 F#5:3', 'G5:2 E5:1 B5:3', 'A5:6', 'B5:2 A5:1 G5:3', 'F#5:2 E5:1 D5:3', 'E5:3 C#5:2 E5:1', 'D5:6'];
-    const raiz = 'D4 B3 G3 A3 D4 B3 E3 D4 G3 D4 E3 A3 G3 F#3 A3 D4'.split(' ').map(nota);
-    const tercera = [4, 3, 4, 4, 4, 3, 3, 4, 4, 4, 3, 4, 4, 3, 4, 4];
+      'B5:3 D6:3', 'A5:3 F#5:3', 'G5:2 E5:1 B5:3', 'A5:6', 'B5:2 A5:1 G5:3', 'F#5:2 E5:1 D5:3', 'E5:3 C#5:2 E5:1', 'D5:6',
+      // puente: el libro susurra (si menor)
+      'F#5:3 D5:3', 'B5:3 A5:3', 'G5:2 F#5:1 E5:3', 'A5:6', 'F#5:3 B5:3', 'A5:2 G5:1 F#5:3', 'E5:2 D5:1 C#5:3', 'D5:6'];
+    const raiz = 'D4 B3 G3 A3 D4 B3 E3 D4 G3 D4 E3 A3 G3 F#3 A3 D4 B3 G3 D4 A3 B3 G3 A3 D4'.split(' ').map(nota);
+    const tercera = [4, 3, 4, 4, 4, 3, 3, 4, 4, 4, 3, 4, 4, 3, 4, 4, 3, 4, 4, 4, 3, 4, 4, 4];
     const ev = [];
     mel.forEach((s, i) => {
       const t0 = i * 6;
@@ -977,18 +1041,20 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
       ev.push({ t: t0, i: 'colchon', m: r - 12, d: 6, v: 0.9, capa: 'colchon' });
       ev.push({ t: t0, i: 'colchon', m: tz, d: 6, v: 0.5, capa: 'colchon' });
     });
-    return { nombre: 'desvan', bpm: 172, compases: 16, pulsosCompas: 6, ev: ev.sort((a, b) => a.t - b.t),
+    return { nombre: 'desvan', bpm: 172, compases: mel.length, pulsosCompas: 6, ev: ev.sort((a, b) => a.t - b.t),
       capas: { melodia: 0, colchon: 0 }, ambiente: 'desvan', vaiven: 0.012 };
   }
   const AC_L = { // acordes del lago: [bajo, tonos]
     Am: ['A2', 'E3 B3 C4'], Fmaj7: ['F2', 'C3 E3 A3'], C: ['C3', 'E3 G3 D4'], G: ['G2', 'D3 G3 B3'],
-    Dm7: ['D2', 'F3 A3 C4'], E: ['E2', 'E3 G#3 B3'], Esus: ['E2', 'E3 A3 B3'], 'C/E': ['E2', 'G3 C4 E4'], Dm: ['D2', 'D3 F3 A3'], F: ['F2', 'C3 F3 A3']
+    Dm7: ['D2', 'F3 A3 C4'], E: ['E2', 'E3 G#3 B3'], Em: ['E2', 'E3 G3 B3'], Esus: ['E2', 'E3 A3 B3'], 'C/E': ['E2', 'G3 C4 E4'], Dm: ['D2', 'D3 F3 A3'], F: ['F2', 'C3 F3 A3']
   };
   function cancionLago() {
     // Nocturno en la menor, 4/4 lento: cristal sobre ondas de piano, como la luna sobre el agua.
     const mel = ['E5:3 D5:1', 'C5:2 A4:2', 'G4:1 C5:1 E5:2', 'D5:4', 'E5:2 A5:2', 'G5:1.5 E5:.5 C5:2', 'D5:1 F5:1 A5:2', 'G#5:4',
-      'A5:3 G5:1', 'E5:2 G5:2', 'F5:1.5 E5:.5 D5:2', 'C5:2 E5:2', 'A4:1 C5:1 F5:2', 'D5:1 G5:1 B5:2', 'A5:4', 'G#5:3 r:1'];
-    const ac = 'Am Fmaj7 C G Am Fmaj7 Dm7 E F C/E Dm Am F G Esus E'.split(' ');
+      'A5:3 G5:1', 'E5:2 G5:2', 'F5:1.5 E5:.5 D5:2', 'C5:2 E5:2', 'A4:1 C5:1 F5:2', 'D5:1 G5:1 B5:2', 'A5:4', 'G#5:3 r:1',
+      // puente: sale la luna, todo más claro y alto
+      'C6:3 B5:1', 'D6:2 B5:2', 'G5:1 B5:1 E6:2', 'C6:4', 'A5:1 C6:1 F6:2', 'D6:1.5 C6:.5 B5:2', 'A5:4', 'G#5:2 B5:2'];
+    const ac = 'Am Fmaj7 C G Am Fmaj7 Dm7 E F C/E Dm Am F G Esus E F G Em Am F G Esus E'.split(' ');
     const ev = []; const BAR = 4;
     mel.forEach((s, i) => {
       const t0 = i * BAR;
@@ -998,8 +1064,12 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
       });
       const [bajo, tonos] = AC_L[ac[i]]; const tn = tonos.split(' ').map(nota), bj = nota(bajo);
       ev.push({ t: t0, i: 'piano', m: bj, d: 4, v: 0.4, capa: 'melodia', fijo: 1 });
-      const onda = [tn[0], tn[1], tn[2], tn[0] + 12, tn[1] + 12, tn[0] + 12, tn[2], tn[1]];
-      onda.forEach((m, k) => ev.push({ t: t0 + k * 0.5, i: 'piano', m, d: 0.8, v: 0.2, capa: 'onda' }));
+      if (i < 16) {
+        const onda = [tn[0], tn[1], tn[2], tn[0] + 12, tn[1] + 12, tn[0] + 12, tn[2], tn[1]];
+        onda.forEach((m, k) => ev.push({ t: t0 + k * 0.5, i: 'piano', m, d: 0.8, v: 0.2, capa: 'onda' }));
+      } else { // en el puente las ondas se espacian y suben: agua quieta bajo la luna
+        [[0, tn[0] + 12], [1.5, tn[2] + 12], [2.5, tn[1] + 12], [3, tn[2] + 12]].forEach(([b, m]) => ev.push({ t: t0 + b, i: 'piano', m, d: 1.2, v: 0.18, capa: 'onda' }));
+      }
       ev.push({ t: t0, i: 'colchon', m: bj + 12, d: BAR, v: 1, capa: 'colchon' });
       ev.push({ t: t0, i: 'colchon', m: tn[1] + 12, d: BAR, v: 0.7, capa: 'colchon' });
       if (i % 2 === 1) ev.push({ t: t0 + 2.5, i: 'arpa', m: tn[2] + 24, d: 1, v: 0.35, capa: 'arpa' });
@@ -1008,20 +1078,22 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
       capas: { melodia: 0, onda: 1, colchon: 2, arpa: 3, brillo: 4 }, ambiente: 'lago' };
   }
   const AC_B = { // acordes del bosque
-    G: ['G2', 'D3 G3 B3'], Em: ['E2', 'E3 G3 B3'], C: ['C3', 'E3 G3 C4'], D: ['D3', 'D3 F#3 A3'], Am: ['A2', 'E3 A3 C4'], 'G/B': ['B2', 'D3 G3 B3']
+    G: ['G2', 'D3 G3 B3'], Em: ['E2', 'E3 G3 B3'], C: ['C3', 'E3 G3 C4'], D: ['D3', 'D3 F#3 A3'], Am: ['A2', 'E3 A3 C4'], 'G/B': ['B2', 'D3 G3 B3'], B7: ['B2', 'D#3 F#3 A3']
   };
   function cancionBosque() {
     // Sol mayor, 4/4 a 96: el pulso de los relojes, pasos decididos y curiosos.
     const mel = ['B4:1 D5:1 G5:1.5 F#5:.5', 'E5:1 D5:1 B4:2', 'C5:1 E5:1 G5:1 E5:1', 'F#5:1.5 E5:.5 D5:2',
       'B4:1 D5:1 G5:1 A5:1', 'B5:1.5 A5:.5 G5:1 E5:1', 'C5:1 E5:1 A5:1 G5:1', 'F#5:3 r:1',
       'E5:1 G5:1 C6:1.5 B5:.5', 'B5:1 A5:1 G5:2', 'A5:1 G5:1 E5:1 C5:1', 'D5:1 F#5:1 A5:2',
-      'G5:1.5 F#5:.5 E5:1 B4:1', 'C5:1 E5:1 G5:2', 'A5:1 F#5:1 D5:1 F#5:1', 'G5:3 r:1'];
-    const ac = 'G Em C D G Em Am D C G/B Am D Em C D G'.split(' ');
+      'G5:1.5 F#5:.5 E5:1 B4:1', 'C5:1 E5:1 G5:2', 'A5:1 F#5:1 D5:1 F#5:1', 'G5:3 r:1',
+      // puente: en lo hondo del bosque, mi menor, los relojes van a la mitad
+      'B4:2 E5:2', 'G5:1.5 F#5:.5 E5:2', 'C5:1 E5:1 A5:2', 'F#5:3 D#5:1', 'E5:1 G5:1 B5:2', 'C6:1.5 B5:.5 G5:2', 'A5:1 G5:1 E5:1 C5:1', 'D5:2 F#5:2'];
+    const ac = 'G Em C D G Em Am D C G/B Am D Em C D G Em C Am B7 Em C Am D'.split(' ');
     const ev = []; const BAR = 4;
     mel.forEach((s, i) => {
       const t0 = i * BAR;
       compas(s).forEach(([b, m, d]) => ev.push({ t: t0 + b, i: 'piano', m, d: Math.min(d * 0.75, 1.6), v: 0.48, capa: 'melodia' }));
-      for (let b = 0; b < 4; b++) ev.push({ t: t0 + b, i: 'reloj', m: b % 2 ? nota('B6') : nota('E7'), d: 0, v: b === 0 ? 0.55 : 0.4, capa: 'melodia', fijo: 1 });
+      for (let b = 0; b < 4; b += (i >= 16 ? 2 : 1)) ev.push({ t: t0 + b, i: 'reloj', m: b % 2 ? nota('B6') : nota('E7'), d: 0, v: b === 0 ? 0.55 : 0.4, capa: 'melodia', fijo: 1 });
       const [bajo, tonos] = AC_B[ac[i]]; const tn = tonos.split(' ').map(nota), bj = nota(bajo);
       ev.push({ t: t0, i: 'piano', m: bj, d: 2, v: 0.36, capa: 'bajo', fijo: 1 });
       [[0, 0], [1, 7], [2, 12], [3, 7]].forEach(([b, k]) => ev.push({ t: t0 + b, i: 'pizz', m: bj + k, d: 0.5, v: 0.6, capa: 'pizz', fijo: 1 }));
@@ -1035,16 +1107,18 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
   }
   const AC_N = { // acordes de las nubes
     Bb: ['Bb2', 'F3 Bb3 D4'], Gm: ['G2', 'D3 G3 Bb3'], Eb: ['Eb3', 'G3 Bb3 Eb4'], F: ['F2', 'C3 F3 A3'],
-    Cm7: ['C3', 'Eb3 G3 Bb3'], 'Bb/D': ['D3', 'F3 Bb3 D4'], Cm: ['C3', 'Eb3 G3 C4']
+    Cm7: ['C3', 'Eb3 G3 Bb3'], 'Bb/D': ['D3', 'F3 Bb3 D4'], Cm: ['C3', 'Eb3 G3 C4'], D: ['D3', 'D3 F#3 A3']
   };
   function cancionNubes() {
     // Si bemol, 3/4 a 72: la flauta (Alba) llama, el piano (Alejandra) responde; al final suenan juntas.
     const mel = ['D5:2 F5:1', 'G5:1.5 F5:.5 D5:1', 'Eb5:1 G5:1 Bb5:1', 'A5:3', 'F5:2 D5:1', 'Bb4:1.5 C5:.5 D5:1', 'Eb5:1 D5:1 C5:1', 'C5:3',
-      'G5:2 Bb5:1', 'F5:1.5 D5:.5 Bb4:1', 'C5:1 Eb5:1 G5:1', 'F5:1 A5:1 C6:1', 'D6:2 Bb5:1', 'G5:1 F5:1 Eb5:1', 'D5:1 C5:1 A4:1', 'Bb4:3'];
-    const ac = 'Bb Gm Eb F Bb Gm Cm7 F Eb Bb/D Cm F Gm Eb F Bb'.split(' ');
+      'G5:2 Bb5:1', 'F5:1.5 D5:.5 Bb4:1', 'C5:1 Eb5:1 G5:1', 'F5:1 A5:1 C6:1', 'D6:2 Bb5:1', 'G5:1 F5:1 Eb5:1', 'D5:1 C5:1 A4:1', 'Bb4:3',
+      // puente: el viento las separa (sol menor); cada una en su torre
+      'D5:2 G5:1', 'Bb5:2 G5:1', 'C6:1.5 Bb5:.5 G5:1', 'F#5:3', 'G5:1 Bb5:1 D6:1', 'Eb6:2 D6:1', 'C6:1 Bb5:1 G5:1', 'A5:3'];
+    const ac = 'Bb Gm Eb F Bb Gm Cm7 F Eb Bb/D Cm F Gm Eb F Bb Gm Eb Cm D Gm Eb Cm F'.split(' ');
     const ev = []; const BAR = 3;
     mel.forEach((s, i) => {
-      const t0 = i * BAR, quien = i < 4 || (i >= 8 && i < 12) ? 'alba' : i < 8 ? 'ale' : 'juntas';
+      const t0 = i * BAR, quien = i >= 16 ? (i < 20 ? 'alba' : 'ale') : i < 4 || (i >= 8 && i < 12) ? 'alba' : i < 8 ? 'ale' : 'juntas';
       compas(s).forEach(([b, m, d]) => {
         if (quien !== 'ale') ev.push({ t: t0 + b, i: 'flauta', m, d: d * 0.95, v: 0.8, capa: 'melodia' });
         if (quien !== 'alba') ev.push({ t: t0 + b, i: 'piano', m: quien === 'juntas' ? m - 12 : m, d: d + 0.2, v: 0.5, capa: 'melodia' });
@@ -1100,12 +1174,19 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
     const t = ctx.currentTime;
     if (pista) { const g = pista.g; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0.0001, t + fund); pista = null; }
     if (!nombre || !CANCIONES[nombre]) return;
-    const def = CANCIONES[nombre]();
+    const def = variante(CANCIONES[nombre]());
     const g = ganancia(busMus); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(1, t + Math.max(0.05, fund * 0.6));
     pista = { def, g, t0: t + 0.15, idx: 0, vuelta: 0, spb: 60 / def.bpm };
     pista.largo = def.compases * def.pulsosCompas * pista.spb;
   };
   S.musicaActual = () => pista ? pista.def.nombre : null;
+  // Cambio de escena en una sola llamada: efecto de página y fundido a la música nueva.
+  S.escena = function (nombre, opc) {
+    opc = opc || {};
+    if (!ctx) return;
+    if (opc.efecto !== false) S.efecto(opc.efecto || 'transicion', { a: nombre });
+    if (nombre !== undefined) S.musica(nombre, { fundido: opc.fundido === undefined ? 1.6 : opc.fundido });
+  };
   S.color = function (n) { nivelColor = Math.max(0, Math.min(4, n | 0)); return nivelColor; };
 
   let vivas = [];  // fin de cada nota sonando, para limitar la polifonía en móviles
@@ -1114,18 +1195,22 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
     if (!pista) return;
     const p = pista, d = p.def;
     for (let guard = 0; guard < 400; guard++) {
-      const e = d.ev[p.idx];
+      const lista = (p.vuelta % 2 && d.ev2) ? d.ev2 : d.ev;
+      const e = lista[p.idx];
       let t = p.t0 + p.vuelta * p.largo + e.t * p.spb;
       if (t > horiz) break;
       if (t >= ahora - 0.03 && nivelColor >= (d.capas[e.capa] || 0) && (!e.prob || Math.random() < e.prob)) {
         vivas = vivas.filter(x => x > ahora);
-        if (vivas.length >= MAX_NOTAS && e.capa !== 'melodia' && e.capa !== 'bajo') { if (++p.idx >= d.ev.length) { p.idx = 0; p.vuelta++; } continue; }
+        if (vivas.length >= MAX_NOTAS && e.capa !== 'melodia' && e.capa !== 'bajo') { if (++p.idx >= lista.length) { p.idx = 0; p.vuelta++; } continue; }
         vivas.push(t + e.d * p.spb + 1);
         if (!e.fijo) t += rnd(-0.007, 0.007);
         if (d.vaiven) t += Math.sin((p.vuelta * d.compases * d.pulsosCompas + e.t) * 0.21) * d.vaiven * 6;
-        INSTR[e.i](Math.max(t, ctx.currentTime + 0.03), e.m, e.d * p.spb, e.v * rnd(0.9, 1.07), p.g);
+        // fraseo: cada frase de 4 compases crece hacia el centro y se relaja al final
+        const fr = 4 * d.pulsosCompas, pos = (e.t % fr) / fr;
+        const din = e.fijo ? 1 : 0.86 + 0.24 * Math.sin(Math.PI * pos);
+        INSTR[e.i](Math.max(t, ctx.currentTime + 0.03), e.m, e.d * p.spb, e.v * din * rnd(0.92, 1.06), p.g);
       }
-      if (++p.idx >= d.ev.length) { p.idx = 0; p.vuelta++; }
+      if (++p.idx >= lista.length) { p.idx = 0; p.vuelta++; }
     }
   }
   function ticAmbiente(ahora) {
@@ -2399,7 +2484,7 @@ function hold(el,on,off){el.addEventListener('pointerdown',e=>{e.preventDefault(
   mz.addEventListener('pointerdown',e=>{e.preventDefault();audio();id=e.pointerId;try{mz.setPointerCapture(id)}catch(_){}dir(e)});
   mz.addEventListener('pointermove',e=>{if(e.pointerId===id)dir(e)});
   ['pointerup','pointercancel','lostpointercapture'].forEach(n=>mz.addEventListener(n,off))}
-['touchstart','touchmove'].forEach(n=>document.addEventListener(n,e=>{if(e.target.closest&&e.target.closest('.card,.ib'))return;e.preventDefault()},{passive:false}));
+['touchstart','touchmove'].forEach(n=>document.addEventListener(n,e=>{if(e.target.closest&&e.target.closest('.card,.ib,#clave,input,textarea,select'))return;e.preventDefault()},{passive:false}));
 hold($('#bj'),jump,()=>inp.j=0);
 hold($('#sw'),swap,()=>{});
 $('#skip').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();dlgSkip()});
@@ -2440,5 +2525,5 @@ resize();load(0);state='card';sndIcon();intro();requestAnimationFrame(loop);
 window.__alba={dlgSkip,postcred,toast,get CAMPO(){return CAMPO},get TW(){return TW},paintAt,get FIN(){return FIN},finaleTap,get paints(){return paints},lookBtn,get LOOKW(){return LOOKW},isoCloud,setCap,get CAP(){return CAP},get active(){return active},get LEVELS(){return LEVELS},isoView,crankTap,crankPos,render,talk,dlgTap,dlgStep,get DLG(){return DLG},get ISO(){return ISO},isoPath,isoTryRot,lanternBtn,isoNbrs,get boxes(){return boxes},solidAt:(x,y)=>{const r={x,y,w:.01,h:.01};return solids(r,null,y-.5).some(q=>ov(r,q))},get portal(){return portal},get pins(){return pins},get drops(){return drops},get chars(){return chars},get panels(){return panels},get state(){return state},load,level,step,inp,moveTo,swap,jump,closeCard,setState:s=>state=s,get lit(){return lit},get L(){return L}};
 })();
 </script>
-<div id="clave" hidden><h1>El libro que perdió sus colores</h1><p class="sub">Un cuento de Alba y Alejandra</p><img src="hermanas.webp" alt="Alba y Alejandra"><form><p>Escribe la palabra mágica para abrir el libro</p><input type="password" autocomplete="current-password" aria-label="Palabra mágica"><button>Abrir el libro</button><p class="mal" hidden>Esa no es. Prueba otra vez.</p></form></div><script>{const H="dc77489214f22ab63072a88a185fb66bf093d18405947886d1c8ce23785ba1a3",K="libro-clave",el=document.getElementById("clave");let ok=false;try{ok=localStorage.getItem(K)===H}catch(e){}if(!ok){el.hidden=false;for(const t of ["keydown","keyup"])el.addEventListener(t,e=>e.stopPropagation());let mus=false;const musica=()=>{if(mus||!window.Sonido)return;mus=true;try{Sonido.iniciar();Sonido.musica("desvan")}catch(_){}};el.addEventListener("pointerdown",musica);el.addEventListener("focusin",musica);const f=el.querySelector("form"),i=f.querySelector("input"),m=f.querySelector(".mal");f.onsubmit=async e=>{e.preventDefault();musica();const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(i.value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g,"")));const x=[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,"0")).join("");if(x===H){try{localStorage.setItem(K,H)}catch(_){}i.blur();el.classList.add("fuera");const g=document.getElementById("goC")||document.getElementById("go");if(g)g.click();setTimeout(()=>el.remove(),900)}else{m.hidden=false;i.select()}}}else el.remove()}</script><script>if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});let rec=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rec)return;rec=true;if(!document.querySelector('#dlg:not(.off)'))location.reload()})})</script></body>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});let rec=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rec)return;rec=true;if(!document.querySelector('#dlg:not(.off)'))location.reload()})})</script></body>
 </html>

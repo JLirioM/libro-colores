@@ -1,10 +1,10 @@
 {
   "name": "El libro que perdió sus colores",
   "short_name": "El libro",
-  "start_url": "./",
+  "id": "./",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "fullscreen",
-  "orientation": "landscape",
   "background_color": "#f6ead6",
   "theme_color": "#c8693f",
   "lang": "es",

@@ -1,0 +1,15 @@
+{
+  "name": "El libro que perdió sus colores",
+  "short_name": "El libro",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#f6ead6",
+  "theme_color": "#c8693f",
+  "lang": "es",
+  "icons": [
+    {"src": "icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

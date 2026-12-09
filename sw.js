@@ -1,5 +1,5 @@
 // Guarda el juego para jugar sin internet y se actualiza solo: con conexión siempre trae la última versión.
-const CACHE = 'libro-1501c6ce52';
+const CACHE = 'libro-26c9bda516';
 const FICHEROS = ['./', './index.html', './manifest.webmanifest', './icono-192.png', './icono-512.png', './apple-touch-icon.png', './portada.webp', './hermanas.webp'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHEROS.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

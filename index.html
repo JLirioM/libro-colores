@@ -2177,9 +2177,16 @@ function isoNbrs(id){const m=posMap(),p=npos(id),out=[];
   const cv=isoCV(ISO.v);
   for(const d of[[1,0],[-1,0],[0,1],[0,-1]])for(let k=-4;k<=4;k++){const q=m[key([p[0]+d[0]+k*cv[0],p[1]+d[1]+k*cv[1],p[2]+k])];if(q&&!out.includes(q))out.push(q)}
   return out}
+// juntas que solo existen desde esta vista: brillo dorado en el borde por donde se unen (más fuerte justo al girar)
+function isoJuntas(){if(Math.abs(ISO.vang-ISO.vt)>.02)return;const m=posMap(),cv=isoCV(ISO.v),W=ISO.W,seen={},fl=ISO.jT!=null?Math.max(0,1-(time-ISO.jT)/2.2):0;
+  for(const id in ISO.nodes){const p=npos(id);for(const d of[[1,0],[-1,0],[0,1],[0,-1]])for(let k=-4;k<=4;k++){if(!k)continue;const q=m[key([p[0]+d[0]+k*cv[0],p[1]+d[1]+k*cv[1],p[2]+k])];if(!q||q===id)continue;const pk=id<q?id+'|'+q:q+'|'+id;if(seen[pk])continue;seen[pk]=1;
+    const ex=p[0]+d[0]/2,ey=p[1]+d[1]/2,a=PJ(ex-d[1]/2,ey+d[0]/2,p[2]),b=PJ(ex+d[1]/2,ey-d[0]/2,p[2]),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,pu=.5+.5*Math.sin(time*3+p[0]+p[1]);
+    ctx.save();ctx.globalCompositeOperation='lighter';const gr=ctx.createRadialGradient(mx,my,0,mx,my,W*(.35+.25*fl));gr.addColorStop(0,`rgba(255,215,120,${.35+.25*pu+.4*fl})`);gr.addColorStop(1,'rgba(255,200,100,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(mx,my,W*(.35+.25*fl),0,6.283);ctx.fill();
+    ctx.globalCompositeOperation='source-over';ctx.lineCap='round';ctx.strokeStyle=`rgba(255,226,140,${.55+.3*pu+.15*fl})`;ctx.lineWidth=Math.max(2,W*.05);ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke();
+    for(let s2=0;s2<3;s2++){const t2=(time*.6+s2/3+p[0]*.13)%1,sx=a[0]+(b[0]-a[0])*t2,sy=a[1]+(b[1]-a[1])*t2-W*.08*Math.sin(t2*Math.PI);ctx.fillStyle='#fff6d0';ctx.globalAlpha=Math.sin(t2*Math.PI);ctx.beginPath();ctx.arc(sx,sy,Math.max(1.5,W*.03),0,6.283);ctx.fill()}ctx.restore()}}}
 // si dos casillas se ven pegadas desde este punto de vista, están pegadas: (x,y,z) y (x,y,z)+k·cv se ven en el mismo sitio
 function isoCV(v){let[x,y]=[1,1];for(let i=0;i<((v%4)+4)%4;i++)[x,y]=[y,-x];return[x,y,1]}
-function isoView(dv){if(state!=='play')return;clearHint();ISO.v=((ISO.v+dv)%4+4)%4;ISO.vt=ISO.v*Math.PI/2+(Math.round((ISO.vang-ISO.v*Math.PI/2)/(2*Math.PI))*2*Math.PI);
+function isoView(dv){if(state!=='play')return;clearHint();ISO.jT=time;ISO.v=((ISO.v+dv)%4+4)%4;ISO.vt=ISO.v*Math.PI/2+(Math.round((ISO.vang-ISO.v*Math.PI/2)/(2*Math.PI))*2*Math.PI);
   for(const c of Object.values(ISO.ch))c.path=[];fx('giro');ISO.turned++;if(ISO.turned===1&&L.tut2)toast(L.tut2)}
 function isoPath(who,to){const c=ISO.ch[who],other=ISO.ch[who==='alba'?'alejandra':'alba'].node;const prev={[c.node]:null},q=[c.node];
   // cada paso se comprueba como en isoStep: la luz del farol viaja con Alejandra mientras camina
@@ -2202,7 +2209,7 @@ function isoStep(dt){
 // proyección
 function isoFit(){const ps=[];for(const id in ISO.nodes){const p=npos(id);ps.push(p)}for(const d of ISO.deco)ps.push(d.slice(0,3));
   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const[x0w,y0w,z]of ps){const[x,y]=vrot(x0w,y0w,ISO.vang);const sx=(x-y)/2,sy=(x+y)/4-z/2;x0=Math.min(x0,sx);x1=Math.max(x1,sx);y0=Math.min(y0,sy);y1=Math.max(y1,sy)}
-  const top=56,bot=70;const W=Math.min((VW-40)/(x1-x0+1.4),(VH-top-bot)/(y1-y0+1.3),150);ISO.W=W;
+  const top=38,bot=22;const W=Math.min((VW-20)/(x1-x0+1.2),(VH-top-bot)/(y1-y0+1.15),230);ISO.W=W;
   ISO.ox=VW/2-(x0+x1)/2*W;ISO.oy=top+(VH-top-bot)/2-(y0+y1)/2*W+W*.25}
 function vrot(x,y,a){const c=Math.cos(a),s=Math.sin(a),dx=x-ISO.c[0],dy=y-ISO.c[1];return[dx*c-dy*s,dx*s+dy*c]}
 const PJ=(x0,y0,z)=>{const[x,y]=vrot(x0,y0,ISO.vang);return[ISO.ox+(x-y)*ISO.W/2,ISO.oy+(x+y)*ISO.W/4-z*ISO.W/2]};
@@ -2221,8 +2228,9 @@ function block(cx,cy,z,ang,th,top,side1,side2,alpha=1,wob=0){
   ctx.globalAlpha=alpha*.35;ctx.strokeStyle='#5a3f30';ctx.lineWidth=1.2;ctx.stroke();
   ctx.globalAlpha=alpha*.18;ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(...T2[0]);ctx.lineTo(...T2[1]);ctx.lineTo((T2[1][0]+T2[2][0])/2,(T2[1][1]+T2[2][1])/2);ctx.closePath();ctx.fill();
   ctx.globalAlpha=1;return T2}
-function isoRender(){isoFit();
+function isoRender(){isoFit();if(ISO.guide>0&&!ISO.hint&&state==='play'&&!isoBusy()&&!Object.values(ISO.ch).some(c=>c.path.length)){ISO.guide--;const h=isoSolve();if(h){ISO.hint=Object.assign(h,{t:0});showHint()}}
   ctx.setTransform(DPR,0,0,DPR,0,0);if(jOK())jBack(ISO.vang*120,0,1);else{ctx.drawImage(caches.sky,0,0,VW,VH);for(const[c,f]of caches.layers)ctx.drawImage(c,0,VH*.1*f,c.width/DPR,c.height/DPR)}
+  {const wc=CAP===2?'16,26,56':CAP===4?'252,242,250':'250,243,230',a0=CAP===2?.45:.6,wg=ctx.createRadialGradient(VW/2,VH*.55,0,VW/2,VH*.55,Math.max(VW,VH)*.62);wg.addColorStop(0,`rgba(${wc},${a0})`);wg.addColorStop(1,`rgba(${wc},${a0*.7})`);ctx.fillStyle=wg;ctx.fillRect(0,0,VW,VH)}
   const W=ISO.W,items=[];
   if(CAP===2){const wy=VH*.5;const wg=ctx.createLinearGradient(0,wy,0,VH);wg.addColorStop(0,'#2d4c84');wg.addColorStop(1,'#12213f');ctx.fillStyle=wg;ctx.fillRect(0,wy,VW,VH-wy);ctx.strokeStyle='#ffffff';for(let k=0;k<26;k++){const rx=(k*137.5%VW),ry=wy+12+(k*53%(VH-wy-14)),ww=20+(k*31%60),o=Math.sin(time*.8+k)*8;ctx.globalAlpha=.12+.08*Math.sin(time+k);ctx.beginPath();ctx.moveTo(rx+o,ry);ctx.quadraticCurveTo(rx+ww/2+o,ry-2,rx+ww+o,ry);ctx.stroke()}ctx.globalAlpha=1}
   for(const id in ISO.nodes){const p=rotNodePos(id);items.push({k:DK(...p),t:'tile',id,p})}
@@ -2231,6 +2239,14 @@ function isoRender(){isoFit();
   for(const w in ISO.ch){const c=ISO.ch[w];let p=rotNodePos(c.node),sp=PJ(...p);if(c.from){const a=rotNodePos(c.from),sa=PJ(...a);sp=[sa[0]+(sp[0]-sa[0])*c.t,sa[1]+(sp[1]-sa[1])*c.t];if(Math.abs(sp[0]-sa[0])>1)c.face=sp[0]>sa[0]?1:-1;const q=c.t<.5?a:p;p=q}
     items.push({k:DK(...p)+.6,t:'ch',w,sp})}
   items.sort((a,b)=>a.k-b.k);
+  // las niñas: una casilla solo las tapa si está delante y además más abajo en pantalla; si no, ellas van encima (perspectiva imposible)
+  {const chs=items.filter(i=>i.t==='ch'),rest=items.filter(i=>i.t!=='ch');for(const it of rest)if(it.t==='tile')it.sy=PJ(...it.p)[1];
+    // casillas unidas por la vista: la de abajo va por delante de la de arriba, así el paso se ve continuo (cambia con cada giro)
+    if(Math.abs(ISO.vang-ISO.vt)<.02){const m=posMap(),cv=isoCV(ISO.v),idx=id=>rest.findIndex(r=>r.t==='tile'&&r.id===id),prs=[];
+      for(const id in ISO.nodes){const pp=npos(id);for(const d of[[1,0],[-1,0],[0,1],[0,-1]])for(let k=1;k<=4;k++){const q=m[key([pp[0]+d[0]+k*cv[0],pp[1]+d[1]+k*cv[1],pp[2]+k])];if(q&&q!==id)prs.push([q,id])}}
+      for(let it=0;it<3;it++)for(const[hi,lo]of prs){const ih=idx(hi),il=idx(lo);if(ih>il&&il>=0){const[x]=rest.splice(il,1);rest.splice(ih,0,x);x.k=rest[ih-1].k+1e-4}}}
+    for(const c of chs.sort((a,b)=>a.k-b.k)){let at=0;for(let i=0;i<rest.length;i++){const r=rest[i],cov=r.k>c.k&&r.t==='tile'&&r.sy>c.sp[1]+ISO.W*.05;if(!cov)at=i+1}rest.splice(at,0,c)}
+    items.length=0;items.push(...rest)}
   const lp=(()=>{if(ISO.lantern==='alejandra'){const it=items.find(i=>i.w==='alejandra');return{sp:[it.sp[0],it.sp[1]-W*.45]}}const p=rotNodePos(ISO.lantern),s=PJ(...p);return{sp:[s[0],s[1]-W*.75]}})();
   // luz de la linterna
   ctx.globalCompositeOperation='lighter';const r=ISO.R*W*.75;const lg=ctx.createRadialGradient(lp.sp[0],lp.sp[1],0,lp.sp[0],lp.sp[1],r);lg.addColorStop(0,'rgba(255,205,120,.3)');lg.addColorStop(.6,'rgba(255,190,110,.13)');lg.addColorStop(1,'rgba(255,190,110,0)');ctx.fillStyle=lg;ctx.beginPath();ctx.arc(lp.sp[0],lp.sp[1],r,0,6.283);ctx.fill();ctx.globalCompositeOperation='source-over';
@@ -2260,7 +2276,7 @@ function isoRender(){isoFit();
     else if(it.t==='ch'){const c=chars.find(k=>k.id===it.w);if(chars[active]===c){const hx=it.sp[0],hy=it.sp[1],hg=ctx.createRadialGradient(hx,hy,0,hx,hy,W*.38);const hc=c.id==='alba'?'140,100,210':'225,100,150';hg.addColorStop(0,`rgba(${hc},${.85+.15*Math.sin(time*3)})`);hg.addColorStop(.55,`rgba(${hc},.45)`);hg.addColorStop(1,`rgba(${hc},0)`);ctx.save();ctx.translate(hx,hy);ctx.scale(1,.5);ctx.translate(-hx,-hy);ctx.fillStyle=hg;ctx.beginPath();ctx.arc(hx,hy,W*.38,0,6.283);ctx.fill();ctx.restore()}drawPrincess(ctx,c,it.sp[0],it.sp[1],W*.62,time);
       if(chars[active]===c){const fx=it.sp[0]+Math.cos(time*2.2)*W*.3,fy=it.sp[1]-c.h*W*.62-W*.15+Math.sin(time*3)*W*.05;const fg=ctx.createRadialGradient(fx,fy,0,fx,fy,W*.14);fg.addColorStop(0,'rgba(255,250,210,.95)');fg.addColorStop(1,'rgba(255,230,150,0)');ctx.fillStyle=fg;ctx.beginPath();ctx.arc(fx,fy,W*.14,0,6.283);ctx.fill()}}
   }
-  isoOverlay();
+  isoOverlay();isoJuntas();
   // arco de meta
   const gs=Object.values(ISO.nodes).filter(n=>n.goal).map(n=>PJ(...n.p));if(gs.length){const cx=(gs[0][0]+gs[gs.length-1][0])/2,cy=(gs[0][1]+gs[gs.length-1][1])/2;
     const gl=ctx.createRadialGradient(cx,cy-W*.6,0,cx,cy-W*.6,W*1.2);gl.addColorStop(0,'rgba(255,240,190,.7)');gl.addColorStop(1,'rgba(255,200,100,0)');ctx.fillStyle=gl;ctx.globalAlpha=.7+Math.sin(time*2)*.15;ctx.beginPath();ctx.arc(cx,cy-W*.6,W*1.2,0,6.283);ctx.fill();ctx.globalAlpha=1;
@@ -2287,7 +2303,11 @@ function isoOverlay(){const W=ISO.W;
   if(ISO.hint){const h=ISO.hint,pul=.5+.5*Math.sin(time*5),ring=(p,rx)=>{ctx.beginPath();ctx.ellipse(p[0],p[1],W*rx*(1+.12*pul),W*rx*.5*(1+.12*pul),0,0,6.283);ctx.stroke()};ctx.save();ctx.strokeStyle='#ffd65a';ctx.shadowColor='#fff2b0';ctx.shadowBlur=10;ctx.lineWidth=3+2*pul;ctx.globalAlpha=.65+.35*pul;
     if(h.k==='walk'){ring(PJ(...rotNodePos(h.to)),.46);ctx.lineWidth=2;ring(PJ(...rotNodePos(ISO.ch[h.who].node)),.3)}
     else if(h.k==='crank'){const[mx,my]=crankPos(ISO.rot[h.ri]);ctx.beginPath();ctx.arc(mx,my,W*(.26+.06*pul),0,6.283);ctx.stroke()}
-    else if(h.k==='lantern')ring(PJ(...rotNodePos(ISO.ch.alejandra.node)),.4);ctx.restore()}
+    else if(h.k==='lantern')ring(PJ(...rotNodePos(ISO.ch.alejandra.node)),.4);ctx.restore();
+    {let ax=null,ay=null,lab='';if(h.k==='walk'){[ax,ay]=PJ(...rotNodePos(h.to));lab='Toca aquí';ay-=W*.15}else if(h.k==='crank'){[ax,ay]=crankPos(ISO.rot[h.ri]);ay-=W*.2;lab='Toca la manivela'}else if(h.k==='lantern'){[ax,ay]=PJ(...rotNodePos(ISO.ch.alejandra.node));ay-=W*1.05;lab=ISO.lantern==='alejandra'?'Cuelga el farol':'Coge el farol'}else if(h.k==='view'){ax=VW/2;ay=VH*.2;lab=h.d>0?'Gira el jardín  ⟳':'⟲  Gira el jardín'}
+      if(ax!=null){const bo=Math.abs(Math.sin(time*4))*W*.12,fs=Math.max(13,Math.round(W*.2));ctx.save();ctx.fillStyle='#ffd65a';ctx.strokeStyle='#7a4e1a';ctx.lineWidth=2;
+        if(h.k!=='view'){const ty=ay-bo;ctx.beginPath();ctx.moveTo(ax,ty);ctx.lineTo(ax-W*.14,ty-W*.18);ctx.lineTo(ax-W*.05,ty-W*.18);ctx.lineTo(ax-W*.05,ty-W*.34);ctx.lineTo(ax+W*.05,ty-W*.34);ctx.lineTo(ax+W*.05,ty-W*.18);ctx.lineTo(ax+W*.14,ty-W*.18);ctx.closePath();ctx.fill();ctx.stroke();ay=ty-W*.34-fs*.4}
+        ctx.font=`600 ${fs}px Nunito,sans-serif`;ctx.textAlign='center';const tw=ctx.measureText(lab).width+fs;ctx.fillStyle='rgba(255,250,235,.95)';ctx.beginPath();ctx.roundRect(ax-tw/2,ay-fs*1.15,tw,fs*1.5,fs*.6);ctx.fill();ctx.strokeStyle='#d9a441';ctx.stroke();ctx.fillStyle='#6b4428';ctx.fillText(lab,ax,ay);ctx.restore()}}}
   // manivelas: lo que se puede girar brilla
   for(const r of ISO.rot){const[mx,my]=crankPos(r),pul=.5+.5*Math.sin(time*3),busy=Math.abs(r.ang-r.st*Math.PI/2)>.01;
     ctx.strokeStyle='#6b4a30';ctx.lineWidth=W*.05;ctx.lineCap='round';const b=PJ(...r.piv);ctx.beginPath();ctx.moveTo(b[0],b[1]-W*.05);ctx.lineTo(mx,my+W*.12);ctx.stroke();
@@ -2314,6 +2334,7 @@ function isoUp(e){if(!isoDrag)return;const d=isoDrag;isoDrag=null;
     return}
   if(d.moved)return;
   let best=null,bd=ISO.W*.5;for(const id in ISO.nodes){const s=PJ(...rotNodePos(id));const dd=Math.hypot(s[0]-d.x,s[1]-d.y);if(dd<bd){bd=dd;best=id}}
+  {const H=ISO.hint;if(H&&H.k==='walk'){const hs=PJ(...rotNodePos(H.to));if(Math.hypot(hs[0]-d.x,hs[1]-d.y)<ISO.W*.9){best=H.to;if(chars[active].id!==H.who)swap()}}}
   if(!best)return;const w=chars[active].id,c=ISO.ch[w];if(c.from)return;const path=isoPath(w,best);
   ISO.tap={s:PJ(...rotNodePos(best)),t:1,ok:!!path};
   if(path){c.path=path;clearHint()}else{fx('error');if(ISO.nodes[best].t==='M'&&ISO.lit.has(best))toast('Las baldosas de luna desaparecen con la luz.');else if(ISO.nodes[best].t==='L'&&!ISO.lit.has(best))toast('Ese camino solo aparece con la linterna cerca.');else if(!L._nr){L._nr=1;toast('Por ahí todavía no se llega: prueba a girar el jardín o una plataforma.')}}}
@@ -2348,13 +2369,13 @@ function isoSolve(){const ids=Object.keys(ISO.nodes),deco=ISO.deco.map(d=>key(d.
       if(ISO.clouds){const T={...S,moon:!S.moon};if(valid(T))out.push([T,{k:'cloud'}])}
       for(const[T,a]of out){const k=K(T);if(seen.has(k))continue;seen.add(k);n++;const f2=f||a;if(won(T))return f2;nq.push([T,f2])}}q=nq}
   return null}
-function hintBtn(){if(!L||!L.iso||state!=='play'||isoBusy())return;audio();const h=isoSolve();ISO.hint=h?Object.assign(h,{t:0}):null;ISO.hints=(ISO.hints||0)+1;showHint()}
+function hintBtn(){if(!L||!L.iso||state!=='play'||isoBusy())return;audio();ISO.guide=4;const h=isoSolve();ISO.hint=h?Object.assign(h,{t:0}):null;ISO.hints=(ISO.hints||0)+1;showHint()}
 function showHint(){document.querySelectorAll('.pista').forEach(b=>b.classList.remove('pista'));const h=ISO.hint;if(!h){toast('Desde aquí no encuentro el camino. Prueba a empezar el puzle otra vez.');return}
   fx('campanillas');const who=h.k==='walk'?h.who:h.k==='lantern'?'alejandra':null;if(who&&chars[active].id!==who)$('#sw').classList.add('pista');
   if(h.k==='view')$(h.d>0?'#vr':'#vl').classList.add('pista');if(h.k==='lantern')$('#lt').classList.add('pista');if(h.k==='cloud')$('#cl').classList.add('pista');
   toast(h.k==='walk'?`Siguiente paso: lleva a ${NAMES[h.who]} hasta la casilla que brilla.`:h.k==='view'?'Siguiente paso: gira el jardín con la flecha que brilla.':h.k==='crank'?'Siguiente paso: toca la manivela que brilla.':h.k==='lantern'?(ISO.lantern==='alejandra'?'Siguiente paso: Alejandra cuelga el farol en este poste.':'Siguiente paso: Alejandra coge el farol.'):'Siguiente paso: toca la nube para '+(ISO.moon?'tapar':'destapar')+' la luna.')}
 function clearHint(){if(!ISO.hint)return;ISO.hint=null;document.querySelectorAll('.pista').forEach(b=>b.classList.remove('pista'))}
-function updHpBtn(){const b=$('#hp');if(!b)return;const on=!!(L&&L.iso&&state==='play'&&lvT>40);if(on!==b._on){b._on=on;b.style.display=on?'grid':'none';if(on&&!L._hp){L._hp=1;toast('¿Atascadas? La bombilla de arriba enseña el siguiente paso.')}}}
+function updHpBtn(){const b=$('#hp');if(!b)return;const on=!!(L&&L.iso&&state==='play'&&lvT>30);if(on!==b._on){b._on=on;b.style.display=on?'grid':'none';if(on&&!L._hp){L._hp=1;toast('¿Atascadas? La bombilla de arriba enseña el siguiente paso.')}}}
 
 // ---------- retratos del estilo aprobado (cuento clásico) ----------
 // Generador copiado de la hoja "Personajes del cuento" (fondo quitado para que se vea el juego detrás).
@@ -2847,7 +2868,7 @@ function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;if(AYUDA){AY
     if(L.stuck&&lvS<1&&lvT>60){lvS=1;talk(L.stuck)}else if(P.length&&lvT>(L.stuck?75:45)+lvS*40&&lvS<(L.stuck?1:0)+P.length){const p=P[lvS-(L.stuck?1:0)];lvS++;if(p){const el=$('#toast');el.innerHTML=`<b style="color:${CAST[p.habla].col}">${CAST[p.habla].name}:</b> ${esc(p.texto)}`;el.classList.add('on');toastT=7;toastAt=performance.now()}}}
   updHpBtn();{const j=state!=='card';if(j!==loop._j){loop._j=j;document.body.classList.toggle('enjuego',j)}}if(L&&state!=='dlg'){step(dt)}else if(state==='dlg'){time+=dt}dlgStep(dt);render();requestAnimationFrame(loop)}
 resize();load(0);state='card';sndIcon();intro();requestAnimationFrame(loop);
-window.__alba={mapa,prologo,mapaRect,mapaXY,get MAPA(){return MAPA},isoSolve,hintBtn,get lvT(){return lvT},set lvT(v){lvT=v},dlgSkip,postcred,toast,get CAMPO(){return CAMPO},get TW(){return TW},paintAt,get FIN(){return FIN},finaleTap,get paints(){return paints},lookBtn,get LOOKW(){return LOOKW},isoCloud,setCap,get CAP(){return CAP},get active(){return active},get LEVELS(){return LEVELS},isoView,crankTap,crankPos,render,talk,dlgTap,dlgStep,get DLG(){return DLG},get ISO(){return ISO},isoPath,isoTryRot,lanternBtn,isoNbrs,get boxes(){return boxes},solidAt:(x,y)=>{const r={x,y,w:.01,h:.01};return solids(r,null,y-.5).some(q=>ov(r,q))},get portal(){return portal},get pins(){return pins},get drops(){return drops},get chars(){return chars},get panels(){return panels},get state(){return state},load,level,step,inp,moveTo,swap,jump,closeCard,setState:s=>state=s,get lit(){return lit},get L(){return L}};
+window.__alba={isoTapXY:id=>PJ(...rotNodePos(id)),mapa,prologo,mapaRect,mapaXY,get MAPA(){return MAPA},isoSolve,hintBtn,get lvT(){return lvT},set lvT(v){lvT=v},dlgSkip,postcred,toast,get CAMPO(){return CAMPO},get TW(){return TW},paintAt,get FIN(){return FIN},finaleTap,get paints(){return paints},lookBtn,get LOOKW(){return LOOKW},isoCloud,setCap,get CAP(){return CAP},get active(){return active},get LEVELS(){return LEVELS},isoView,crankTap,crankPos,render,talk,dlgTap,dlgStep,get DLG(){return DLG},get ISO(){return ISO},isoPath,isoTryRot,lanternBtn,isoNbrs,get boxes(){return boxes},solidAt:(x,y)=>{const r={x,y,w:.01,h:.01};return solids(r,null,y-.5).some(q=>ov(r,q))},get portal(){return portal},get pins(){return pins},get drops(){return drops},get chars(){return chars},get panels(){return panels},get state(){return state},load,level,step,inp,moveTo,swap,jump,closeCard,setState:s=>state=s,get lit(){return lit},get L(){return L}};
 })();
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});let rec=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rec)return;rec=true;if(!document.querySelector('#dlg:not(.off)'))location.reload()})})</script></body>

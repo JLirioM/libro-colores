@@ -2241,10 +2241,9 @@ function isoRender(){isoFit();if(ISO.guide>0&&!ISO.hint&&state==='play'&&!isoBus
   items.sort((a,b)=>a.k-b.k);
   // las niñas: una casilla solo las tapa si está delante y además más abajo en pantalla; si no, ellas van encima (perspectiva imposible)
   {const chs=items.filter(i=>i.t==='ch'),rest=items.filter(i=>i.t!=='ch');for(const it of rest)if(it.t==='tile')it.sy=PJ(...it.p)[1];
-    // casillas unidas por la vista: la de abajo va por delante de la de arriba, así el paso se ve continuo (cambia con cada giro)
-    if(Math.abs(ISO.vang-ISO.vt)<.02){const m=posMap(),cv=isoCV(ISO.v),idx=id=>rest.findIndex(r=>r.t==='tile'&&r.id===id),prs=[];
-      for(const id in ISO.nodes){const pp=npos(id);for(const d of[[1,0],[-1,0],[0,1],[0,-1]])for(let k=1;k<=4;k++){const q=m[key([pp[0]+d[0]+k*cv[0],pp[1]+d[1]+k*cv[1],pp[2]+k])];if(q&&q!==id)prs.push([q,id])}}
-      for(let it=0;it<3;it++)for(const[hi,lo]of prs){const ih=idx(hi),il=idx(lo);if(ih>il&&il>=0){const[x]=rest.splice(il,1);rest.splice(ih,0,x);x.k=rest[ih-1].k+1e-4}}}
+    // casillas cuyas caras de arriba se tocan en pantalla (pegadas o unidas por la vista): la que queda más abajo va delante; se recalcula en cada giro
+    {const W2=ISO.W,tl=rest.filter(r=>r.t==='tile'),prs=[];for(let a=0;a<tl.length;a++)for(let b=a+1;b<tl.length;b++){const A=tl[a],B=tl[b],sa=PJ(...A.p),sb=PJ(...B.p);if(Math.abs(sa[0]-sb[0])<W2*.6&&Math.abs(sa[1]-sb[1])<W2*.45&&Math.abs(sa[1]-sb[1])>W2*.02)prs.push(sa[1]<sb[1]?[A,B]:[B,A])}
+      for(let it=0;it<4;it++){let ch=0;for(const[hi,lo]of prs){const ih=rest.indexOf(hi),il=rest.indexOf(lo);if(ih>il){rest.splice(il,1);rest.splice(ih,0,lo);lo.k=hi.k+1e-4;ch=1}}if(!ch)break}}
     for(const c of chs.sort((a,b)=>a.k-b.k)){let at=0;for(let i=0;i<rest.length;i++){const r=rest[i],cov=r.k>c.k&&r.t==='tile'&&r.sy>c.sp[1]+ISO.W*.05;if(!cov)at=i+1}rest.splice(at,0,c)}
     items.length=0;items.push(...rest)}
   const lp=(()=>{if(ISO.lantern==='alejandra'){const it=items.find(i=>i.w==='alejandra');return{sp:[it.sp[0],it.sp[1]-W*.45]}}const p=rotNodePos(ISO.lantern),s=PJ(...p);return{sp:[s[0],s[1]-W*.75]}})();
@@ -2276,7 +2275,7 @@ function isoRender(){isoFit();if(ISO.guide>0&&!ISO.hint&&state==='play'&&!isoBus
     else if(it.t==='ch'){const c=chars.find(k=>k.id===it.w);if(chars[active]===c){const hx=it.sp[0],hy=it.sp[1],hg=ctx.createRadialGradient(hx,hy,0,hx,hy,W*.38);const hc=c.id==='alba'?'140,100,210':'225,100,150';hg.addColorStop(0,`rgba(${hc},${.85+.15*Math.sin(time*3)})`);hg.addColorStop(.55,`rgba(${hc},.45)`);hg.addColorStop(1,`rgba(${hc},0)`);ctx.save();ctx.translate(hx,hy);ctx.scale(1,.5);ctx.translate(-hx,-hy);ctx.fillStyle=hg;ctx.beginPath();ctx.arc(hx,hy,W*.38,0,6.283);ctx.fill();ctx.restore()}drawPrincess(ctx,c,it.sp[0],it.sp[1],W*.62,time);
       if(chars[active]===c){const fx=it.sp[0]+Math.cos(time*2.2)*W*.3,fy=it.sp[1]-c.h*W*.62-W*.15+Math.sin(time*3)*W*.05;const fg=ctx.createRadialGradient(fx,fy,0,fx,fy,W*.14);fg.addColorStop(0,'rgba(255,250,210,.95)');fg.addColorStop(1,'rgba(255,230,150,0)');ctx.fillStyle=fg;ctx.beginPath();ctx.arc(fx,fy,W*.14,0,6.283);ctx.fill()}}
   }
-  isoOverlay();isoJuntas();
+  isoOverlay();
   // arco de meta
   const gs=Object.values(ISO.nodes).filter(n=>n.goal).map(n=>PJ(...n.p));if(gs.length){const cx=(gs[0][0]+gs[gs.length-1][0])/2,cy=(gs[0][1]+gs[gs.length-1][1])/2;
     const gl=ctx.createRadialGradient(cx,cy-W*.6,0,cx,cy-W*.6,W*1.2);gl.addColorStop(0,'rgba(255,240,190,.7)');gl.addColorStop(1,'rgba(255,200,100,0)');ctx.fillStyle=gl;ctx.globalAlpha=.7+Math.sin(time*2)*.15;ctx.beginPath();ctx.arc(cx,cy-W*.6,W*1.2,0,6.283);ctx.fill();ctx.globalAlpha=1;

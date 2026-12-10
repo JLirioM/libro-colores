@@ -175,11 +175,11 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
     const AC = global.AudioContext || global.webkitAudioContext;
     if (!opc.contexto && !AC) return S;
     ctx = opc.contexto || new AC({ latencyHint: 'playback' });
-    master = ctx.createGain(); master.gain.value = muted ? 0 : 0.85;
+    master = ctx.createGain(); master.gain.value = muted ? 0 : 0.75;
     const calidez = ctx.createBiquadFilter(); calidez.type = 'highshelf';
     calidez.frequency.value = 7000; calidez.gain.value = -4; // suaviza agudos, sonido "de papel"
     const lim = ctx.createDynamicsCompressor();             // un único compresor-limitador: nunca satura
-    lim.threshold.value = -12; lim.knee.value = 8; lim.ratio.value = 8; lim.attack.value = 0.006; lim.release.value = 0.2;
+    lim.threshold.value = -10; lim.knee.value = 6; lim.ratio.value = 12; lim.attack.value = 0.002; lim.release.value = 0.2;
     master.connect(calidez).connect(lim).connect(ctx.destination);
 
     revIn = ctx.createBiquadFilter(); revIn.type = 'highpass'; revIn.frequency.value = 200;
@@ -200,7 +200,7 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
       timer = setInterval(tic, 40);
       if (global.SonidoOrquestaDatos) setTimeout(() => S.cargarOrquesta(), 300);
       if (global.document) document.addEventListener('visibilitychange', () => {
-        const t = ctx.currentTime, gv = muted ? 0 : 0.85;
+        const t = ctx.currentTime, gv = muted ? 0 : 0.75;
         if (document.hidden) { clearTimeout(S._susp); master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(0, t + 0.08); S._susp = setTimeout(() => { if (document.hidden) ctx.suspend(); }, 160); }
         else { clearTimeout(S._susp); master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(0, t); ctx.resume().then(() => { const t2 = ctx.currentTime; master.gain.cancelScheduledValues(t2); master.gain.setValueAtTime(0, t2); master.gain.linearRampToValueAtTime(gv, t2 + 0.35); }); }
       });
@@ -212,7 +212,7 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
     const L = ctx.createGain(), R = ctx.createGain(); L.gain.value = R.gain.value = 0.5;
     const mezcla = ctx.createChannelMerger(2); L.connect(mezcla, 0, 0); R.connect(mezcla, 0, 1); mezcla.connect(salida);
     const pre = ctx.createDelay(0.1); pre.delayTime.value = 0.018; entrada.connect(pre);
-    [[0.0437, 0.78, L], [0.0511, 0.76, R], [0.0593, 0.74, L], [0.0671, 0.72, R], [0.0773, 0.7, L], [0.0839, 0.69, R]].forEach(([d, fb, lado]) => {
+    [[0.0437, 0.8, L], [0.0533, 0.78, R], [0.0673, 0.76, L], [0.0797, 0.74, R]].forEach(([d, fb, lado]) => {
       const dl = ctx.createDelay(0.2); dl.delayTime.value = d;
       const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200; lp.Q.value = 0.3;
       const g = ctx.createGain(); g.gain.value = fb;
@@ -224,7 +224,7 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
   S.silencio = function (m) {
     muted = m === undefined ? !muted : !!m;
     try { localStorage.setItem('libro-mute', muted ? '1' : '0'); } catch (e) {}
-    if (master) master.gain.setTargetAtTime(muted ? 0 : 0.85, ctx.currentTime, 0.08);
+    if (master) master.gain.setTargetAtTime(muted ? 0 : 0.75, ctx.currentTime, 0.08);
     return muted;
   };
   S.estaSilenciado = () => muted;
@@ -240,9 +240,12 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
   S.atenuar = function (on) { if (ctx) duck.gain.setTargetAtTime(on ? 0.45 : 1, ctx.currentTime, on ? 0.15 : 0.6); };
 
   /* ---------------- instrumentos ---------------- */
+  // Contador de voces sonando (osciladores, ruidos y samples) para no pasarse de carga en el móvil.
+  let voces = [];
+  const cargaVoces = () => { const a = ctx.currentTime; voces = voces.filter(x => x > a); return voces.length; };
   function osc(tipo, f, t, fin, dest) {
     const o = ctx.createOscillator(); o.type = tipo; o.frequency.setValueAtTime(f, t);
-    o.connect(dest); o.start(t); o.stop(fin); return o;
+    o.connect(dest); o.start(t); o.stop(fin); voces.push(fin); return o;
   }
   function ganancia(dest, v) { const g = ctx.createGain(); g.gain.value = v === undefined ? 0 : v; g.connect(dest); return g; }
 
@@ -300,7 +303,7 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
     const g = ganancia(out), a = o.ataque || 0.006, v = vel * (NIVEL_ORQ[inst] || 0.4);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a);
     g.gain.setValueAtTime(v, Math.max(t + a, fin)); g.gain.setTargetAtTime(0, Math.max(t + a, fin), rel / 3);
-    src.connect(g); src.start(t);
+    src.connect(g); src.start(t); voces.push(fin + 0.5);
     src.stop(src.loop ? fin + rel * 2 : Math.min(t + largo, fin + rel * 2));
     return true;
   }
@@ -321,8 +324,7 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
     }
     const g = ganancia(out); const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.2; lp.connect(g);
     const br = Math.min(1, vel * 1.2);
-    lp.frequency.setValueAtTime(Math.min(15000, f * (3 + 9 * br)), t);
-    lp.frequency.setTargetAtTime(Math.min(9000, f * (1.6 + 2.5 * br)), t + 0.01, 0.4);
+    lp.frequency.value = Math.min(10000, f * (2.2 + 4 * br));   // filtro fijo (más barato que automatizarlo)
     g.gain.setValueAtTime(0, t);
     g.gain.linearRampToValueAtTime(vel * 0.32, t + 0.006);
     g.gain.setTargetAtTime(0, t + 0.006, tc);
@@ -346,33 +348,34 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
     const f = mtof(m);
     const tc = Math.max(0.3, 0.9 * Math.sqrt(523 / f)), fin = t + Math.min(Math.max(dur, 0.3) + 1.2, tc * 5);
     const g = ganancia(out); g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(vel * 0.26, t + 0.002); g.gain.setTargetAtTime(0, t + 0.002, tc);
+    g.gain.linearRampToValueAtTime(vel * 0.26, t + 0.005); g.gain.setTargetAtTime(0, t + 0.005, tc);
     g.gain.setTargetAtTime(0, fin - 0.15, 0.025);
     const car = osc('sine', f, t, fin, g);
     const mod = ctx.createOscillator(); mod.frequency.value = Math.min(20000, f * 3.51);
-    const mg = ctx.createGain(); mg.gain.setValueAtTime(f * 1.6, t); mg.gain.setTargetAtTime(0, t, 0.045);
-    mod.connect(mg).connect(car.frequency); mod.start(t); mod.stop(fin);
-    if (f * 2 < 18000) { const p2 = ganancia(g, 0.12); p2.gain.setTargetAtTime(0, t, tc * 0.3); osc('sine', f * 2, t, fin, p2); }
+    const mg = ctx.createGain(); mg.gain.setValueAtTime(0, t); mg.gain.linearRampToValueAtTime(f * 1.1, t + 0.004); mg.gain.setTargetAtTime(0, t + 0.004, 0.04);
+    mod.connect(mg).connect(car.frequency); mod.start(t); mod.stop(t + 0.3);   // el brillo dura poco: se para pronto
+    if (f * 2 < 18000) { const p2 = ganancia(g, 0.12); p2.gain.setTargetAtTime(0, t, tc * 0.3); osc('sine', f * 2, t, Math.min(fin, t + tc * 1.8), p2); }
   }
 
   // Campana de cristal (baldosas de luz)
   function campana(t, m, vel, out, tc) {
-    const f = mtof(m); tc = tc || 1.1; const fin = t + tc * 6;
+    const f = mtof(m); tc = tc || 1.1; const fin = t + tc * 4;
     [[1, 1, 1], [2.76, 0.34, 0.4], [5.4, 0.12, 0.16], [8.93, 0.05, 0.08]].forEach(([r, a, d]) => {
       if (f * r > 18000) return;
       const g = ganancia(out); g.gain.setValueAtTime(0, t);
+      const fp = Math.min(fin, t + tc * d * 5);       // cada parcial se para cuando ya no se oye
       g.gain.linearRampToValueAtTime(vel * a * 0.22, t + 0.003); g.gain.setTargetAtTime(0, t + 0.003, tc * d);
-      osc('sine', f * r, t, fin, g);
+      g.gain.setTargetAtTime(0, fp - 0.08, 0.015);
+      osc('sine', f * r, t, fp, g);
     });
   }
 
   // Arpa (glisandos de color)
   function arpa(t, m, vel, out) {
-    const f = mtof(m), fin = t + 2.6;
-    const g = ganancia(out); g.gain.setTargetAtTime(0, fin - 0.2, 0.03); const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.connect(g);
-    lp.frequency.setValueAtTime(Math.min(12000, f * 8), t); lp.frequency.setTargetAtTime(f * 2, t, 0.25);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel * 0.3, t + 0.004); g.gain.setTargetAtTime(0, t + 0.004, 0.7);
-    osc('triangle', f, t, fin, lp); osc('sine', f * 2, t, fin, ganancia(lp, 0.25));
+    const f = mtof(m), fin = t + 2.0;   // un oscilador y sin filtro: el arpa es lo que más se repite
+    const g = ganancia(out); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel * 0.27, t + 0.004);
+    g.gain.setTargetAtTime(0, t + 0.004, 0.55); g.gain.setTargetAtTime(0, fin - 0.15, 0.03);
+    osc('triangle', f, t, fin, g);
   }
 
   // Colchón cálido de cuerdas lejanas
@@ -399,8 +402,7 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
   // Pizzicato de cuerda (bajo que camina en el bosque). 1 oscilador.
   function pizz(t, m, dur, vel, out) {
     const f = mtof(m), hasta = t + 0.9;
-    const g = ganancia(out); const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(f * 6, t);
-    lp.frequency.setTargetAtTime(f * 1.5, t, 0.08); lp.connect(g);
+    const g = ganancia(out); const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = Math.min(8000, f * 3); lp.connect(g);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel * 0.45, t + 0.004); g.gain.setTargetAtTime(0, t + 0.004, 0.16);
     osc('triangle', f, t, hasta, lp);
   }
@@ -439,7 +441,7 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(o.vol || 0.2, t + a);
     if (o.sostener) g.gain.setValueAtTime(o.vol || 0.2, t + dur - (o.caida || 0.05));
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    src.connect(fl).connect(g); src.start(t, Math.random() * 1.5); src.stop(t + dur + 0.05);
+    src.connect(fl).connect(g); src.start(t, Math.random() * 1.5); src.stop(t + dur + 0.05); voces.push(t + dur);
     return { src, fl, g };
   }
   function tono(t, dur, o) {
@@ -906,6 +908,9 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
   S.efecto = function (nombre, opc) {
     if (!ctx || muted) return;
     // como mucho 5 efectos que empiecen a la vez (ventana de 0,15 s alrededor de su inicio real, contando el retraso)
+    const GRANDES = { colorVuelve: 3, victoria: 3, todoColor: 4.5, mariposa: 4.5, reunirse: 2.5, gotasTodas: 2, tituloCapitulo: 2.5, abrirLibro: 2, transicion: 1.5, arcoiris: 1.5, reflejo: 1.5 };
+    if (GRANDES[nombre]) respiroHasta = Math.max(respiroHasta, ctx.currentTime + ((opc && opc.retraso) || 0) + GRANDES[nombre]);
+    else if (cargaVoces() > 70 && !['error', 'boton', 'dialogoAbrir', 'dialogoPasar', 'dialogoCerrar'].includes(nombre)) return;
     const ah = ctx.currentTime + ((opc && opc.retraso) || 0); recFx = recFx.filter(x => x > ctx.currentTime - 0.2);
     if (recFx.filter(x => Math.abs(x - ah) < 0.075).length >= 5) return; recFx.push(ah);
     const f = E[nombre]; if (!f) { console.warn('Sonido: efecto desconocido', nombre); return; }
@@ -1311,7 +1316,8 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
   S.color = function (n) { nivelColor = Math.max(0, Math.min(4, n | 0)); return nivelColor; };
 
   let vivas = [];  // fin de cada nota sonando, para limitar la polifonía en móviles
-  const MAX_NOTAS = 16;
+  const MAX_NOTAS = 16, MAX_VOCES = 34;
+  let respiroHasta = 0;
   function programarMusica(ahora, horiz) {
     if (!pista) return;
     const p = pista, d = p.def;
@@ -1322,6 +1328,9 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
       if (t > horiz) break;
       if (t >= ahora - 0.03 && nivelColor >= (d.capas[e.capa] || 0) && (!e.prob || Math.random() < e.prob) && (!e.soloOrq || usaOrq())) {
         vivas = vivas.filter(x => x > ahora);
+        const esencial = e.capa === 'melodia' || e.capa === 'bajo';
+        // si hay mucha carga, o un efecto grande sonando, solo melodía y bajo (el resto vuelve solo)
+        if (!esencial && (ahora < respiroHasta || cargaVoces() > MAX_VOCES)) { if (++p.idx >= lista.length) { p.idx = 0; p.vuelta++; } continue; }
         if (vivas.length >= MAX_NOTAS && e.capa !== 'melodia' && e.capa !== 'bajo') { if (++p.idx >= lista.length) { p.idx = 0; p.vuelta++; } continue; }
         vivas.push(t + e.d * p.spb + 1);
         if (!e.fijo) t += rnd(-0.007, 0.007);
@@ -1374,6 +1383,7 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
     if (!ctx || ctx.state !== 'running') return;
     const ahora = ctx.currentTime, horiz = ahora + 0.35;
     programarMusica(ahora, horiz); ticContinuos(ahora, horiz); ticAmbiente(ahora);
+    if (voces.length > 200) cargaVoces();
   }
 
   // Solo para pruebas con OfflineAudioContext

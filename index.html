@@ -1571,7 +1571,7 @@ function load(i){
     else if(c==='k'){pins.push({x,y,got:0});grid[y][x]='.'}
     else if(c==='r'){refl.push({x,y,w:1,h:1});grid[y][x]='.'}
     else if(c==='g'||c==='n'){twin.push({x,y,w:1,h:1,s:c==='g'?1:0,a:c==='g'?0:1});grid[y][x]='.'}
-    else if(c==='c'){clocks.push({x,y,ang:0});grid[y][x]='#'}
+    else if(c==='c'){clocks.push({x,y,ang:0});grid[y][x]='C'}
     else if(c==='q'){glasses.push({x,y,in:0,ang:0});grid[y][x]='.'}
     else if(c==='w'){winds.push({x,y});grid[y][x]='.'}
     else if(c==='o'||c==='v'||c==='a'){paints.push({x,y,w:1,h:1,c,on:0,a:0,t:0,perm:0});grid[y][x]='.'}
@@ -1591,7 +1591,7 @@ function mk(id,p){const e=id==='alejandra',w=e?.6:.56,h=e?1.45:1.32,x=p[0]+.5-w/
 // ---------- colisiones ----------
 const ov=(a,b)=>a.x<b.x+b.w-1e-5&&a.x+a.w>b.x+1e-5&&a.y<b.y+b.h-1e-5&&a.y+a.h>b.y+1e-5;
 const prect=(p,o=p.off)=>({x:p.x+(p.axis==='x'?o:0),y:p.y+(p.axis==='y'?o:0),w:p.w,h:p.h});
-function cell(x,y){if(x<0||x>=cols)return 1;if(y<0||y>=rows)return 0;const g=grid[y][x];return g==='#'||g==='T'}
+function cell(x,y){if(x<0||x>=cols)return 1;if(y<0||y>=rows)return 0;const g=grid[y][x];return g==='#'||g==='T'||g==='C'}
 function solids(r,ex,top){const o=[];const x0=Math.floor(r.x)-1,x1=Math.floor(r.x+r.w)+1,y0=Math.floor(r.y)-1,y1=Math.floor(r.y+r.h)+1;
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(cell(x,y))o.push({x,y,w:1,h:1});
   if(top!=null)for(const h of hidden)if(lit.has(h.i)&&top<=h.y+.03)o.push(h);
@@ -2110,7 +2110,7 @@ function render(){
   for(const q of twin){const x=q.x*T,y=q.y*T,a=q.a;
     if(q.s===1&&oOK('setas')){ctx.globalAlpha=.25+a*.75;const sc=.35+a*.65,im=OBJI.setas,w=T*1.15*sc,hh=w*im.naturalHeight/im.naturalWidth;ctx.drawImage(im,x+T/2-w/2,y+T-hh+T*.04,w,hh);
       if(a<.5){ctx.globalAlpha=(1-a)*.5;ctx.setLineDash([3,3]);ctx.strokeStyle='#9c4430';ctx.strokeRect(x+2,y+2,T-4,T-4);ctx.setLineDash([])}}
-    else if(q.s===0&&oOK('enredadera')){ctx.globalAlpha=.2+a*.8;const im=OBJI.enredadera,hh=T*1.04,w=Math.min(T,hh*im.naturalWidth/im.naturalHeight*1.25);ctx.drawImage(im,x+T/2-w/2,y-T*.02,w,hh);
+    else if(q.s===0&&oOK('enredadera')){ctx.globalAlpha=.25+a*.75;const im=OBJI.enredadera,hz=twin.some(o=>o.s===0&&o.y===q.y&&Math.abs(o.x-q.x)===1)&&!twin.some(o=>o.s===0&&o.x===q.x&&Math.abs(o.y-q.y)===1);if(hz){const th=T*.62,Lh=T*1.12;ctx.save();const ga=ctx.globalAlpha;ctx.globalAlpha=ga*.45;ctx.fillStyle='#2f5222';ctx.beginPath();ctx.ellipse(x+T/2,y+th*.5,T*.56,th*.32,0,0,6.283);ctx.fill();ctx.globalAlpha=ga;ctx.translate(x+T/2,y+th*.42);ctx.rotate(((q.x%2)?1:-1)*Math.PI/2);ctx.drawImage(im,-th/2,-Lh/2,th,Lh);ctx.restore()}else{const hh=T*1.04,w=Math.min(T,hh*im.naturalWidth/im.naturalHeight*1.25);ctx.drawImage(im,x+T/2-w/2,y-T*.02,w,hh)}
       if(a<.5){ctx.globalAlpha=(1-a)*.5;ctx.setLineDash([3,3]);ctx.strokeStyle='#4f7a3a';ctx.lineWidth=1;ctx.strokeRect(x+2,y+2,T-4,T-4);ctx.setLineDash([])}}
     else if(q.s===1){ctx.globalAlpha=.25+a*.75;const sc=.35+a*.65;ctx.fillStyle='#f1e6cc';ctx.fillRect(x+T*.38,y+T*(1-.6*sc),T*.24,T*.6*sc);ctx.fillStyle='#d06a4a';ctx.beginPath();ctx.ellipse(x+T*.5,y+T*(1-.6*sc),T*.5*sc+T*.02,T*.28*sc+T*.02,0,Math.PI,0);ctx.fill();ctx.fillStyle='#fff6e8';for(const d of[-.2,.12,.28])if(a>.3){ctx.beginPath();ctx.arc(x+T*(.5+d*sc),y+T*(1-.75*sc),T*.05*sc,0,6.283);ctx.fill()}
       if(a<.5){ctx.globalAlpha=(1-a)*.5;ctx.setLineDash([3,3]);ctx.strokeStyle='#9c4430';ctx.strokeRect(x+2,y+2,T-4,T-4);ctx.setLineDash([])}}

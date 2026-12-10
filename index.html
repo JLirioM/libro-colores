@@ -117,7 +117,7 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
 <div id="fade"></div><div id="dlg" class="off"><img id="dprop" alt=""><canvas id="dl" width="600" height="800"></canvas><canvas id="dr" width="600" height="800"></canvas><div class="rib" id="rib"></div><div class="strip"><p id="dprev"></p><p id="dtxt"></p><div class="more">Toca para seguir</div><button id="skip" class="skipb">Saltar diálogo</button></div></div>
 <div id="ov"><div class="card" id="card"></div></div>
 
-<script src="img/orquesta-ac6bc767a260.js"></script>
+<script src="img/orquesta-035510998569.js"></script>
 <script>
 /* =====================================================================
    Sonido · "El libro que perdió sus colores"
@@ -253,7 +253,14 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
      Si está cargado window.SonidoOrquestaDatos, piano, cuerdas, trompas y timbales suenan con grabaciones reales.
      Cada nota es un solo AudioBufferSource: más ligero para el móvil que la síntesis. Mientras carga, suena la síntesis. */
   let ORQ = null, orqActiva = true, orqCargando = false;
-  const NIVEL_ORQ = { piano: 0.85, violines: 0.5, chelos: 0.6, chelosSpic: 0.75, trompa: 0.5, timbal: 0.8 };
+  const NIVEL_ORQ = { piano: 1.15, pianoF: 1.05, pianoV: 0.85, violines: 0.5, chelos: 0.6, chelosSpic: 0.75, trompa: 0.5, timbal: 0.8,
+    arpa: 0.95, flauta: 0.6, glock: 0.9, campanas: 1.0 };
+  // distancia máxima (semitonos) entre la nota pedida y la grabada: más lejos suena falso y vuelve la síntesis
+  const RANGO_ORQ = { arpa: 7, flauta: 8, glock: 12, campanas: 9 };
+  const turnoRR = {};
+  // modo «antes» (solo para comparar en la página de escucha): orquesta de la versión anterior, sin humanizar
+  let antes = false; const NUEVOS = { arpa: 1, flauta: 1, glock: 1, campanas: 1, pianoF: 1 };
+  S.comparar = function (on) { if (on !== undefined) antes = !!on; return antes; };
   function b64(s) { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; }
   function decodificar(ab) {
     return new Promise((ok, mal) => { const r = ctx.decodeAudioData(ab, ok, mal); if (r && r.then) r.then(ok, mal); });
@@ -290,10 +297,20 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
   S.orquesta = function (on) { if (on !== undefined) orqActiva = !!on; return !!ORQ && orqActiva; };
   const usaOrq = () => ORQ && orqActiva;
   function muestra(inst, t, m, dur, vel, out, o) {
+    // piano de cola con dos capas grabadas: suave (más oscuro) y mezzoforte (más brillante)
+    if (antes) { if (NUEVOS[inst]) return false; if (inst === 'piano' && ORQ.pianoV) inst = 'pianoV'; }
+    else if (inst === 'piano' && ORQ.pianoF && vel > 0.5 + rnd(-0.06, 0.06)) inst = 'pianoF';
     const set = ORQ[inst]; if (!set) return false;
     o = o || {};
-    let n = set.notas[0]; for (const k of set.notas) if (Math.abs(k.m - m) < Math.abs(n.m - m)) n = k;
-    const rate = Math.pow(2, (m - n.m) / 12);
+    let n = set.notas[0], n2 = null;
+    for (const k of set.notas) if (Math.abs(k.m - m) < Math.abs(n.m - m)) n = k;
+    if (Math.abs(n.m - m) > (RANGO_ORQ[inst] || 24)) return false;
+    // «round robin»: en instrumentos de golpe, alterna con la grabación vecina para que dos notas iguales no suenen clónicas
+    if (!set.loop && !antes) {
+      for (const k of set.notas) if (k !== n && Math.abs(k.m - m) <= 3 && (!n2 || Math.abs(k.m - m) < Math.abs(n2.m - m))) n2 = k;
+      if (n2 && (turnoRR[inst] = !turnoRR[inst])) n = n2;
+    }
+    const rate = Math.pow(2, (m - n.m) / 12 + (antes ? 0 : rnd(-1, 1) * (o.afina === undefined ? 4 : o.afina) / 1200));   // afinación humana: ±4 cents
     const src = ctx.createBufferSource(); src.buffer = n.buf; src.playbackRate.value = rate;
     const largo = n.buf.duration / rate;
     const rel = o.rel || (set.loop ? 0.35 : 0.25);
@@ -359,6 +376,7 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
 
   // Campana de cristal (baldosas de luz)
   function campana(t, m, vel, out, tc) {
+    if (usaOrq() && muestra('campanas', t, m, Math.min(2.4, (tc || 1.1) * 2), vel, out, { rel: 0.3, afina: 2 })) return;
     const f = mtof(m); tc = tc || 1.1; const fin = t + tc * 4;
     [[1, 1, 1], [2.76, 0.34, 0.4], [5.4, 0.12, 0.16], [8.93, 0.05, 0.08]].forEach(([r, a, d]) => {
       if (f * r > 18000) return;
@@ -372,6 +390,7 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
 
   // Arpa (glisandos de color)
   function arpa(t, m, vel, out) {
+    if (usaOrq() && muestra('arpa', t, m, 2.2, vel, out, { rel: 0.5, afina: 3 })) return;
     const f = mtof(m), fin = t + 2.0;   // un oscilador y sin filtro: el arpa es lo que más se repite
     const g = ganancia(out); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel * 0.27, t + 0.004);
     g.gain.setTargetAtTime(0, t + 0.004, 0.55); g.gain.setTargetAtTime(0, fin - 0.15, 0.03);
@@ -415,6 +434,7 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
 
   // Flauta suave (voz de Alba, motivos)
   function flauta(t, m, dur, vel, out) {
+    if (usaOrq() && muestra('flauta', t, m, dur + 0.04, vel, out, { ataque: 0.025, rel: 0.1, afina: 5 })) return;
     const f = mtof(m), fin = t + dur;
     const g = ganancia(out); g.gain.setValueAtTime(0, t);
     g.gain.linearRampToValueAtTime(vel * 0.16, t + 0.04); g.gain.setValueAtTime(vel * 0.16, fin - 0.03); g.gain.setTargetAtTime(0, fin - 0.03, 0.05);
@@ -1121,7 +1141,7 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
       ev.push({ t: t0, i: 'colchon', m: tz, d: 6, v: 0.5, capa: 'colchon' });
     });
     return { nombre: 'desvan', sinOrquesta: true, bpm: 172, compases: mel.length, pulsosCompas: 6, ev: ev.sort((a, b) => a.t - b.t),
-      capas: { melodia: 0, colchon: 0 }, ambiente: 'desvan', vaiven: 0.012 };
+      capas: { melodia: 0, colchon: 0 }, ambiente: 'desvan', vaiven: 0.012, rubato: 0.02 };
   }
   const AC_L = { // acordes del lago: [bajo, tonos]
     Am: ['A2', 'E3 B3 C4'], Fmaj7: ['F2', 'C3 E3 A3'], C: ['C3', 'E3 G3 D4'], G: ['G2', 'D3 G3 B3'],
@@ -1182,7 +1202,7 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
       [0.5, 1.5, 2.5, 3.5].forEach(b => ev.push({ t: t0 + b, i: 'caja', m: pick(tn) + 24, d: 0.4, v: 0.18, capa: 'brillo', prob: 0.4 }));
     });
     return { nombre: 'bosque', bpm: 96, compases: mel.length, pulsosCompas: BAR, ev: ev.sort((a, b) => a.t - b.t),
-      capas: { melodia: 0, bajo: 0, pizz: 1, colchon: 2, flauta: 3, brillo: 4 }, ambiente: 'bosque' };
+      capas: { melodia: 0, bajo: 0, pizz: 1, colchon: 2, flauta: 3, brillo: 4 }, ambiente: 'bosque', flautaReal: true, rubato: 0.008 };
   }
   const AC_N = { // acordes de las nubes
     Bb: ['Bb2', 'F3 Bb3 D4'], Gm: ['G2', 'D3 G3 Bb3'], Eb: ['Eb3', 'G3 Bb3 Eb4'], F: ['F2', 'C3 F3 A3'],
@@ -1211,7 +1231,7 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
       ev.push({ t: t0, i: 'colchon', m: tn[1] + 24, d: BAR, v: 0.5, capa: 'coro' });
     });
     return { nombre: 'nubes', bpm: 72, compases: mel.length, pulsosCompas: BAR, ev: ev.sort((a, b) => a.t - b.t),
-      capas: { melodia: 0, bajo: 1, colchon: 2, brillo: 3, coro: 4 }, ambiente: 'nubes' };
+      capas: { melodia: 0, bajo: 1, colchon: 2, brillo: 3, coro: 4 }, ambiente: 'nubes', flautaReal: true, rubato: 0.045 };
   }
   const AC_P = { Fm: ['F2', 'C3 F3 Ab3'], Db: ['Db3', 'F3 Ab3 Db4'], Bbm: ['Bb2', 'F3 Bb3 Db4'], C: ['C3', 'E3 G3 Bb3'] };
   function cancionPolilla() {
@@ -1269,9 +1289,12 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
       capas: { melodia: 0 }, ambiente: 'final' };
   }
   const CANCIONES = { tema: cancionTema, jardin: cancionJardin, desvan: cancionDesvan, lago: cancionLago, bosque: cancionBosque, nubes: cancionNubes, polilla: cancionPolilla, final: cancionFinal };
-  const INSTR = { piano, caja, colchon, cristal, reloj, arpa: (t, m, d, v, out) => arpa(t, m, v, out),
+  const INSTR = { piano, colchon,
+    // la caja de música pasa a glockenspiel con orquesta (salvo en el desván y la portada, que son la caja del libro)
+    caja: (t, m, d, v, out) => { if (!(usaOrq() && pista && !pista.def.sinOrquesta && muestra('glock', t, m, d, v * 1.1, out, { rel: 0.4, afina: 2 }))) caja(t, m, d, v, out); }, cristal, reloj, arpa: (t, m, d, v, out) => arpa(t, m, v, out),
     // en la música, la flauta pasa a violines y el pizzicato a chelos spiccato cuando hay orquesta
-    flauta: (t, m, d, v, out) => { if (!(usaOrq() && muestra('violines', t, m < 60 ? m + 12 : m, d, v * 0.9, out, { ataque: 0.07, rel: 0.3 }))) flauta(t, m, d, v, out); },
+    flauta: (t, m, d, v, out) => { if (pista && pista.def.flautaReal && usaOrq() && !antes) return flauta(t, m, d, v, out);
+      if (!(usaOrq() && muestra('violines', t, m < 60 ? m + 12 : m, d + (antes ? 0 : 0.08), v * 0.9, out, { ataque: 0.07, rel: 0.3 }))) flauta(t, m, d, v, out); },
     pizz: (t, m, d, v, out) => { if (!(usaOrq() && muestra('chelosSpic', t, m, d, v * 0.9, out))) pizz(t, m, d, v, out); },
     violin: (t, m, d, v, out) => { if (!(usaOrq() && muestra('violines', t, m, d, v, out, { ataque: 0.06, rel: 0.35 }))) flauta(t, m, d, v, out); },
     chelo: (t, m, d, v, out) => { if (!(usaOrq() && muestra('chelos', t, m, d, v, out, { ataque: 0.05, rel: 0.4 }))) piano(t, m, d, v * 0.8, out); },
@@ -1334,10 +1357,14 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
         if (vivas.length >= MAX_NOTAS && e.capa !== 'melodia' && e.capa !== 'bajo') { if (++p.idx >= lista.length) { p.idx = 0; p.vuelta++; } continue; }
         vivas.push(t + e.d * p.spb + 1);
         if (!e.fijo) t += rnd(-0.007, 0.007);
+        // rubato de frase: empieza sin prisa, avanza en el centro y respira al final (sin acumular retraso)
+        const fr0 = 4 * d.pulsosCompas, ru = d.rubato === undefined ? 0.035 : d.rubato;
+        if (ru && !antes) t += ru * fr0 * p.spb * Math.sin(2 * Math.PI * (e.t % fr0) / fr0) / (2 * Math.PI);
         if (d.vaiven) t += Math.sin((p.vuelta * d.compases * d.pulsosCompas + e.t) * 0.21) * d.vaiven * 6;
         // fraseo: cada frase de 4 compases crece hacia el centro y se relaja al final
         const fr = 4 * d.pulsosCompas, pos = (e.t % fr) / fr;
-        const din = e.fijo ? 1 : 0.86 + 0.24 * Math.sin(Math.PI * pos);
+        const acento = e.t % d.pulsosCompas === 0 ? 1.07 : (e.t % 1 ? 0.93 : 1);   // parte fuerte del compás un poco más, contratiempos un poco menos
+        const din = (e.fijo ? 1 : 0.86 + 0.24 * Math.sin(Math.PI * pos)) * (e.fijo || antes ? 1 : acento);
         INSTR[e.i](Math.max(t, ctx.currentTime + 0.03), e.m, e.d * p.spb, e.v * din * rnd(0.92, 1.06), p.g);
       }
       if (++p.idx >= lista.length) { p.idx = 0; p.vuelta++; }
@@ -1390,6 +1417,8 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
   S._programarHasta = function (hasta) { for (let t = 0; t < hasta; t += 0.1) { programarMusica(t, t + 0.2); ticContinuos(t, t + 0.2); } };
   S._contexto = () => ctx;
   S._muestra = (i, t, m, d, v) => muestra(i, t, m, d, v, busMus);
+  S._sinte = { piano, arpa: (t, m, d, v, out) => arpa(t, m, v, out), flauta, caja, campana: (t, m, d, v, out) => campana(t, m, v, out, d), colchon };
+  S._bus = () => busMus;
   S._tic = a => { programarMusica(a, a + 0.35); ticContinuos(a, a + 0.35); };
 
   global.Sonido = S;

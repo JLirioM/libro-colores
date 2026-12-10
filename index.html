@@ -1987,13 +1987,14 @@ const LI=LAGO.map(s=>{const i=new Image();i.src=s;return i}),CI=CAMPOI.map(s=>{c
 function setOK(a){return a.every(i=>i.complete&&i.naturalWidth)}
 let CG=null;function campoGray(){if(CG)return CG;if(!setOK(CI))return null;try{CG=CI.map(im=>jTint(im,['#a99c8a',.9,.05]))}catch(_){return null}return CG}
 const BOSQUE=["img/ddfecc58c0eb.webp","img/0b57fe22edfd.webp","img/8ddfb501e10a.webp","img/b14a9470bc64.webp","img/cb7b2eae5349.webp"];const BI=BOSQUE.map(s=>{const i=new Image();i.src=s;return i});
+const CASTILLO=["img/d39042142417.webp","img/f80231a95daa.webp"];const C4I=CASTILLO.map(s=>{const i=new Image();i.src=s;return i});
 const JCFG={2:{sky:null,lay:[1,2],t:['#24386a',.9,.5],f:['#1b2744',.9,.55]},3:{sky:['#c4e2b0',.5,0],lay:[1,2],t:['#4f8a4a',.75,.1],f:['#3c7438',.85,.15]},4:{sky:['#efc0dc',.6,0],lay:[1],t:['#b79ad6',.75,0],f:null},5:{sky:['#cbbda6',.95,0],lay:[1,2],t:['#a99c8a',.95,.05],f:['#8c8070',.95,.1]}};
 const JT={};
 function jTint(im,[col,st,dk]){const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.drawImage(im,0,0);
   g.globalCompositeOperation='color';g.globalAlpha=st;g.fillStyle=col;g.fillRect(0,0,c.width,c.height);
   if(dk){g.globalCompositeOperation='multiply';g.globalAlpha=dk;g.fillRect(0,0,c.width,c.height)}
   g.globalCompositeOperation='destination-in';g.globalAlpha=1;g.drawImage(im,0,0);c.naturalWidth=c.width;c.naturalHeight=c.height;return c}
-function jSet(){if(CAP===1)return JI;if(CAP===2&&setOK(LI))return LI;if(CAP===3&&setOK(BI)&&jLoaded()){if(!JT.b3)JT.b3=BI;return JT.b3}if(CAP===5&&L&&L.campo){const g=campoGray();if(g)return g}if(JT[CAP])return JT[CAP];const k=JCFG[CAP];if(!k||!jLoaded())return null;const a=[];
+function jSet(){if(CAP===1)return JI;if(CAP===2&&setOK(LI))return LI;if(CAP===3&&setOK(BI)&&jLoaded()){if(!JT.b3)JT.b3=BI;return JT.b3}if(CAP===4&&setOK(C4I)&&jLoaded()){if(!JT.c4){try{JT.c4=[jTint(JI[0],JCFG[4].sky),C4I[0],C4I[1],null,null]}catch(_){JT.c4=[null,C4I[0],C4I[1],null,null]}}return JT.c4}if(CAP===5&&L&&L.campo){const g=campoGray();if(g)return g}if(JT[CAP])return JT[CAP];const k=JCFG[CAP];if(!k||!jLoaded())return null;const a=[];
   try{a[0]=k.sky?jTint(JI[0],k.sky):null;for(const i of k.lay)a[i]=jTint(JI[i],k.t);a[4]=k.f?jTint(JI[4],k.f):null}catch(_){return null}return JT[CAP]=a}
 function jOK(){return CAP>=1&&CAP<=5&&jLoaded()&&!!jSet()}
 function jLayer(i,f,cx,cy,iso,set){const im=(set||jSet())[i];if(!im)return;const _=0,h=VH*1.02,w=h*im.naturalWidth/im.naturalHeight;let x=-((cx*f)%w);if(x>0)x-=w;const y=VH-h+Math.min(VH*.06,cy*f*.15);for(;x<VW;x+=w)ctx.drawImage(im,x,y,w+1,h)}

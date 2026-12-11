@@ -2258,7 +2258,7 @@ function vrot(x,y,a){const c=Math.cos(a),s=Math.sin(a),dx=x-ISO.c[0],dy=y-ISO.c[
 const PJ=(x0,y0,z)=>{const[x,y]=vrot(x0,y0,ISO.vang);return[ISO.ox+(x-y)*ISO.W/2,ISO.oy+(x+y)*ISO.W/4-z*ISO.W/2]};
 const DK=(x,y,z)=>{const[a,b]=vrot(x,y,ISO.vang);return a+b+z*1.001};
 function rotNodePos(id){const n=ISO.nodes[id];if(n.rot==null)return n.p;const r=ISO.rot[n.rot],c=Math.cos(r.ang),s=Math.sin(r.ang);return[r.piv[0]+n.o[0]*c-n.o[1]*s,r.piv[1]+n.o[0]*s+n.o[1]*c,r.piv[2]]}
-let BTOP=null;
+let BTOP=null,TOPK=[0,1,2,3];
 function block(cx,cy,z,ang,th,top,side1,side2,alpha=1,wob=0){
   const c=Math.cos(ang),s=Math.sin(ang),h=.5,cs=[[-h,-h],[h,-h],[h,h],[-h,h]].map(([a,b])=>[cx+a*c-b*s,cy+a*s+b*c]);
   const T2=cs.map(([x,y])=>PJ(x,y,z)),B2=cs.map(([x,y])=>PJ(x,y,z-th));
@@ -2267,7 +2267,7 @@ function block(cx,cy,z,ang,th,top,side1,side2,alpha=1,wob=0){
     const g=ctx.createLinearGradient(0,T2[i][1],0,B2[i][1]);const col=nx>ny?side1:side2;g.addColorStop(0,col);g.addColorStop(1,th>1.2?col+'00':col);
     ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(...T2[i]);ctx.lineTo(...T2[j]);ctx.lineTo(...B2[j]);ctx.lineTo(...B2[i]);ctx.closePath();ctx.fill()}
   ctx.fillStyle=top;ctx.beginPath();T2.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.fill();
-  if(BTOP&&oOK(BTOP)){const xs=T2.map(q=>q[0]),ys=T2.map(q=>q[1]),x0=Math.min(...xs),y0=Math.min(...ys);ctx.save();ctx.clip();ctx.drawImage(OBJI[BTOP],x0,y0,Math.max(...xs)-x0,Math.max(...ys)-y0);ctx.restore();ctx.beginPath();T2.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath()}
+  if(BTOP&&oOK(BTOP)){const xs=T2.map(q=>q[0]),ys=T2.map(q=>q[1]),x0=Math.min(...xs),y0=Math.min(...ys);ctx.save();ctx.clip();{const im=OBJI[BTOP],w=im.naturalWidth,hh=im.naturalHeight,p=w/2,q=hh/2,K=TOPK,a=T2[K[0]],b=T2[K[1]],d=T2[K[3]],e1=[b[0]-a[0],b[1]-a[1]],e2=[d[0]-a[0],d[1]-a[1]],c1=[(e1[0]-e2[0])/(2*p),(e1[1]-e2[1])/(2*p)],c2=[(e1[0]+e2[0])/(2*q),(e1[1]+e2[1])/(2*q)];ctx.transform(c1[0],c1[1],c2[0],c2[1],a[0]-c1[0]*p,a[1]-c1[1]*p);ctx.drawImage(im,0,0,w,hh)}ctx.restore();ctx.beginPath();T2.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath()}
   ctx.globalAlpha=alpha*(CAP===3||CAP===4?.62:.4);ctx.strokeStyle=CAP===4?'#7a5a8e':'#5a3f30';ctx.lineWidth=CAP===3||CAP===4?1.7:1.3;ctx.stroke();
   ctx.globalAlpha=alpha*.18;ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(...T2[0]);ctx.lineTo(...T2[1]);ctx.lineTo((T2[1][0]+T2[2][0])/2,(T2[1][1]+T2[2][1])/2);ctx.closePath();ctx.fill();
   ctx.globalAlpha=1;return T2}

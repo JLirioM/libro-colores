@@ -2305,15 +2305,15 @@ function isoRender(){isoFit();isoAlign();if(ISO.guide>0&&!ISO.hint&&state==='pla
   for(const id in ISO.nodes){const p=rotNodePos(id);items.push({k:DK(...p),t:'tile',id,p})}
   for(const d of ISO.deco)items.push({k:DK(d[0],d[1],d[2]),t:'deco',d});
   ISO.rot.forEach(r=>{if(r.tower)items.push({k:DK(...r.piv)-.01,t:'col',r})});
-  for(const w in ISO.ch){const c=ISO.ch[w];let p=rotNodePos(c.node),sp=PJ(...p);if(c.from){const a=rotNodePos(c.from),sa=PJ(...a);sp=[sa[0]+(sp[0]-sa[0])*c.t,sa[1]+(sp[1]-sa[1])*c.t];if(Math.abs(sp[0]-sa[0])>1)c.face=sp[0]>sa[0]?1:-1;const q=c.t<.5?a:p;p=q}
-    items.push({k:DK(...p)+.6,t:'ch',w,sp})}
+  for(const w in ISO.ch){const c=ISO.ch[w];let p=rotNodePos(c.node),sp=PJ(...p);if(c.from){const a=rotNodePos(c.from),sa=PJ(...a);sp=[sa[0]+(sp[0]-sa[0])*c.t,sa[1]+(sp[1]-sa[1])*c.t];if(Math.abs(sp[0]-sa[0])>1)c.face=sp[0]>sa[0]?1:-1;if(DK(...a)>DK(...p))p=a}
+    items.push({k:DK(...p)+.6,t:'ch',w,sp,on:[c.node,c.from]})}
   items.sort((a,b)=>a.k-b.k);
   // las niñas: una casilla solo las tapa si está delante y además más abajo en pantalla; si no, ellas van encima (perspectiva imposible)
   {const chs=items.filter(i=>i.t==='ch'),rest=items.filter(i=>i.t!=='ch');for(const it of rest)if(it.t==='tile')it.sy=PJ(...it.p)[1];
     // casillas cuyas caras de arriba se tocan en pantalla (pegadas o unidas por la vista): la que queda más abajo va delante; se recalcula en cada giro
     {const W2=ISO.W,tl=rest.filter(r=>r.t==='tile'),prs=[];for(let a=0;a<tl.length;a++)for(let b=a+1;b<tl.length;b++){const A=tl[a],B=tl[b],sa=PJ(...A.p),sb=PJ(...B.p);if(Math.abs(sa[0]-sb[0])<W2*.6&&Math.abs(sa[1]-sb[1])<W2*.45&&Math.abs(sa[1]-sb[1])>W2*.02)prs.push(sa[1]<sb[1]?[A,B]:[B,A])}
       for(let it=0;it<4;it++){let ch=0;for(const[hi,lo]of prs){const ih=rest.indexOf(hi),il=rest.indexOf(lo);if(ih>il){rest.splice(il,1);rest.splice(ih,0,lo);lo.k=hi.k+1e-4;ch=1}}if(!ch)break}}
-    for(const c of chs.sort((a,b)=>a.k-b.k)){let at=0;for(let i=0;i<rest.length;i++){const r=rest[i],cov=r.k>c.k&&r.t==='tile'&&r.sy>c.sp[1]+ISO.W*.05;if(!cov)at=i+1}rest.splice(at,0,c)}
+    for(const c of chs.sort((a,b)=>a.k-b.k)){let at=0;for(let i=0;i<rest.length;i++){const r=rest[i],cov=r.k>c.k&&r.t==='tile'&&!c.on.includes(r.id)&&r.sy>c.sp[1]+ISO.W*.05;if(!cov)at=i+1}rest.splice(at,0,c)}
     items.length=0;items.push(...rest)}
   const lp=(()=>{if(ISO.lantern==='alejandra'){const it=items.find(i=>i.w==='alejandra');return{sp:[it.sp[0],it.sp[1]-W*.45]}}const p=rotNodePos(ISO.lantern),s=PJ(...p);return{sp:[s[0],s[1]-W*.75]}})();
   // luz de la linterna

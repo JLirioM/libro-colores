@@ -1709,7 +1709,7 @@ function wob(g,x,y,w,h,R,j){const pts=[],n=4;for(let i=0;i<n;i++)pts.push([x+w*i
 function blob(g,x,y,r,R,j=.25){g.beginPath();const n=14;for(let i=0;i<=n;i++){const a=i/n*6.283,rr=r*(1+(R()-.5)*j);const px=x+Math.cos(a)*rr,py=y+Math.sin(a)*rr;i?g.lineTo(px,py):g.moveTo(px,py)}g.closePath()}
 function wash(g,color,alpha,fn,passes=3){g.fillStyle=color;for(let i=0;i<passes;i++){g.globalAlpha=alpha;fn(i);g.fill()}g.globalAlpha=alpha*.6;g.strokeStyle=color;g.lineWidth=1.2;g.stroke();g.globalAlpha=1}
 function mix(a,b,t){const p=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));const A=p(a),B=p(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
-const BLQ={"tierra_izq_c":"img/2834a4232fc5.webp","tierra_izq":"img/fe93d88e11d8.webp","tierra_centro":"img/e4712e8a97f4.webp","tierra_der":"img/69de5bbcc378.webp","puente_papel":"img/7f049852aee0.webp","piedra_bloque":"img/4332950ab474.webp"};
+const BLQ={"tierra_izq":"img/45b42dd41973.webp","tierra_centro":"img/43711acb7737.webp","tierra_der":"img/917b98f191d7.webp","puente_papel":"img/7f049852aee0.webp","piedra_bloque":"img/4332950ab474.webp"};
 const BLQI={};for(const k in BLQ){const i=new Image();i.src=BLQ[k];i.onload=()=>{if((CAP===1||BQT[CAP])&&L&&!L.iso&&Object.values(BLQI).every(q=>q.complete&&q.naturalWidth)){try{build()}catch(_){}}};BLQI[k]=i}
 const BQT={2:['#2e4a6a',.55,.35],3:['#5f8f3c',.4,.05],5:['#a99c8a',.95,.05]},BQC={};
 function blqOK(){return (CAP===1||!!BQT[CAP])&&Object.values(BLQI).every(q=>q.complete&&q.naturalWidth)}
@@ -1796,16 +1796,16 @@ function build(){
     if(!so(x+1,y)){g.beginPath();g.moveTo((x+1)*T+T*.05,y*T);g.lineTo((x+1)*T+T*.02+R()*T*.06,(y+1)*T);g.stroke()}}
   if(blqOK()){g.globalAlpha=1;const BLQI=BQ();
     {const tc=BLQI.tierra_centro,iw=tc.naturalWidth,ih=tc.naturalHeight,pc=document.createElement('canvas'),pw=Math.round(T*3),ph=Math.round(T*1.5);pc.width=pw;pc.height=ph;const q=pc.getContext('2d');
-      q.drawImage(tc,iw*.12,ih*.5,iw*.76,ih*.32,0,0,pw,ph);
+      q.drawImage(tc,iw*.13,ih*.4,iw*.74,ih*.36,0,0,pw,ph);
       const pat=g.createPattern(pc,'repeat');
       const bp=new Path2D();for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)if(so(x,y)&&so(x,y-1)){const l=so(x-1,y)?0:T*.04,r=so(x+1,y)?0:T*.04;bp.rect(x*T+l-.5,y*T-.5,T-l-r+1,T+1)}
       g.fillStyle=pat;g.globalAlpha=.55;g.fill(bp,'nonzero');
       g.globalAlpha=1}
     for(let y=0;y<rows;y++){let x=0;while(x<cols){if(so(x,y)&&!so(x,y-1)){let x1=x;while(x1+1<cols&&so(x1+1,y)&&!so(x1+1,y-1))x1++;
       const L=so(x-1,y)||so(x-1,y-1),Rr=so(x1+1,y)||so(x1+1,y-1);
-      if(x===x1&&!L&&!Rr&&!so(x,y+1)){const im=BLQI.isla_flotante,w=T*1.45,h=w*im.naturalHeight/im.naturalWidth;g.drawImage(im,x*T+T/2-w/2,y*T-h*.1,w,h)}else if(x===x1&&!L&&!Rr){const iw=T*.75,a1=BLQI.tierra_izq,a2=BLQI.tierra_der,h1=iw*a1.naturalHeight/a1.naturalWidth,h2=iw*a2.naturalHeight/a2.naturalWidth;{const ic=BLQI.tierra_izq_c;if(ic&&ic.naturalWidth)g.drawImage(ic,x*T-T*.3+iw*.42,y*T-h1*.1,iw*.58,h1);else g.drawImage(a1,x*T-T*.3,y*T-h1*.1,iw,h1)};g.drawImage(a2,(x+1)*T+T*.16-iw,y*T-h2*.1,iw,h2)}
+      if(x===x1&&!L&&!Rr&&!so(x,y+1)){const im=BLQI.isla_flotante,w=T*1.45,h=w*im.naturalHeight/im.naturalWidth;g.drawImage(im,x*T+T/2-w/2,y*T-h*.1,w,h)}else if(x===x1&&!L&&!Rr){const iw=T*.75,a1=BLQI.tierra_izq,a2=BLQI.tierra_der,h1=iw*a1.naturalHeight/a1.naturalWidth,h2=iw*a2.naturalHeight/a2.naturalWidth;{const ic=BLQI.tierra_izq_c;if(ic&&ic.naturalWidth)g.drawImage(ic,x*T-T*.3+iw*.42,y*T-h1*.1,iw*.58,h1);else g.drawImage(a1,x*T-T*.12,y*T-h1*.1,iw,h1)};g.drawImage(a2,(x+1)*T+T*.16-iw,y*T-h2*.1,iw,h2)}
       else if(x1-x<=1&&!L&&!Rr){const im=BLQI.tierra_centro,w=(x1-x+1)*T+T*.3,h=Math.min(w,T*1.5)*im.naturalHeight/im.naturalWidth;g.drawImage(im,x*T-T*.15,y*T-h*.1,w,h)}
-      else{const x0=x*T-(L?T*.1:T*.72),xe=(x1+1)*T+(Rr?T*.1:T*.16),Wp=T*1.5,st=Wp*.78;const pcs=[];
+      else{const x0=x*T-(L?T*.1:T*.12),xe=(x1+1)*T+(Rr?T*.1:T*.12),Wp=T*1.5,st=Wp*.78;const pcs=[];
         let px=x0;pcs.push([L?BLQI.tierra_centro:BLQI.tierra_izq,px]);px+=st;
         while(px+Wp<xe-st*.3){pcs.push([BLQI.tierra_centro,px]);px+=st}
         pcs.push([Rr?BLQI.tierra_centro:BLQI.tierra_der,xe-Wp]);

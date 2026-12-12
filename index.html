@@ -1472,7 +1472,7 @@ const LEVELS1=[
   toast:'Gira el jardín con las flechas: desde otro lado aparece el elevador. Toca la manivela y la flor dorada.',map:['1.2.................','....................'],panels:[],
   isoData:{"R":4,"v0":0,"nodes":[{"p":[0,0,0],"st":"alba"},{"p":[1,0,0],"st":"alejandra"},{"p":[2,0,0]},{"p":[2,1,0]},{"p":[2,2,1]},{"p":[2,3,2]},{"p":[2,4,3]},{"p":[2,5,3]},{"p":[2,6,3]},{"p":[6,7,3]},{"p":[7,7,3]},{"p":[8,7,3],"lift":0},{"p":[8,8,3],"lift":0,"ctl":0},{"p":[9,7,6],"goal":1},{"p":[9,8,6],"goal":1}],"deco":[[4,0,0,"tree"]],"rotors":[{"piv":[2,7,3],"arms":[{"o":[0,1]},{"o":[0,2]},{"o":[0,3]},{"o":[-1,0]}],"st":0,"who":"ale"}],"lifts":[{"dz":3}],"zw":0.05,"opq":1}},
  {name:'El puente de la luna',iso:true,pk:null,story:'Un puente de baldosas de luna cruza el jardín por lo alto. Solo existe a oscuras, pero las doradas solo con luz.',
-  hints:['Cualquiera de las dos puede pisar la flor dorada y tocarla: la columna sube con las dos.', 'Alejandra gira la pieza en L desde su esquina.', 'Las baldosas de luna solo se pisan a oscuras: cuelga el farol en el poste de la L.'],
+  hints:['Alba pisa la flor violeta y la toca: la columna sube con las dos.', 'Alejandra gira la pieza en L desde su esquina.', 'Las baldosas de luna solo se pisan a oscuras: cuelga el farol en el poste de la L.'],
   toast:'La cámara no se mueve: se mueven las piezas. Las baldosas de luna solo se pisan sin luz.',map:['1.2.................','....................'],panels:[],
   isoData:{"R":2,"v0":0,"fixed":1,"lifts":[{"dz":3}],"nodes":[{"p":[0,0,0],"st":"alba"},{"p":[1,0,0],"st":"alejandra"},{"p":[2,0,0]},{"p":[2,1,0]},{"p":[3,0,0],"lift":0,"ctl":0},{"p":[3,1,0],"lift":0},{"p":[4,0,3]},{"p":[8,0,3],"t":"M"},{"p":[9,0,3],"t":"M"},{"p":[10,0,3],"goal":1},{"p":[10,1,3],"goal":1}],"deco":[[4,1,0,"tree"],[5,2,0,"tree"]],"rotors":[{"piv":[5,0,3],"arms":[{"o":[0,-1]},{"o":[0,-2]},{"o":[1,0],"post":1}],"st":0,"who":"ale"}]}},
  {name:'El gran arce',pk:'p4',before:'p4_inicio',after:'cierre',stuck:'p4_atasco',story:'El arce más viejo del jardín guarda la última gota de naranja. El zorro dice que la Polilla Gris no es mala: solo está triste porque nadie la ha mirado.',
@@ -1515,7 +1515,7 @@ const LEVELS3=[
   toast:'Enciende la linterna junto al primer árbol: aparece una escalera. Alba sube y voltea el reloj.',
   map:["................................","................................","..........q................*....","........*.......................","......................*......P..",".......####..............#######","......h........*...q....n#######",".....h.................n.#######",".12.h.................n..#######","#############ggggg##############","#############.....##############","#############.....##############"],panels:[]},
  {name:'El reloj parado',iso:true,pk:'p4',before:'p4_inicio',after:'cierre',stuck:'p4_atasco',story:'En el corazón del bosque, un gran reloj se ha parado. Una columna sube, una pieza en L gira y un engranaje pequeño la traba: hay que moverlos en orden.',
-  hints:['Cualquiera de las dos puede pisar la flor dorada y tocarla: la columna sube a las dos.','El engranaje pequeño traba a la L grande: Alba lo gira primero. Después Alejandra gira la L desde su esquina.','La escalera dorada solo aparece con la luz de Alejandra cerca.'],
+  hints:['Alba pisa la flor violeta y la toca: la columna sube a las dos.','El engranaje pequeño traba a la L grande: Alba lo gira primero. Después Alejandra gira la L desde su esquina.','La escalera dorada solo aparece con la luz de Alejandra cerca.'],
   toast:'La cámara no se mueve: se mueven las piezas. Toca los botones y manivelas dorados.',map:['1.2.................','....................'],panels:[],isoData:{"R":5,"v0":0,"fixed":1,"props":[{"k":"eng_g","o":1,"p":[3,-6,0],"h":5,"by":0.5,"a":0.25}],"lifts":[{"dz":4}],"nodes":[{"p":[0,0,0],"st":"alba"},{"p":[1,0,0],"st":"alejandra"},{"p":[2,0,0]},{"p":[2,1,0]},{"p":[3,0,0],"lift":0,"ctl":0},{"p":[3,1,0],"lift":0},{"p":[4,0,4]},{"p":[9,0,4]},{"p":[10,0,5],"t":"L"},{"p":[11,0,6],"t":"L"},{"p":[12,0,6],"goal":1},{"p":[12,1,6],"goal":1}],"rotors":[{"piv":[5,0,4],"arms":[{"o":[0,-1]},{"o":[0,-2]},{"o":[0,-3]},{"o":[1,0]}],"st":0,"who":"ale"},{"piv":[4,1,4],"arms":[{"o":[1,0]}],"st":0,"who":"alba"}]}},
 ];
 const LEVELS4=[
@@ -2399,8 +2399,8 @@ const PRI={};
 function isoProps(){for(const p of ISO.props){const k=p.k;let im;if(p.o){im=OBJI[k]}else{if(!PRI[k]){PRI[k]=new Image();PRI[k].src=PROPS[k]}im=PRI[k]}if(!im)continue;if(!im.complete||!im.naturalWidth)continue;const s=PJ(...p.p),h=ISO.W*p.h,w=h*im.naturalWidth/im.naturalHeight;ctx.save();ctx.globalAlpha=p.a==null?1:p.a;ctx.drawImage(im,s[0]-w/2,s[1]-h*(p.by||.9),w,h);ctx.restore()}}
 function ctlPos(id){const s=PJ(...rotNodePos(id));return[s[0],s[1]]}
 function liftTap(li){if(Object.values(ISO.ch).some(c=>c.from))return;clearHint();for(const c of Object.values(ISO.ch))c.path=[];
-  const ctlNode=Object.keys(ISO.nodes).find(id=>ISO.nodes[id].ctl===li),who=Object.keys(ISO.ch).find(w=>ISO.ch[w].node===ctlNode);
-  if(!who){fx('error');toast('Hace falta que una hermana se ponga encima del botón.');return}
+  const ctlNode=Object.keys(ISO.nodes).find(id=>ISO.nodes[id].ctl===li),who=Object.keys(ISO.ch).find(w=>w==='alba'&&ISO.ch[w].node===ctlNode);
+  if(!who){fx('error');toast('Los elevadores los mueve Alba: que se ponga encima de la flor violeta.');return}
   const l=ISO.lifts[li],old=l.up;l.up=old?0:1;const m={};let ok=true;for(const id in ISO.nodes){const k=key(npos(id));if(m[k])ok=false;m[k]=1}for(const dd of ISO.deco)if(m[key(dd.slice(0,3))])ok=false;
   if(!ok||!isoValid()){l.up=old;isoLit();fx('giroTope');toast('Ahora no: alguien se quedaría sin suelo.');return}
   ISO.cranked++;fx('capa');if(ISO.pm)ISO.pm=null}
@@ -2427,7 +2427,7 @@ function isoOverlay(){const W=ISO.W;
     if(oOK('manivela_p')){const im=OBJI.manivela_p,h=W*.5,w=h*im.naturalWidth/im.naturalHeight;ctx.save();ctx.translate(mx,my);ctx.rotate(busy?Math.sin(time*9)*.35:Math.sin(time*2)*.05);ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore();continue}const g=ctx.createRadialGradient(mx-W*.04,my-W*.04,0,mx,my,W*.18);g.addColorStop(0,'#fff1c0');g.addColorStop(1,'#d9a441');ctx.fillStyle=g;ctx.beginPath();ctx.arc(mx,my,W*.17,0,6.283);ctx.fill();ctx.strokeStyle='#fffaf0';ctx.lineWidth=3;ctx.stroke();ctx.strokeStyle='#8a5a2a';ctx.lineWidth=1.5;ctx.stroke();
     const a=r.ang*1.0+time*(busy?6:0);ctx.strokeStyle='#8a5a2a';ctx.lineWidth=W*.035;ctx.beginPath();ctx.moveTo(mx,my);ctx.lineTo(mx+Math.cos(a)*W*.1,my+Math.sin(a)*W*.1);ctx.stroke();
     ctx.fillStyle='#8a5a2a';ctx.beginPath();ctx.arc(mx+Math.cos(a)*W*.1,my+Math.sin(a)*W*.1,W*.035,0,6.283);ctx.fill()}}
-function crankTap(r){if(Object.values(ISO.ch).some(c=>c.from))return;clearHint();ISO.cranked++;for(const c of Object.values(ISO.ch))c.path=[];
+function crankTap(r){if(Object.values(ISO.ch).some(c=>c.from))return;if(r.who!=='alba'&&chars[active].id==='alba')swap();clearHint();ISO.cranked++;for(const c of Object.values(ISO.ch))c.path=[];
   const why=rotWho(r);if(why){fx('error');toast(why);return}
   const ns=r.st+1;if(isoTryRot(r,ns)){fx(CAP===3?'engranaje':'giro')}else if(isoTryRot(r,r.st-1)){fx('giro')}else{fx('giroTope');toast('Ahora no puede girar: alguien se quedaría sin suelo o chocaría.')}}
 // controles iso
@@ -2478,7 +2478,7 @@ function isoSolve(){const ids=Object.keys(ISO.nodes),deco=ISO.deco.map(d=>key(d.
   while(q.length&&n<200000){const nq=[];for(const[S,f]of q){const out=[];
       for(const w of['a','e']){const o=w==='a'?'e':'a',sn=new Set([S[w]]),qq=[S];while(qq.length){const u=qq.shift(),l=lp(u);for(const nx of nb(u[w],u)){if(nx===u[o]||sn.has(nx)||!wk(nx,u,l))continue;const T={...u,[w]:nx};if(!valid(T))continue;sn.add(nx);qq.push(T);out.push([T,{k:'walk',who:w==='a'?'alba':'alejandra',to:nx}])}}}
       if(!ISO.fixed)out.push([{...S,v:(S.v+1)%4},{k:'view',d:1}],[{...S,v:(S.v+3)%4},{k:'view',d:-1}]);
-      for(let li=0;li<ISO.lifts.length;li++){const cn=Object.keys(ISO.nodes).find(id=>ISO.nodes[id].ctl===li);if(S.a!==cn&&S.e!==cn)continue;const st=S.st.slice(),ix=ISO.rot.length+li;st[ix]=st[ix]?0:1;if(!pmap(st).ok)continue;const T={...S,st};if(valid(T))out.push([T,{k:'lift',id:cn,li}])}
+      for(let li=0;li<ISO.lifts.length;li++){const cn=Object.keys(ISO.nodes).find(id=>ISO.nodes[id].ctl===li);if(S.a!==cn)continue;const st=S.st.slice(),ix=ISO.rot.length+li;st[ix]=st[ix]?0:1;if(!pmap(st).ok)continue;const T={...S,st};if(valid(T))out.push([T,{k:'lift',id:cn,li}])}
       for(let ri=0;ri<ISO.rot.length;ri++)if(who(ri,S)){const T=rot(S,ri,S.st[ri]+1)||rot(S,ri,S.st[ri]-1);if(T)out.push([T,{k:'crank',ri}])}
       if(ISO.nodes[S.e].post&&(S.lan==='E'||S.lan===S.e)){const T={...S,lan:S.lan==='E'?S.e:'E'};if(valid(T))out.push([T,{k:'lantern'}])}
       if(ISO.clouds){const T={...S,moon:!S.moon};if(valid(T))out.push([T,{k:'cloud'}])}

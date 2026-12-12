@@ -1802,9 +1802,9 @@ function build(){
       g.globalAlpha=1}
     for(let y=0;y<rows;y++){let x=0;while(x<cols){if(so(x,y)&&!so(x,y-1)){let x1=x;while(x1+1<cols&&so(x1+1,y)&&!so(x1+1,y-1))x1++;
       const L=so(x-1,y)||so(x-1,y-1),Rr=so(x1+1,y)||so(x1+1,y-1);
-      if(x===x1&&!L&&!Rr&&!so(x,y+1)){const im=BLQI.isla_flotante,w=T*1.45,h=w*im.naturalHeight/im.naturalWidth;g.drawImage(im,x*T+T/2-w/2,y*T-h*.1,w,h)}else if(x===x1&&!L&&!Rr){const iw=T*.75,a1=BLQI.tierra_izq,a2=BLQI.tierra_der,h1=iw*a1.naturalHeight/a1.naturalWidth,h2=iw*a2.naturalHeight/a2.naturalWidth;g.drawImage(a1,x*T-T*.16,y*T-h1*.1,iw,h1);g.drawImage(a2,(x+1)*T+T*.16-iw,y*T-h2*.1,iw,h2)}
+      if(x===x1&&!L&&!Rr&&!so(x,y+1)){const im=BLQI.isla_flotante,w=T*1.45,h=w*im.naturalHeight/im.naturalWidth;g.drawImage(im,x*T+T/2-w/2,y*T-h*.1,w,h)}else if(x===x1&&!L&&!Rr){const iw=T*.75,a1=BLQI.tierra_izq,a2=BLQI.tierra_der,h1=iw*a1.naturalHeight/a1.naturalWidth,h2=iw*a2.naturalHeight/a2.naturalWidth;g.drawImage(a1,x*T-T*.3,y*T-h1*.1,iw,h1);g.drawImage(a2,(x+1)*T+T*.16-iw,y*T-h2*.1,iw,h2)}
       else if(x1-x<=1&&!L&&!Rr){const im=BLQI.tierra_centro,w=(x1-x+1)*T+T*.3,h=Math.min(w,T*1.5)*im.naturalHeight/im.naturalWidth;g.drawImage(im,x*T-T*.15,y*T-h*.1,w,h)}
-      else{const x0=x*T-(L?T*.1:T*.16),xe=(x1+1)*T+(Rr?T*.1:T*.16),Wp=T*1.5,st=Wp*.78;const pcs=[];
+      else{const x0=x*T-(L?T*.1:T*.4),xe=(x1+1)*T+(Rr?T*.1:T*.16),Wp=T*1.5,st=Wp*.78;const pcs=[];
         let px=x0;pcs.push([L?BLQI.tierra_centro:BLQI.tierra_izq,px]);px+=st;
         while(px+Wp<xe-st*.3){pcs.push([BLQI.tierra_centro,px]);px+=st}
         pcs.push([Rr?BLQI.tierra_centro:BLQI.tierra_der,xe-Wp]);

@@ -88,7 +88,7 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
 
 </style>
 </head>
-<body><div id="clave"><h1>El libro que perdió sus colores</h1><p class="sub">Un cuento de Alba y Alejandra</p><p class="sub" style="font-size:11px;opacity:.55;margin-top:-6px">versión v8.63 · 1b6b546d46</p><img src="hermanas.webp" alt="Alba y Alejandra"><form><p>Escribe la palabra mágica para abrir el libro</p><input type="password" autocomplete="current-password" aria-label="Palabra mágica"><button>Abrir el libro</button><p class="mal" hidden>Esa no es. Prueba otra vez.</p></form></div><script>{const H="dc77489214f22ab63072a88a185fb66bf093d18405947886d1c8ce23785ba1a3",K="libro-clave",el=document.getElementById("clave");let ok=false;try{ok=localStorage.getItem(K)===H}catch(e){}{if(ok){const f0=el.querySelector("form");f0.querySelector("input").remove();f0.querySelector("p").textContent="Alba y Alejandra te esperan dentro del cuento"}for(const t of ["keydown","keyup"])el.addEventListener(t,e=>e.stopPropagation());let mus=false;const musica=()=>{if(mus||!window.Sonido)return;mus=true;try{Sonido.iniciar();Sonido.musica("tema")}catch(_){}};el.addEventListener("pointerdown",e=>{musica();if(e.target.tagName==="INPUT")setTimeout(()=>e.target.focus(),0)});el.addEventListener("focusin",musica);const f=el.querySelector("form"),i=f.querySelector("input"),m=f.querySelector(".mal");f.onsubmit=async e=>{e.preventDefault();musica();if(ok){x0()}else{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(i.value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g,"")));const x=[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,"0")).join("");if(x===H){try{localStorage.setItem(K,H)}catch(_){}x0()}else{m.hidden=false;i.select()}}};function x0(){if(i)i.blur();const ir=()=>{const g=document.getElementById("goC")||document.getElementById("go");if(!g)return false;el.classList.add("fuera");g.click();setTimeout(()=>el.remove(),900);return true};if(ir())return;const bt=f.querySelector("button");bt.disabled=true;bt.textContent="Abriendo…";const w=setInterval(()=>{if(ir())clearInterval(w)},80)}}}</script>
+<body><div id="clave"><h1>El libro que perdió sus colores</h1><p class="sub">Un cuento de Alba y Alejandra</p><p class="sub" style="font-size:11px;opacity:.55;margin-top:-6px">versión v8.64 · b4195877e5</p><img src="hermanas.webp" alt="Alba y Alejandra"><form><p>Escribe la palabra mágica para abrir el libro</p><input type="password" autocomplete="current-password" aria-label="Palabra mágica"><button>Abrir el libro</button><p class="mal" hidden>Esa no es. Prueba otra vez.</p></form></div><script>{const H="dc77489214f22ab63072a88a185fb66bf093d18405947886d1c8ce23785ba1a3",K="libro-clave",el=document.getElementById("clave");let ok=false;try{ok=localStorage.getItem(K)===H}catch(e){}{if(ok){const f0=el.querySelector("form");f0.querySelector("input").remove();f0.querySelector("p").textContent="Alba y Alejandra te esperan dentro del cuento"}for(const t of ["keydown","keyup"])el.addEventListener(t,e=>e.stopPropagation());let mus=false;const musica=()=>{if(mus||!window.Sonido)return;mus=true;try{Sonido.iniciar();Sonido.musica("tema")}catch(_){}};el.addEventListener("pointerdown",e=>{musica();if(e.target.tagName==="INPUT")setTimeout(()=>e.target.focus(),0)});el.addEventListener("focusin",musica);const f=el.querySelector("form"),i=f.querySelector("input"),m=f.querySelector(".mal");f.onsubmit=async e=>{e.preventDefault();musica();if(ok){x0()}else{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(i.value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g,"")));const x=[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,"0")).join("");if(x===H){try{localStorage.setItem(K,H)}catch(_){}x0()}else{m.hidden=false;i.select()}}};function x0(){if(i)i.blur();const ir=()=>{const g=document.getElementById("goC")||document.getElementById("go");if(!g)return false;el.classList.add("fuera");g.click();setTimeout(()=>el.remove(),900);return true};if(ir())return;const bt=f.querySelector("button");bt.disabled=true;bt.textContent="Abriendo…";const w=setInterval(()=>{if(ir())clearInterval(w)},80)}}}</script>
 <canvas id="cv"></canvas>
 <div id="hud">
   <div class="t" id="lvt">El libro que perdió sus colores<small>Capítulo 1 · El jardín de otoño</small></div>
@@ -642,6 +642,55 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
     capa(t) { // capa de papel que se desliza (un golpe)
       ruido(t, 0.3, { f: 2200, f2: 1400, q: 0.8, vol: 0.07, ataque: 0.04 });
     },
+    /* ---- cosas nuevas del juego (23/12): animales, secretos, álbum, baúl y candado ---- */
+    pajaros(t) { // aleteo corto y dos píos
+      for (let i = 0; i < 6; i++) ruido(t + i * 0.055 + rnd(0, 0.01), 0.04, { f: rnd(900, 1500), q: 0.8, vol: 0.05 - i * 0.006 });
+      tono(t + 0.02, 0.07, { f: 3200, f2: 4300, vol: 0.03, glide: 0.05 }); tono(t + 0.14, 0.06, { f: 3600, f2: 4700, vol: 0.022, glide: 0.04 });
+    },
+    pez(t) { // salto fuera del agua y «plop» al caer
+      ruido(t, 0.16, { f: 1400, f2: 3200, q: 1.2, vol: 0.035, ataque: 0.02 });
+      tono(t + 0.92, 0.11, { f: 420, f2: 820, vol: 0.05, glide: 0.07 }); ruido(t + 0.93, 0.14, { f: 2200, f2: 900, q: 1, vol: 0.03 });
+    },
+    luciernagas(t) { // se acercan a Alba
+      const e = escalaActual(); [0, 2, 4, 3].forEach((k, i) => caja(t + i * 0.24, e[k % e.length] + 24, 0.6, 0.16, busSfx));
+    },
+    secreto(t) { // aparece el papel (arpa que sube), recupera su color (glockenspiel) y sale su nombre
+      const e = escalaActual();
+      [0, 1, 2, 3, 4, 5].forEach(k => arpa(t + k * 0.1, e[k % e.length] + 12 * Math.floor(k / e.length), 0.42, busSfx));
+      [0, 2, 4].forEach((k, i) => caja(t + 1.15 + i * 0.28, e[k % e.length] + 24, 0.8, 0.34, busSfx));
+      campana(t + 1.95, e[0] + 24, 0.2, busSfx, 0.9);
+    },
+    secretoGuardado(t) { // vuela al álbum
+      ruido(t, 0.5, { f: 900, f2: 3800, q: 0.9, vol: 0.035, ataque: 0.2 });
+      caja(t + 0.66, escalaActual()[0] + 24, 0.5, 0.3, busSfx);
+    },
+    albumAbrir(t) {
+      crujido(t, 0.04, 500); ruido(t + 0.08, 0.28, { f: 1500, f2: 3500, q: 0.7, vol: 0.045, ataque: 0.08 });
+      const e = escalaActual(); [0, 2, 4].forEach((k, i) => arpa(t + 0.2 + i * 0.09, e[k % e.length], 0.3, busSfx));
+    },
+    albumPagina(t) {
+      ruido(t, 0.14, { f: 1300, f2: 4200, q: 0.7, vol: 0.05, ataque: 0.05 }); ruido(t + 0.12, 0.2, { f: 3800, f2: 1000, q: 0.6, vol: 0.06, ataque: 0.02 });
+      const e = escalaActual(); arpa(t + 0.14, e[2 % e.length], 0.24, busSfx); arpa(t + 0.23, e[4 % e.length], 0.2, busSfx);
+    },
+    albumCerrar(t) { ruido(t, 0.16, { f: 2600, f2: 700, q: 0.7, vol: 0.045, ataque: 0.04 }); golpeMadera(t + 0.16, 120, 0.07); },
+    albumHueco(t, o) { // tocar un hueco: con secreto suena su nota; vacío, un golpecito de papel
+      if (o.lleno) caja(t, escalaActual()[(o.i || 0) % 5] + 24, 0.5, 0.35, busSfx); else golpeMadera(t, 320, 0.035);
+    },
+    llave(t) { [['E7', 0], ['B6', 0.07], ['G#7', 0.15]].forEach(([n, d], i) => campana(t + d, nota(n) - 12, 0.3 - i * 0.05, busSfx, 0.5)); },
+    cadena(t) { // la cadena se tensa: cuatro eslabones
+      [0, 0.06, 0.13, 0.22].forEach((d, i) => { tono(t + d, 0.05, { f: 2100 + (i % 2) * 500, vol: 0.035 }); ruido(t + d, 0.03, { f: 5200, q: 4, vol: 0.035 }); });
+    },
+    candado(t) { // clic, cae la cadena y la puerta queda libre
+      golpeMadera(t, 640, 0.09); campana(t + 0.02, nota('A5'), 0.22, busSfx, 0.4);
+      [0.2, 0.27, 0.33, 0.45, 0.52].forEach((d, i) => { tono(t + d, 0.045, { f: 1900 - i * 180, vol: 0.03 }); ruido(t + d, 0.03, { f: 4200 - i * 400, q: 4, vol: 0.03 }); });
+      const e = escalaActual(); [0, 2, 4].forEach((k, i) => caja(t + 0.7 + i * 0.1, e[k % e.length] + 12, 0.6, 0.38, busSfx));
+    },
+    cofre(t) { // se abre el baúl del desván: bisagra, tapa y luz
+      [0, 0.07, 0.13, 0.2, 0.28].forEach(d => crujido(t + d, 0.06, rnd(420, 700))); golpeMadera(t + 0.42, 130, 0.09);
+      ['D4', 'F#4', 'A4', 'D5', 'F#5', 'A5'].forEach((n, i) => arpa(t + 0.45 + i * 0.08, nota(n), 0.36, busSfx));
+      ['A5', 'D6', 'F#6'].forEach((n, i) => caja(t + 0.95 + i * 0.16, nota(n), 0.8, 0.3, busSfx));
+    },
+    libroSale(t) { ruido(t, 0.3, { f: 700, f2: 2000, q: 0.8, vol: 0.04, ataque: 0.1 }); ['A4', 'D5', 'F#5'].forEach((n, i) => arpa(t + 0.15 + i * 0.11, nota(n), 0.3, busSfx)); },
     pagina(t) { // pasar página del libro
       ruido(t, 0.18, { f: 1200, f2: 4000, q: 0.7, vol: 0.06, ataque: 0.06 });
       ruido(t + 0.15, 0.3, { f: 4000, f2: 900, q: 0.6, vol: 0.09, ataque: 0.02 });
@@ -930,12 +979,18 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
   // Ajuste fino de volumen por efecto (dB), medido sobre la mezcla con la música.
   const NIVEL = { paso: 8, salto: 5, aterrizar: 2, linterna: -4, linternaApagar: -3, farol: -5, baldosa: -3, baldosaLuna: -2,
     giro: 1, giroTope: 3, colorVuelve: -2, gota: -1, alfiler: -4, empujar: 5, cambiar: -5, reaparecer: -4, error: 4,
-    capa: 8, pagina: 7, dialogoPasar: 6, zorro: -2, victoria: -3, gotaAgua: -9, chapoteo: 2, onda: -2, reflejo: -5, nenufar: 2, luciernaga: 0, remo: 9, rayoLuna: -4, burbujas: 4, tictac: 0, campanada: -4, engranaje: 0, cambiarHora: -2, pendulo: 4, cuerda: 0, resorte: 3, empujeFuerte: -5, cucu: -1, hojas: 10, viento: 13, nube: 7, nubeRebote: 3, separarse: -5, reunirse: -5, arcoiris: -4, puerta: -2, campanillas: 0, llamada: 0, mariposa: -4, aleteo: 10, pincelada: 6, todoColor: -6, libroCierra: 0, polillaTriste: 2, gotasTodas: -6, transicion: -2, entrarNivel: 0, salirNivel: 0, abrirLibro: -2, tituloCapitulo: -5, aguja: 2, crece: -6, mengua: -6, relojArena: 5, trabado: 0, cucuAvanza: -1, nubeHunde: 10, nubeSube: 6, torre: 0, ventanas: -5, elegirColor: 0, tintaBorra: 0, tintaFija: -6, gotaAlas: -3 };
+    capa: 8, pagina: 7, dialogoPasar: 6, zorro: -2, victoria: -3, gotaAgua: -9, chapoteo: 2, onda: -2, reflejo: -5, nenufar: 2, luciernaga: 0, remo: 9, rayoLuna: -4, burbujas: 4, tictac: 0, campanada: -4, engranaje: 0, cambiarHora: -2, pendulo: 4, cuerda: 0, resorte: 3, empujeFuerte: -5, cucu: -1, hojas: 10, viento: 13, nube: 7, nubeRebote: 3, separarse: -5, reunirse: -5, arcoiris: -4, puerta: -2, campanillas: 0, llamada: 0, mariposa: -4, aleteo: 10, pincelada: 6, todoColor: -6, libroCierra: 0, polillaTriste: 2, gotasTodas: -6, transicion: -2, entrarNivel: 0, salirNivel: 0, abrirLibro: -2, tituloCapitulo: -5, aguja: 2, crece: -6, mengua: -6, relojArena: 5, trabado: 0, cucuAvanza: -1, nubeHunde: 10, nubeSube: 6, torre: 0, ventanas: -5, elegirColor: 0, tintaBorra: 0, tintaFija: -6, gotaAlas: -3,
+    pajaros: 11, pez: 8, luciernagas: -2, secreto: 0, secretoGuardado: 0, albumAbrir: -1, albumPagina: 2, albumCerrar: 8, albumHueco: -2, llave: -6, cadena: 11, candado: -2, cofre: -1, libroSale: -2 };
   let recFx = [];
+  // efectos de las cosas nuevas; con efectosNuevos(false) suena lo de antes (o nada)
+  let nuevos = true;
+  const DE_ANTES = { pajaros: 0, pez: 0, luciernagas: 0, secreto: 'pincelada', secretoGuardado: 0, albumAbrir: 0, albumPagina: 'pincelada', albumCerrar: 0, albumHueco: 0, llave: 'alfiler', cadena: 'error', candado: 'alfiler', cofre: 0, libroSale: 0 };
+  S.efectosNuevos = function (on) { if (on !== undefined) nuevos = !!on; return nuevos; };
   S.efecto = function (nombre, opc) {
     if (!ctx || muted) return;
+    if (!nuevos && nombre in DE_ANTES) { nombre = DE_ANTES[nombre]; if (!nombre) return; }
     // como mucho 5 efectos que empiecen a la vez (ventana de 0,15 s alrededor de su inicio real, contando el retraso)
-    const GRANDES = { colorVuelve: 3, victoria: 3, todoColor: 4.5, mariposa: 4.5, reunirse: 2.5, gotasTodas: 2, tituloCapitulo: 2.5, abrirLibro: 2, transicion: 1.5, arcoiris: 1.5, reflejo: 1.5 };
+    const GRANDES = { colorVuelve: 3, victoria: 3, todoColor: 4.5, mariposa: 4.5, reunirse: 2.5, gotasTodas: 2, tituloCapitulo: 2.5, abrirLibro: 2, transicion: 1.5, arcoiris: 1.5, reflejo: 1.5, secreto: 2.5, cofre: 1.5, candado: 1 };
     if (SILENCIA[nombre] && !(pista && pista.def.unaVez)) { const d = SILENCIA[nombre]; duck.gain.cancelScheduledValues(ctx.currentTime); duck.gain.setTargetAtTime(0.08, ctx.currentTime, 0.12); fuerteHasta = performance.now() + d * 1000; clearTimeout(fuerteT); fuerteT = setTimeout(() => { duck.gain.setTargetAtTime(atenuado ? 0.45 : 1, ctx.currentTime, 0.9) }, d * 1000); }
     if (GRANDES[nombre]) respiroHasta = Math.max(respiroHasta, ctx.currentTime + ((opc && opc.retraso) || 0) + GRANDES[nombre]);
     else if (cargaVoces() > 70 && !['error', 'boton', 'dialogoAbrir', 'dialogoPasar', 'dialogoCerrar'].includes(nombre)) return;
@@ -1385,26 +1440,69 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
     return piezaCine('cine45', ev, M.fin, null);
   }
   function cancionCineIntro(marcas) {
-    // Antes del diálogo del desván: tarde de lluvia, las niñas suben, el baúl se abre y empieza a escaparse la luz.
-    const M = Object.assign({ rayo: 2.9, senala: 5.55, rodillas: 6.7, cerradura: 7.5, clic: 8.6, blanco: 10.3, fin: 11.4 }, marcas), ev = [];
-    // entran andando, curiosas: la caja de música del desván, despacio, con pasos de cuerda muy suaves
-    cineNotas(ev, 'A5:3 F#5:2 E5:1 D5:3 F#5:3', 0.2, M.senala - 0.3, 'caja', 0.55);
-    for (let i = 0, t = 0.2; t < M.senala - 0.4; i++, t += 0.66) nb(ev, t, 'pizz', i % 2 ? 'A2' : 'D3', 0.3, 0.26);
-    cineAcorde(ev, 0.2, M.rayo - 0.2, 'D3 F#3 A3', 0.3, 0);
-    // relámpago suave: un golpe sordo y el acorde se ensombrece
-    nb(ev, M.rayo, 'timbal', 'D2', 1, 0.3); nb(ev, M.rayo, 'chelo', 'B2', M.senala - M.rayo, 0.4);
-    cineAcorde(ev, M.rayo, M.senala - M.rayo, 'D3 F#3 B3', 0.35, 0);
-    // Alba señala el baúl y se arrodillan: la flauta pregunta y las cuerdas esperan
-    nb(ev, M.senala, 'flauta', 'B5', 0.35, 0.5); nb(ev, M.senala + 0.4, 'flauta', 'E6', 0.7, 0.55);
-    nb(ev, M.rodillas, 'chelo', 'A2', M.clic - M.rodillas, 0.5);
-    cineAcorde(ev, M.rodillas, M.clic - M.rodillas, 'E3 G3 C#4', 0.55);
-    ['A5', 'C#6', 'E6'].forEach((n, i) => nb(ev, M.cerradura + i * 0.22, 'caja', n, 0.8, 0.4));   // brilla la cerradura de luna
-    // ¡clic!: se escapa la luz; arpa hacia arriba y el tema principal asoma
-    cineArpa(ev, M.clic, 0.085, 'D4 F#4 A4', 0.36, 12);
-    cineNotas(ev, 'F#5:1.5 E5:.5 D5:2 A5:2', M.clic + 0.1, M.fin - M.clic - 0.1, 'violin', 0.75);
-    nb(ev, M.clic, 'chelo', 'D3', M.fin - M.clic, 0.65); nb(ev, M.clic, 'trompa', 'D4', M.blanco - M.clic, 0.45);
-    cineAcorde(ev, M.clic, M.fin - M.clic, 'A3 D4 F#4', 0.85);
+    // Antes del diálogo del desván: suben andando con el farol, truena, se agachan ante el baúl y brilla la cerradura.
+    const M = Object.assign({ rayo: 2.9, llegan: 4.8, agachan: 6.0, cerradura: 7.2, fundido: 8.6, fin: 9.6 }, marcas), ev = [];
+    cineArpa(ev, 0.15, 0.09, 'D4 F#4 A4', 0.24, 5);
+    cineAcorde(ev, 0.15, M.rayo - 0.15, 'D3 F#3 A3', 0.33, 0);
+    cineNotas(ev, 'A5:3 F#5:2 E5:1 D5:3 F#5:3', 0.3, M.llegan - 0.3, 'caja', 0.55);
+    for (let i = 0, t = 0.2; t < M.llegan - 0.3; i++, t += 0.6) nb(ev, t, 'pizz', i % 2 ? 'A2' : 'D3', 0.3, 0.24);   // suben andando
+    // trueno suave: el acorde se ensombrece
+    nb(ev, M.rayo, 'timbal', 'D2', 1, 0.3); nb(ev, M.rayo, 'chelo', 'B2', M.llegan - M.rayo, 0.4);
+    cineAcorde(ev, M.rayo, M.llegan - M.rayo, 'D3 F#3 B3', 0.35, 0);
+    // llegan junto al baúl y se agachan: las cuerdas esperan
+    nb(ev, M.llegan, 'chelo', 'G2', M.cerradura - M.llegan, 0.5);
+    cineAcorde(ev, M.llegan, M.cerradura - M.llegan, 'D3 G3 B3', 0.5);
+    nb(ev, M.agachan, 'flauta', 'D6', 0.5, 0.4); nb(ev, M.agachan + 0.5, 'flauta', 'B5', 0.6, 0.4);
+    // brilla la cerradura de luna y la flauta deja la pregunta en el aire
+    ['A5', 'C#6', 'E6'].forEach((n, i) => nb(ev, M.cerradura + i * 0.22, 'caja', n, 0.9, 0.42));
+    nb(ev, M.cerradura + 0.8, 'flauta', 'E6', M.fin - M.cerradura - 0.8, 0.45);
+    nb(ev, M.cerradura, 'chelo', 'A2', M.fin - M.cerradura, 0.45);
+    cineAcorde(ev, M.cerradura, M.fin - M.cerradura, 'E3 A3 D4', 0.55);
     return piezaCine('cineIntro', ev, M.fin, 'desvan');
+  }
+  function cancionCineFin(marcas) {
+    // El final: escampa, entra el sol, la mariposa sale del libro y las niñas se van andando.
+    const M = Object.assign({ luz: 1.5, libro: 3.0, andan: 7.5, acerca: 11.0, funde: 12.3, fin: 13.5 }, marcas), ev = [];
+    cineAcorde(ev, 0, M.luz, 'D3 G3 B3', 0.3, 0); nb(ev, 0, 'chelo', 'G2', M.luz, 0.35);
+    // entra la luz: acorde que se abre y arpa hacia arriba
+    cineArpa(ev, M.luz, (M.libro - M.luz) / 9, 'D4 F#4 A4', 0.3, 9);
+    cineAcorde(ev, M.luz, M.libro - M.luz, 'A3 D4 F#4', 0.55); nb(ev, M.luz, 'chelo', 'D3', M.libro - M.luz, 0.5);
+    // brilla el libro y sale la mariposa: la tercera triste de la Polilla, ahora mayor y hacia arriba
+    ['D5', 'F#5', 'A5', 'D6'].forEach((n, i) => nb(ev, M.libro + i * 0.16, 'caja', n, 1.2, 0.42));
+    cineNotas(ev, 'F#5:1.5 E5:.5 D5:2 A5:2 F#5:2', M.libro + 0.6, M.andan - M.libro - 0.6, 'violin', 0.7);
+    const med = (M.andan - M.libro) / 2;
+    [['B2', 'F#3 B3 D4'], ['G2', 'D3 G3 B3']].forEach(([bj, ac], i) => { const t = M.libro + i * med; nb(ev, t, 'chelo', bj, med, 0.5); cineAcorde(ev, t, med, ac, 0.65); cineArpa(ev, t + 0.1, med / 7, ac, 0.24, 6); });
+    ['A5', 'B5', 'D6', 'E6', 'F#6'].forEach((n, i) => nb(ev, M.libro + 1.2 + i * 0.55, 'flauta', n, 0.4, 0.3));   // aletea
+    // se van andando: paso tranquilo, la nana del desván
+    for (let i = 0, t = M.andan; t < M.acerca; i++, t += 0.6) nb(ev, t, 'pizz', ['D3', 'A2', 'F#3', 'A2'][i % 4], 0.3, 0.32);
+    cineNotas(ev, 'A5:3 F#5:2 E5:1 D5:3 F#5:3', M.andan, M.acerca - M.andan, 'caja', 0.55);
+    cineAcorde(ev, M.andan, M.acerca - M.andan, 'D3 F#3 A3', 0.45, 0); nb(ev, M.andan, 'chelo', 'D3', M.acerca - M.andan, 0.4);
+    // la cámara se acerca al libro: dominante y reposo
+    nb(ev, M.acerca, 'chelo', 'A2', M.funde - M.acerca, 0.45); cineAcorde(ev, M.acerca, M.funde - M.acerca, 'E3 A3 C#4', 0.5);
+    nb(ev, M.acerca, 'flauta', 'E6', M.funde - M.acerca, 0.4);
+    nb(ev, M.funde, 'chelo', 'D3', M.fin - M.funde, 0.45); cineAcorde(ev, M.funde, M.fin - M.funde, 'D3 F#3 A3', 0.55);
+    nb(ev, M.funde, 'caja', 'D6', 1.5, 0.45); nb(ev, M.funde + 0.35, 'caja', 'A6', 1.2, 0.3);
+    return piezaCine('cineFin', ev, M.fin, null);
+  }
+  function cancionCineTrans(marcas) {
+    // De niñas a princesas: la gota sube, estalla en color, las viste y el desván se vuelve jardín.
+    const M = Object.assign({ estalla: 1.35, alas: 1.6, blanco: 2.1, cambio: 3.0, color: 3.8, posan: 5.1, fin: 7.4 }, marcas), ev = [];
+    nb(ev, 0, 'chelo', 'A2', M.estalla, 0.4); cineArpa(ev, 0.1, (M.estalla - 0.15) / 7, 'A3 C#4 E4', 0.3, 7);
+    // estalla la gota
+    nb(ev, M.estalla, 'timbal', 'D2', 1, 0.4); nb(ev, M.estalla, 'chelo', 'D3', M.blanco - M.estalla, 0.55);
+    cineAcorde(ev, M.estalla, M.blanco - M.estalla, 'F#3 A3 D4', 0.6);
+    ['D5', 'E5', 'F#5', 'A5'].forEach((n, i) => nb(ev, M.alas + i * (M.cambio - M.alas) / 4, 'violin', n, (M.cambio - M.alas) / 4 + 0.1, 0.5 + i * 0.07));   // suben
+    ['A5', 'D6', 'F#6', 'A6'].forEach((n, i) => nb(ev, M.blanco + i * 0.2, 'caja', n, 1, 0.34));
+    cineAcorde(ev, M.blanco, M.cambio - M.blanco, 'G3 B3 D4', 0.65); nb(ev, M.blanco, 'chelo', 'G2', M.cambio - M.blanco, 0.55);
+    // ya son princesas: el tema principal
+    cineNotas(ev, 'F#5:1.5 E5:.5 D5:2 A5:2', M.cambio, M.posan - M.cambio, 'violin', 0.82);
+    cineNotas(ev, 'A4:2 A4:2 D5:2', M.cambio, M.posan - M.cambio, 'trompa', 0.45);
+    nb(ev, M.cambio, 'chelo', 'D3', M.posan - M.cambio, 0.65); cineAcorde(ev, M.cambio, M.posan - M.cambio, 'A3 D4 F#4', 0.8);
+    cineArpa(ev, M.color, 0.09, 'D4 F#4 A4', 0.32, 10);
+    // se posan en el jardín sin color: queda suave, esperando
+    nb(ev, M.posan, 'chelo', 'G2', M.fin - M.posan, 0.45); cineAcorde(ev, M.posan, M.fin - M.posan, 'D3 G3 B3', 0.5);
+    cineNotas(ev, 'B5:1 A5:1 F#5:2', M.posan + 0.1, M.fin - M.posan - 0.1, 'flauta', 0.45);
+    return piezaCine('cineTrans', ev, M.fin, null);
   }
   function piezaCine(nombre, ev, fin, ambiente) {
     return { nombre, unaVez: true, sinOrquesta: true, flautaReal: true, rubato: 0, bpm: 60, compases: 1, pulsosCompas: Math.ceil(fin) + 4,
@@ -1461,7 +1559,7 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
     def.arr = (def.arr || [def.ev, def.ev2 || def.ev]).map(junta);
     return def;
   }
-  const CANCIONES = { cineIntro: cancionCineIntro, cine12: m => cancionCine(1, 2, m), cine23: m => cancionCine(2, 3, m), cine34: m => cancionCine(3, 4, m), cine45: m => cancionCine(4, 5, m),
+  const CANCIONES = { cineIntro: cancionCineIntro, cineTrans: cancionCineTrans, cineFin: cancionCineFin, cine12: m => cancionCine(1, 2, m), cine23: m => cancionCine(2, 3, m), cine34: m => cancionCine(3, 4, m), cine45: m => cancionCine(4, 5, m),
     tema: cancionTema, jardin: cancionJardin, desvan: cancionDesvan, lago: cancionLago, bosque: cancionBosque, nubes: cancionNubes, polilla: cancionPolilla, final: cancionFinal };
   const INSTR = { piano, colchon,
     // la caja de música pasa a glockenspiel con orquesta (salvo en el desván y la portada, que son la caja del libro)
@@ -1698,10 +1796,10 @@ const LEVELS3=[
   hints:['Gira el bosque con las flechas grandes: desde cada lado se unen islas distintas.','Las agujas del carrusel las gira Alejandra desde el centro de la esfera. La pasarela pequeña la gira Alba, de pie en su flor.','Las setas doradas necesitan la linterna. Las baldosas de luna, oscuridad.','Alejandra puede colgar el farol en el poste de la aguja.'],
   toast:'Alejandra empuja las agujas desde el centro de la esfera.',map:['1.2.................','....................'],panels:[],
   isoData:{"R":2,"v0":0,"nodes":[{"p":[0,0,0],"st":"alba"},{"p":[1,0,0],"st":"alejandra"},{"p":[-1,-1,1],"t":"L"},{"p":[-1,0,1],"t":"L"},{"p":[5,2,0],"t":"L"},{"p":[5,3,0],"t":"L"},{"p":[5,4,0],"t":"M"},{"p":[1,-2,2]},{"p":[1,-1,2],"t":"M"},{"p":[1,1,0]},{"p":[1,2,0],"t":"L"},{"p":[6,2,0],"t":"L"},{"p":[7,2,0]},{"p":[8,2,0],"t":"M"},{"p":[6,-3,0]},{"p":[7,-3,0]},{"p":[8,-3,0]},{"p":[9,-3,0]},{"p":[9,0,1],"goal":1},{"p":[10,0,1],"goal":1}],"florAlba":1,"rotors":[{"piv":[4,-1,2],"arms":[{"o":[1,0]},{"o":[2,0]},{"o":[0,1],"post":1}],"st":2,"who":"ale"},{"piv":[4,4,0],"arms":[{"o":[1,0]}],"st":0,"who":"alba"}]}},
- {name:'El reloj de arena',pk:'p3',before:'p3_inicio',after:['p3_dibujo','p3_fin'],story:'Un reloj de arena enorme cuelga de las ramas. Al darle la vuelta, unos huecos se llenan y otros se vacían.',
-  hints:['Al dar la vuelta al reloj de arena, unos huecos se llenan y otros se vacían.','Los relojes de arena cuelgan muy alto: solo Alba llega saltando.','La linterna de Alejandra descubre una escalera hasta la repisa.','Hay otro reloj de arena al otro lado del barranco.'],
+ {name:'El reloj de arena',pk:'p3',llave:1,before:'p3_inicio',after:['p3_dibujo','p3_fin'],story:'Un reloj de arena enorme cuelga de las ramas. Al darle la vuelta, unos huecos se llenan y otros se vacían.',
+  hints:['Al dar la vuelta al reloj de arena, unos huecos se llenan y otros se vacían.','La linterna de Alejandra descubre una escalera hasta la repisa. Desde allí Alba llega al primer reloj.','El segundo reloj devuelve los escalones: con ellos aparece también uno muy alto, a la derecha.','La llave está sobre ese escalón alto. Alba la lleva hasta el candado, toca el botón y sube la puerta.'],
   toast:'Enciende la linterna junto al primer árbol: aparece una escalera. Alba sube y voltea el reloj.',
-  map:["................................","................................","..........q................*....","........*.......................","......................*......P..",".......####..............#######","......h........*...q....n#######",".....h.................n.#######",".12.h.................n..#######","#############ggggg##############","#############.....##############","#############.....##############"],panels:[]},
+  map:[".......................k........","................................","..........q...............*.....","........*..............n........","......................*......P.#",".......####..............#######","......h........*...q....n#######",".....h.................n.#######",".12.h.................n..#######","#############ggggg##############","#############.....##############","#############.....##############"],panels:[{"x":27,"y":2.3,"w":1,"h":2.7,"axis":"y","min":-2.7,"max":0,"off":0,"pinned":true,"door":1}]},
  {name:'El reloj parado',iso:true,pk:'p4',before:'p4_inicio',after:'cierre',stuck:'p4_atasco',story:'En el corazón del bosque, un gran reloj se ha parado. Sus agujas son pasarelas de madera: dos las mueve Alejandra y una, Alba. Hay que ponerlas en hora en el orden justo.',
   hints:['Alejandra gira sus dos pasarelas con las manivelas. Alba gira la suya de pie en la flor de en medio.','La flor junto a la caja de madera la sube. Las baldosas doradas solo existen cerca del farol.','La meta tiene una casilla de luna, que solo existe a oscuras: Alejandra tiene que dejar el farol en el poste.'],
   toast:'La cámara no se mueve: se mueven las piezas. Toca las manivelas y las flores violetas.',map:['1.2.................','....................'],panels:[],isoData:{"R":2,"v0":0,"fixed":1,"lifts":[{"dz":2}],"deco":[],"nodes":[{"p":[8,0,0],"st":"alba","ctl":0},{"p":[8,1,0],"st":"alejandra"},{"p":[2,-4,0],"t":"L"},{"p":[8,2,0],"t":"L"},{"p":[6,4,0],"t":"L"},{"p":[6,-6,0],"goal":1},{"p":[6,-7,0],"t":"M","goal":1},{"p":[5,-6,0],"t":"L"},{"p":[6,-2,0]},{"p":[6,-1,0],"t":"L","post":1},{"p":[3,-4,0]},{"p":[6,3,0]},{"p":[9,0,0],"lift":0}],"rotors":[{"piv":[6,1,0],"arms":[{"o":[1,0]}],"st":1,"who":"ale"},{"piv":[8,4,0],"arms":[{"o":[1,0]},{"o":[-1,0]}],"st":1,"who":"alba"},{"piv":[6,-4,0],"arms":[{"o":[1,0]}],"st":1,"who":"ale"}],"hud":1,"florAlba":1}},
@@ -1820,7 +1918,7 @@ function moveTo(p,to){to=Math.max(p.min,Math.min(p.max,to));let n=0;
 
 // mueve un poco una pieza sujeta (de lado o arriba y abajo, según su eje), con quien esté encima
 function slide(p,d){const k=p.axis==='y'?'y':'x',nr=prect(p);nr[k]+=d;const rid=riders(p);for(const c of chars)if(!rid.includes(c)&&ov(c,nr)&&!ov(c,prect(p)))return;p[k]+=d;p['t'+k]+=d;for(const c of chars)if(c.ground===p){if(k==='x')moveX(c,d);else c.y+=d}}
-function abreCandado(p){llaveOn=0;panels.forEach(o=>{if(o.pinned&&(o.tx||o.ty)){slide(o,-(o.axis==='y'?o.ty:o.tx));o.drag=null}o.pinned=false});const q=prect(p);burst(q.x+q.w/2,q.y+.55,'#f6c64e',26);fx('alfiler');toast('¡Candado abierto! Ya se puede deslizar.')}
+function abreCandado(p){llaveOn=0;panels.forEach(o=>{if(o.pinned&&(o.tx||o.ty)){slide(o,-(o.axis==='y'?o.ty:o.tx));o.drag=null}o.pinned=false});const q=prect(p);burst(q.x+q.w/2,q.y+.55,'#f6c64e',26);fx('candado');toast('¡Candado abierto! Ya se puede deslizar.')}
 // el botón de la llave solo sale si Alba la lleva y está casi tocando el candado
 function candadoCerca(){if(!llaveOn||state!=='play'||!L||L.iso||chars[active].id!=='alba')return null;const al=chars[active];
   for(const p of panels)if(p.pinned){const q=prect(p),mx=q.x+q.w/2,my=q.y+.55,gx=Math.max(0,Math.abs(al.x+al.w/2-mx)-al.w/2-.35),gy=Math.max(0,al.y-(my+.45),(my-.45)-(al.y+al.h));if(gx<=(p.ref?.3:.75)&&gy<=.5)return p}return null}
@@ -1890,7 +1988,7 @@ function step(dt){if(state==='win'&&winSv!==L){winSv=L;winSave()}else if(state==
   for(const h of hidden){const on=lit.has(h.i);if(on&&!h.on)fx('baldosa',{i:h.i});h.on=on;h.a+=((on?1:0)-h.a)*Math.min(1,dt*8)}
   if(L.campo&&CAMPO)campoStep(dt);
   for(const d of drops){d.a+=dt;if(!d.got&&chars.some(c=>d.x>c.x-.3&&d.x<c.x+c.w+.3&&d.y>c.y-.3&&d.y<c.y+c.h+.3)){d.got=1;burst(d.x,d.y,CAP===2?'#6fa3d0':CAP===3?'#8fbe72':CAP===4?'#e4a6cf':CAP===5?'#c4a8ea':'#f2a640',22);fx(CAP===2?'gotaAgua':'gota');renderDrops(d);rings.push({x:d.x,y:d.y,t:0,c:CAP===2?'#6fa3d0':CAP===3?'#8fbe72':CAP===4?'#e4a6cf':CAP===5?'#c4a8ea':'#f2a640'});bark('gota_'+chars[active].id,chars[active].id)}}
-  for(const k of pins)if(!k.got&&chars.some(c=>(!L.llave||c.id==='alba')&&ov(c,{x:k.x+.15,y:k.y,w:.7,h:1}))){k.got=1;if(L.llave){llaveOn=1;burst(k.x+.5,k.y+.5,'#f6c64e',26);fx('alfiler');toast('¡Alba tiene la llave! Que vaya junto al candado y toque el botón de la llave.')}else{panels.forEach(p=>p.pinned=false);burst(k.x+.5,k.y+.5,'#f6c64e',26);fx('alfiler');toast('¡La capa azul ya está libre! Deslízala con el dedo.')}}
+  for(const k of pins)if(!k.got&&chars.some(c=>(!L.llave||c.id==='alba')&&ov(c,{x:k.x+.15,y:k.y,w:.7,h:1}))){k.got=1;if(L.llave){llaveOn=1;burst(k.x+.5,k.y+.5,'#f6c64e',26);fx('llave');toast('¡Alba tiene la llave! Que vaya junto al candado y toque el botón de la llave.')}else{panels.forEach(p=>p.pinned=false);burst(k.x+.5,k.y+.5,'#f6c64e',26);fx('alfiler');toast('¡La capa azul ya está libre! Deslízala con el dedo.')}}
   const got=drops.filter(d=>d.got).length;
   if(state==='play'&&portal&&chars.every(c=>c.x+c.w>portal.x+.1&&c.x<portal.x+.9&&c.y+c.h>portal.y+.5&&c.y+c.h<=portal.y+2.05)){state='win';winT=0;fx(lv===LEVELS.length-1?'victoria':'colorVuelve');if(CAP===5&&lv===LEVELS.length-1)SND.musica('final');burst(portal.x+.5,portal.y+1,'#ffd36b',40)}
   const goal=L.campo?Math.max(.15,CAMPO.bloom):state==='win'?1:got*.12;colorT+=(goal-colorT)*Math.min(1,dt*(state==='win'?1.2:2));color=colorT;
@@ -2530,6 +2628,8 @@ function render(){
       ctx.globalAlpha=p.pinned&&L.llave?0:.7;ctx.strokeStyle='#dfe8f5';ctx.lineWidth=T*.05;ctx.lineCap='round';const cx=x+r.w*T/2,cy=y+T*.6,a2=T*.22;ctx.beginPath();ctx.moveTo(cx-a2*.9,cy-a2*.4);ctx.lineTo(cx-a2*1.4,cy);ctx.lineTo(cx-a2*.9,cy+a2*.4);ctx.moveTo(cx+a2*.9,cy-a2*.4);ctx.lineTo(cx+a2*1.4,cy);ctx.lineTo(cx+a2*.9,cy+a2*.4);ctx.stroke();
       if(p.pinned&&L.llave&&oOK('candado')){chainLock(p,r,x,y)}else if(p.pinned&&oOK('alfiler_p')){ctx.globalAlpha=1;const im=OBJI.alfiler_p,h=T*.7,w=h*im.naturalWidth/im.naturalHeight;ctx.drawImage(im,x+r.w*T-T*.25-w/2,y+T*.25-h*.12,w,h)}else if(p.pinned){ctx.globalAlpha=1;ctx.fillStyle='#e8b33a';ctx.beginPath();ctx.arc(x+r.w*T-T*.25,y+T*.2,T*.12,0,6.283);ctx.fill()}
       else if(!p.used){ctx.globalAlpha=.25+Math.sin(time*4)*.2;ctx.strokeStyle='#fff';ctx.lineWidth=T*.06;ctx.strokeRect(x-T*.05,y-T*.05,r.w*T+T*.1,T*.5)}ctx.globalAlpha=1;continue}
+    if(p.door&&oOK('tablas')){const W=r.w*T,H=r.h*T;ctx.globalAlpha=1;ctx.save();ctx.translate(x+W/2,y+H/2);ctx.rotate(Math.PI/2);ctx.drawImage(OBJI.tablas,-H/2,-W/2,H,W);ctx.restore();
+      if(p.pinned&&oOK('candado')){const im=OBJI.candado,h=T*.72,w=h*im.naturalWidth/im.naturalHeight;ctx.drawImage(im,x+W/2-w/2,y+T*.55-h/2,w,h)}else if(!p.used&&oOK('flecha_d')){const fw=T*.62,fh=fw*OBJI.flecha_d.naturalHeight/OBJI.flecha_d.naturalWidth;ctx.save();ctx.translate(x+W/2,y+H/2);ctx.rotate(-Math.PI/2);ctx.drawImage(OBJI.flecha_d,-fw/2+Math.sin(time*4)*T*.08,-fh/2,fw,fh);ctx.restore()}continue}
     if(!oOK('capa_azul')){ctx.globalAlpha=.18;ctx.fillStyle='#3a3040';ctx.fillRect(x+T*.08,y+T*.12,r.w*T,r.h*T)}
     if(oOK('capa_azul')){ctx.globalAlpha=1;ctx.drawImage(OBJI.capa_azul,x-T*.06,y-T*.08,r.w*T+T*.12,r.h*T+T*.16)}else{const R=rng(p.x*7+p.y);ctx.globalAlpha=.75;ctx.fillStyle=PAL.stone;for(let k=0;k<2;k++){wob(ctx,x,y,r.w*T,r.h*T,R,T*.06);ctx.fill()}
     ctx.globalAlpha=.9;ctx.fillStyle='#dbe7f2';ctx.fillRect(x+T*.08,y+T*.06,r.w*T-T*.16,T*.08);}
@@ -2640,7 +2740,7 @@ function aPaso(){const dt=Math.min(.05,Math.max(0,time-ANI.t));ANI.t=time;
       if(p.hop>0)p.hop=Math.max(0,p.hop-dt*4),p.x+=p.dir*dt*.7;else if(Math.random()<dt*.45){p.hop=1;if(Math.random()<.25)p.dir*=-1}
       const c=chars.find(c=>Math.abs(c.x+c.w/2-p.x)<2.9&&Math.abs(c.y+c.h-p.y)<2.5);
       if(c){p.est=1;p.esp=arnd(0,.28);p.dir=p.x>c.x?1:-1;p.vx=p.dir*arnd(1.6,3);p.vy=-arnd(2.2,3.2)}}
-    else if(p.est===1){if((p.esp-=dt)<=0){p.est=2;p.t=0;if(Math.random()<.8)ANI.pl.push({x:p.x,y:p.y-.4,t:0,f:arnd(0,6),d:p.dir})}}
+    else if(p.est===1){if((p.esp-=dt)<=0){p.est=2;p.t=0;if(state==='play'&&!(time-ANI.sp1<1.5)){ANI.sp1=time;fx('pajaros')}if(Math.random()<.8)ANI.pl.push({x:p.x,y:p.y-.4,t:0,f:arnd(0,6),d:p.dir})}}
     else if(p.est===2){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy-=1.6*dt;p.vx+=p.dir*.8*dt;if(p.t>6)p.est=3}}
   for(const q of ANI.pl){q.t+=dt;q.y+=dt*(q.t<.3?-.5:.45);q.x+=Math.sin(q.t*3+q.f)*dt*.5}ANI.pl=ANI.pl.filter(q=>q.y<14&&q.t<5);
   for(const z of ANI.pz){z.f+=dt*(5+z.susto*14);
@@ -2650,9 +2750,9 @@ function aPaso(){const dt=Math.min(.05,Math.max(0,time-ANI.t));ANI.t=time;
     z.susto=Math.max(0,z.susto-dt*.7);z.x+=z.v*(1+z.susto*4)*dt;
     const a=chars[0].x;if(z.x<a-2)z.v=Math.abs(z.v);if(z.x>a+19)z.v=-Math.abs(z.v)}
   if(ANI.pz.length&&(ANI.jt-=dt)<=0){const a=chars[active],ax=a.x+a.w/2;const c=ANI.pz.filter(z=>!z.salto&&z.x>ax+1.2&&z.x<ax+9).sort((p,q)=>p.x-q.x);
-    const z=c[(Math.random()*Math.min(3,c.length))|0];if(z){const dir=Math.random()<.5?-1:1;z.salto={t:0,d:.95,dx:dir*arnd(1.1,1.7),h:arnd(.7,.95)};z.v=dir*Math.abs(z.v);ANI.on.push({x:z.x,y:L.water+.65,t:0,s:.8});ANI.sp.push({x:z.x,y:L.water+1,t:0})}ANI.jt=arnd(1,1.7)}
+    const z=c[(Math.random()*Math.min(3,c.length))|0];if(z){const dir=Math.random()<.5?-1:1;if(state==='play'&&!(time-ANI.sp2<4)){ANI.sp2=time;fx('pez')}z.salto={t:0,d:.95,dx:dir*arnd(1.1,1.7),h:arnd(.7,.95)};z.v=dir*Math.abs(z.v);ANI.on.push({x:z.x,y:L.water+.65,t:0,s:.8});ANI.sp.push({x:z.x,y:L.water+1,t:0})}ANI.jt=arnd(1,1.7)}
   for(const r of ANI.on)r.t+=dt;ANI.on=ANI.on.filter(r=>r.t<1.4);for(const q of ANI.sp)q.t+=dt;ANI.sp=ANI.sp.filter(q=>q.t<.48);
-  if(ANI.lc.length){const al=chars.find(c=>c.id==='alba'),quieta=!inp.l&&!inp.r;ANI.quieta=quieta?ANI.quieta+dt:0;
+  if(ANI.lc.length){const al=chars.find(c=>c.id==='alba'),quieta=!inp.l&&!inp.r;ANI.quieta=quieta?ANI.quieta+dt:0;if(state==='play'&&ANI.quieta>.7&&ANI.quieta-dt<=.7&&!(time-ANI.sp3<12)){ANI.sp3=time;fx('luciernagas')}
     for(const m of ANI.lc){m.f+=dt;let tx=m.hx+Math.sin(m.f*.7+m.o)*.6,ty=m.hy+Math.sin(m.f*1.1+m.o*2)*.4,k=1.2;
       const ax=al.x+al.w/2,ay=al.y+al.h*.35;
       if(ANI.quieta>.7&&Math.abs(m.x-ax)<10){const a=m.f*(.9+m.o*.25)+m.o*2.1+m.r*9;tx=ax+Math.cos(a)*(.7+m.r*.5);ty=ay+Math.sin(a*1.3)*.8;k=5}
@@ -3454,7 +3554,7 @@ let DLG=null,lvT=0,lvS=0;
 let SKIP=0;
 function dlgSkip(){if(!DLG)return;SKIP=1;try{const d=DLG.done;DLG=null;$('#dlg').classList.add('off');document.body.classList.remove('indlg');SND.atenuar(false);fx('dialogoCerrar');state='play';d&&d()}finally{SKIP=0}}
 const PROPS={"polilla_dibujo":"img/d49785956ff0.webp","baul_cerrado": "img/ef740ab8817f.webp", "baul_abierto": "img/36520a39c4b9.webp", "libro_gris": "img/cd5c775d1e8f.webp", "libro_color": "img/8ad0d3869cae.webp", "ultima_pagina": "img/e3deb7b792e1.webp","torre_corazones": "img/4591b134fb60.webp", "torre_flores": "img/e8dc8e2d468f.webp", "trono_gris": "img/0fd6484adcbc.webp", "trono_color": "img/43b238e3cf6a.webp"};const PROPMAP={"3:p3_dibujo":{0:"polilla_dibujo"},desvan:{0:"baul_cerrado",6:"baul_abierto",7:"libro_gris"},desvan_final:{0:"libro_color",1:"ultima_pagina",3:"libro_color"},postcreditos:{1:"baul_cerrado",2:"libro_gris",5:"ultima_pagina",7:null},"4:separacion":{1:"torre_corazones",2:"torre_flores",3:null},"4:p4_inicio":{0:"trono_gris"},"4:cierre":{2:"trono_gris",5:"trono_color",7:null}};
-function dlgProp(){const el=$("#dprop"),m=PROPMAP[CAP+':'+DLG.id]||PROPMAP[DLG.id];let p=null;if(m)for(const k in m)if(+k<=DLG.i)p=m[k];if(!p){el.classList.remove("on");return}if(el.dataset.p!==p){el.dataset.p=p;el.src=PROPS[p]}el.classList.add("on");el.classList.toggle("pag",p==="ultima_pagina")}
+function dlgProp(){const el=$("#dprop"),m=PROPMAP[CAP+':'+DLG.id]||PROPMAP[DLG.id];let p=null;if(m)for(const k in m)if(+k<=DLG.i)p=m[k];if(!p){el.classList.remove("on");return}if(el.dataset.p!==p){el.dataset.p=p;el.src=PROPS[p];if(p==='baul_abierto')fx('cofre');else if(p==='libro_gris')fx('libroSale')}el.classList.add("on");el.classList.toggle("pag",p==="ultima_pagina")}
 function talk(id,done){if(SKIP&&!Array.isArray(id)){done&&done();return}if(Array.isArray(id)){const q=id.slice();const nx=()=>{if(!q.length)return done&&done();const i2=q.shift();talk(i2,()=>i2==='campo_fin'&&!SKIP&&CAP===5&&CAMPO?campoGuino(nx):nx())};nx();return}
   const sc=GUION[id];if(!sc){done&&done();return}
   DLG={id,sc,i:0,shown:0,done,left:sc.left,right:sc.right,prev:null,emo:{},was:state};DLG.casa=/^desvan(_color)?$/.test(sc.fondo||'');state='dlg';
@@ -3580,13 +3680,14 @@ function campoHud(){const C=CAMPO;if(!C||!L||!L.campo||state!=='play')return;ctx
   ctx.restore()}
 function level(i){{const p=prog();if(p.lv&&p.cap&&!p.lc)p.lc={[p.cap]:p.lv};p.lc=p.lc||{};p.lc[CAP]=Math.max(p.lc[CAP]||0,i);p.cap=CAP;p.lv=i;saveProg(p)}load(i);lvT=0;lvS=0;SND.musica(CH().music);SND.color(Math.min(4,i));state='card';card(`<p class="k">Puzle ${i+1} de ${LEVELS.length}</p><h2>${L.name}</h2><p>${L.story}</p>${L.hints&&L.hints.length?`<details class="pis"${innerHeight>=600?' open':''}><summary>Cómo se juega</summary><ul>${L.hints.map(h=>`<li>${h}</li>`).join('')}</ul></details>`:''}<div class="row stk"><button class="btn" id="go">¡Vamos!</button></div>`,()=>{$('#go').onclick=()=>{pageFade();closeCard();state='play';winShown=0;if(L.before)talk(L.before,()=>toast(L.toast));else toast(L.toast)}})}
 function winSave(){const p=prog(),k=CAP+'-'+lv,g=drops.filter(d=>d.got).length;p.done[k]=Math.max(p.done[k]||0,g);p.done[k+'ok']=1;if(lv<LEVELS.length-1){p.cap=CAP;p.lv=lv+1;p.lc=p.lc||{};p.lc[CAP]=Math.max(p.lc[CAP]||0,lv+1)}else if(CAP<5){p.cap=CAP+1;p.lv=0}saveProg(p)}
-function showWin(){const g=drops.filter(d=>d.got).length;const last=lv===LEVELS.length-1;{const p=prog(),k=CAP+'-'+lv;p.done[k]=Math.max(p.done[k]||0,g)+0;if(p.done[k]===0)p.done[k]=0;p.done[k+'ok']=1;if(!last){p.cap=CAP;p.lv=lv+1}else if(CAP<5){p.cap=CAP+1;p.lv=0}else{p.cap=1;p.lv=0;p.fin=1}saveProg(p)}
+function showWin(vista){const g=drops.filter(d=>d.got).length;const last=lv===LEVELS.length-1;{const p=prog(),k=CAP+'-'+lv;p.done[k]=Math.max(p.done[k]||0,g)+0;if(p.done[k]===0)p.done[k]=0;p.done[k+'ok']=1;if(!last){p.cap=CAP;p.lv=lv+1}else if(CAP<5){p.cap=CAP+1;p.lv=0}else{p.cap=1;p.lv=0;p.fin=1}saveProg(p)}
+  if(last&&CAP===5&&vista!==true&&!SKIP){closeCard();state='card';CINE.play('fin',()=>showWin(true));return}
   if(last){card(CAP===1?`<h1>¡Ha vuelto el naranja!</h1>${portraits()}<p>El gran arce se enciende de rojo y oro. Alba y Alejandra han devuelto el otoño al jardín, y Don Pliegue se ofrece a guiarlas hasta el Lago de la Luna, donde la Polilla Gris escondió el azul.</p>${drops.length?`<p>Gotas de naranja en este puzle: ${g} de ${drops.length}.</p>`:''}<p class="note">Fin del capítulo 1.</p><div class="row"><button class="btn" id="nxc">Pasar la página</button><button class="btn s" id="pick">Elegir puzle</button></div>`:CAP===2?`<h1>¡Ha vuelto el azul!</h1>${portraits()}<p>La luna se refleja entera en el lago y el agua vuelve a ser azul. La Polilla Gris huye hacia el Bosque de los Relojes.</p>${drops.length?`<p>Gotas de azul en este puzle: ${g} de ${drops.length}.</p>`:''}<p class="note">Fin del capítulo 2.</p><div class="row"><button class="btn" id="nxc3">Pasar la página</button><button class="btn s" id="pick">Elegir puzle</button></div>`:CAP===4?`<h1>¡Han vuelto el rosa y el violeta!</h1>${portraits()}<p>Las hermanas se abrazan en el puente entre las dos torres y el castillo se tiñe de rosa y violeta. Pero la Polilla, sin colores, empieza a borrarse...</p>${drops.length?`<p>Gotas de color en este puzle: ${g} de ${drops.length}.</p>`:''}<p class="note">Fin del capítulo 4.</p><div class="row"><button class="btn" id="nxc5">Pasar la página</button><button class="btn s" id="pick">Elegir puzle</button></div>`:CAP===5?`<h1>Fin</h1><img src="${PROPS.ultima_pagina}" alt="La última página del libro: Alba y Alejandra pintadas en el campo de lirios y cerezos" style="display:block;margin:4px auto 8px;width:100%;max-height:34vh;object-fit:contain;border-radius:4px;box-shadow:0 4px 14px #5a3a2a44"><p>El libro vuelve a tener todos sus colores. En la última página salen Alba y Alejandra pintadas, con Don Pliegue, Cucú y una mariposa enorme sobre sus coronas.</p><div class="nota">Para Alba y Alejandra.<br>Este cuento lo empecé para vosotras.<br>Ahora os toca terminarlo.<br><span>Papá</span></div><p>Y desde abajo: «¡Niñas, a merendar!»</p><div class="row"><button class="btn" id="post">Muchos años después…</button><button class="btn s" id="home2">Volver a la portada</button><button class="btn s" id="pick">Elegir puzle</button></div>`:`<h1>¡Ha vuelto el verde!</h1>${portraits()}<p>El gran reloj vuelve a andar, el musgo trepa por los troncos y Cucú canta las cinco. La Polilla Gris vuela hacia el Castillo de nubes.</p>${drops.length?`<p>Gotas de verde en este puzle: ${g} de ${drops.length}.</p>`:''}<p class="note">Fin del capítulo 3.</p><div class="row"><button class="btn" id="nxc4">Pasar la página</button><button class="btn s" id="pick">Elegir puzle</button></div>`,()=>{const n=$('#nxc');if(n)n.onclick=()=>{pasaCap(1)};const a=$('#again');if(a)a.onclick=()=>level(0);const n3=$('#nxc3');if(n3)n3.onclick=()=>{pasaCap(2)};const n4=$('#nxc4');if(n4)n4.onclick=()=>{pasaCap(3)};const n5=$('#nxc5');if(n5)n5.onclick=()=>{pasaCap(4)};const h2=$('#home2');if(h2)h2.onclick=intro;const po=$('#post');if(po)po.onclick=postcred;$('#pick').onclick=menu})}
   else card(`<h2>¡Página coloreada!</h2><p>${['','El jardín','El lago','El bosque','El castillo','La página'][CAP]} recupera un poco más de color.</p>${drops.length?`<p>Gotas de ${CH().color}: ${g} de ${drops.length}.</p>`:''}<div class="row"><button class="btn" id="nx">Siguiente puzle</button><button class="btn s" id="rp">Repetir</button></div>`,()=>{$('#nx').onclick=()=>level(lv+1);$('#rp').onclick=()=>level(lv)})}
-const VERS='v8.63 · 1b6b546d46';
+const VERS='v8.64 · b4195877e5';
 // fin de capítulo: cinemática y, al acabar o saltarla, el primer puzle pendiente del siguiente (el progreso ya lo guardó winSave)
 function pasaCap(n){closeCard();state='card';CINE.play(n,()=>{const m=n+1;if(capHecho(m)){mapa();return}setCap(m);const p=prog();pageFade();level(Math.min((p.lc&&p.lc[m])||0,LEVELS.length-1))})}
-function menu(){const was=state,PG=prog();card(`<h2>Cinemáticas</h2><div class="lv">${[['ini','Principio'],['trans','Princesas'],['1','Del 1 al 2'],['2','Del 2 al 3'],['3','Del 3 al 4'],['4','Del 4 al 5']].map(([i,n])=>`<button class="btn s" data-cine="${i}">▶ ${n}</button>`).join('')}</div>`+[1,2,3,4,5].map(n=>`<h2>Capítulo ${n}</h2><p class="k">${CHS[n].title}</p><div class="lv">${[null,LEVELS1,LEVELS2,LEVELS3,LEVELS4,LEVELS5][n].map((l,i)=>`<button class="btn s" data-c="${n}" data-i="${i}">${i+1}. ${l.name}${PG.done[n+'-'+i+'ok']?' ✓':''}</button>`).join('')}</div>`).join('')+`<div class="row">${L&&was!=='card'?'<button class="btn" id="cont">Seguir jugando</button>':''}<button class="btn s" id="mapb">Mapa</button><button class="btn s" id="home">Portada</button></div><p class="note">Versión del juego: ${VERS[0]==='_'?'de prueba':VERS}</p>`,()=>{$('#mapb').onclick=()=>mapa();
+function menu(){const was=state,PG=prog();card(`<h2>Cinemáticas</h2><div class="lv">${[['ini','Principio'],['trans','Princesas'],['1','Del 1 al 2'],['2','Del 2 al 3'],['3','Del 3 al 4'],['4','Del 4 al 5'],['fin','El final']].map(([i,n])=>`<button class="btn s" data-cine="${i}">▶ ${n}</button>`).join('')}</div>`+[1,2,3,4,5].map(n=>`<h2>Capítulo ${n}</h2><p class="k">${CHS[n].title}</p><div class="lv">${[null,LEVELS1,LEVELS2,LEVELS3,LEVELS4,LEVELS5][n].map((l,i)=>`<button class="btn s" data-c="${n}" data-i="${i}">${i+1}. ${l.name}${PG.done[n+'-'+i+'ok']?' ✓':''}</button>`).join('')}</div>`).join('')+`<div class="row">${L&&was!=='card'?'<button class="btn" id="cont">Seguir jugando</button>':''}<button class="btn s" id="mapb">Mapa</button><button class="btn s" id="home">Portada</button></div><p class="note">Versión del juego: ${VERS[0]==='_'?'de prueba':VERS}</p>`,()=>{$('#mapb').onclick=()=>mapa();
   document.querySelectorAll('.lv .btn').forEach(b=>b.onclick=()=>{if(+b.dataset.c!==CAP)setCap(+b.dataset.c);level(+b.dataset.i)});document.querySelectorAll('[data-cine]').forEach(b=>b.onclick=()=>{audio();const m=SND.musicaActual&&SND.musicaActual();CINE.play(b.dataset.cine,()=>{if(m)SND.musica(m)})});const c=$('#cont');if(c)c.onclick=()=>{closeCard();state='play'};$('#home').onclick=intro})}
 
 const MAPA_SRC="img/b2161a890b13.webp";
@@ -3667,9 +3768,9 @@ function transDraw(g,W,H,now){const T0=MAPA.t0,t=MAPA.tt===-1?9:(now-T0)/1000;if
 // Tiempos en segundos. MUS dice qué música suena en cada una y cuál queda al acabar (cambiar aquí al integrar las nuevas).
 const CINE=(()=>{
 const W=1280,H=592;
-const MUS={ini:['desvan','desvan'],trans:['desvan','desvan'],1:['jardin','lago'],2:['lago','bosque'],3:['bosque','nubes'],4:['nubes','polilla']};
+const MUS={ini:['desvan','desvan'],trans:['desvan','desvan'],fin:['desvan','desvan'],1:['jardin','lago'],2:['lago','bosque'],3:['bosque','nubes'],4:['nubes','polilla']};
 const MUS_NUEVA=true; // música propia de cada cinemática; false = la de antes
-if(MUS_NUEVA)Object.assign(MUS,{ini:['cineIntro','desvan'],1:['cine12','lago'],2:['cine23','bosque'],3:['cine34','nubes'],4:['cine45','polilla']});
+if(MUS_NUEVA)Object.assign(MUS,{ini:['cineIntro','desvan'],trans:['cineTrans','tema'],fin:['cineFin','desvan'],1:['cine12','lago'],2:['cine23','bosque'],3:['cine34','nubes'],4:['cine45','polilla']});
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),seg=(t,a,b)=>cl((t-a)/(b-a)),ease=u=>u*u*(3-2*u),lerp=(a,b,u)=>a+(b-a)*u;
 const mk=(w=W,h=H)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const im=s=>{const i=new Image();i.src=s;return i};
@@ -3678,7 +3779,8 @@ const HW={a:['img/bba5d462403d.webp','img/be391fc4c01a.webp','img/c941783d3170.w
  j:['img/6d5b8543dae5.webp','img/99c6504637b4.webp','img/e4c3dba0510d.webp','img/5e200bba2493.webp','img/c595ad3c35a8.webp','img/0c81346b1f1c.webp','img/0e70fe29e62f.webp','img/ae0b328d2b56.webp']};
 const SRC={aq:'img/646d96cc01d8.webp',am:'img/fc32be9adffe.webp',ar:'img/d0ea4f6c2fb2.webp',jq:'img/a240dba68b20.webp',jm:'img/a40dbddf5eae.webp',jr:'img/ab4edfce38cc.webp',
  farol:'img/ea72e04081d9.webp',baul:'img/dfaf7d7c2973.webp',desvan:'img/f5474f71ff24.webp',reloj:'img/18f99d8358c5.webp',zorro:'img/db1caa63f8e7.webp',
- p1:'img/8ff5256e2920.webp',p2:'img/a14bb7f4d6bb.webp',p3:'img/69fcf7455420.webp',p4:'img/a77ebae6dff3.webp',p5:'img/d42133a791f3.webp',p6:'img/6641cdcabecb.webp'};
+ p1:'img/8ff5256e2920.webp',p2:'img/a14bb7f4d6bb.webp',p3:'img/69fcf7455420.webp',p4:'img/a77ebae6dff3.webp',p5:'img/d42133a791f3.webp',p6:'img/6641cdcabecb.webp',
+ baula:'img/5c97a68d90f8.webp',libroc:'img/048ba7dc0e7c.webp',mar1:'img/246fc800d619.webp',mar2:'img/c9a55ce2071c.webp',mar3:'img/6f5ddfa3d60a.webp',mar4:'img/ddabccfd30c0.webp',mar5:'img/931963da5ed5.webp',mar6:'img/f09da558b2dd.webp'};
 let I={};
 /* andar: el cuerpo avanza exactamente lo que retrocede el pie apoyado en cada fotograma. Si se redibuja el ciclo, medir cum y half */
 const PR={a:{cum:[0,8,16,23],half:31,fps:13},j:{cum:[0,9,20,29],half:41,fps:11}};  // princesas (fotogramas de WALK)
@@ -3821,6 +3923,7 @@ function arr4(g,u){g.drawImage(paper(),0,0);const gr=g.createRadialGradient(W/2,
 const borde1='#506eaa';
 const DEF={
  ini:{dur:9.6,need:()=>[I.desvan,I.baul,I.aq,I.jq],sfx:[...[...Array(16)].map((_,i)=>[.2+i*.3,'paso']),[7.2,'campanillas']],draw:inicio},
+ fin:{dur:13.5,sfx:[[3,'campanillas'],[3.6,'aleteo'],...[...Array(12)].map((_,i)=>[7.4+i*.3,'paso']),[11.6,'pagina']],draw:final},
  trans:{dur:7.4,sfx:[[.2,'gota'],[1.35,'pincelada'],[2.2,'campanillas'],[3.1,'arcoiris'],[5.1,'hojas']],draw:transforma},
  1:paso({tramo:1,pagina:7.9,mapa:3.9,llegada:4.9,borde:borde1,esc:esc1,arr:arr1,sfx:[[4.45,'campanillas'],[4.6,'pincelada']],sfxL:[[3.15,'chapoteo'],[3.15,'reflejo']]}),
  2:paso({tramo:2,pagina:8,mapa:4.2,llegada:5,borde:'#4f8a52',esc:esc2,arr:arr2,sfx:[[4.6,'onda'],[5,'pincelada'],[5.6,'campanillas']],sfxL:[[3.3,'gota'],[3.35,'tictac']]}),
@@ -3881,13 +3984,49 @@ function transforma(g,t){const N={a:{x:470,col:['#a183d8','#c8b0f0','#4f86c6'],s
   pinta(w,true)}
  hojas(g,t,seg(t,4.9,5.1)*(1-seg(t,6.2,6.8)),seg(t,5.1,7));
  const fo=ease(seg(t,6.4,7.4));if(fo>0){g.fillStyle=`rgba(243,234,216,${fo})`;g.fillRect(0,0,W,H)}}
+/* ---- la del final: en el desván, después del último diálogo ---- */
+function final(g,t){const CX=822,FPS=12;
+ const z=ease(seg(t,10.6,13)),Z=1+.45*z,fx0=cl(lerp(W/2,CX,z),W/2/Z,W-W/2/Z),fy0=cl(lerp(H/2,480,z),H/2/Z,H-H/2/Z),luz=ease(seg(t,.8,3));
+ const sombra=(x,y,r,a=.28)=>{g.save();g.translate(x,y);g.scale(1,.17);const gr=g.createRadialGradient(0,0,0,0,0,r);gr.addColorStop(0,`rgba(40,25,15,${a*1.5})`);gr.addColorStop(1,'rgba(40,25,15,0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,r,0,7);g.fill();g.restore()};
+ const abajo=(i,cx,base,w,a=1)=>{if(!listo(i))return;const h=w*i.naturalHeight/i.naturalWidth;g.save();g.globalAlpha=a;g.drawImage(i,cx-w/2,base-h,w,h);g.restore()};
+ g.save();g.translate(W/2,H/2);g.scale(Z,Z);g.translate(-fx0,-fy0);
+ cover(g,I.desvan);
+ /* deja de llover y la ventana se llena de sol */
+ g.save();g.beginPath();g.arc(482,126,98,0,7);g.clip();const sol=g.createRadialGradient(455,95,8,482,126,120);sol.addColorStop(0,`rgba(255,246,196,${.92*luz})`);sol.addColorStop(.5,`rgba(255,212,130,${.62*luz})`);sol.addColorStop(1,`rgba(250,180,110,${.45*luz})`);g.fillStyle=sol;g.fillRect(380,24,205,205);
+  g.strokeStyle=`rgba(215,232,245,${.75*(1-seg(t,.4,2.2))})`;g.lineWidth=1.4;for(const[a,b,v]of R31.D){const y=((b+t*v*1.3)%1)*230+10,x=385+a*200-y*.08;g.beginPath();g.moveTo(x,y);g.lineTo(x-2,y+9+v*7);g.stroke()}
+  g.strokeStyle=`rgba(96,70,50,${.9*luz})`;g.lineWidth=7;g.beginPath();g.moveTo(482,26);g.lineTo(482,228);g.moveTo(382,126);g.lineTo(582,126);g.stroke();g.restore();
+ /* cada niña: agachada junto al libro, de pie, y se marcha */
+ const nina=w=>{const C=G0[w],ale=w==='j',t0=ale?7.3:7.7,de=seg(t,4.1,4.45);
+  if(t>=t0){const n=Math.floor((t-t0)*FPS),px=C.x1-n*C.step*C.k,i=HWI[w][n%8];if(px<-120||!listo(i))return;sombra(px,C.base,62);g.save();g.translate(px,C.base);g.scale(-1,1);g.drawImage(i,-C.ax*C.k,-C.ay*C.k,i.naturalWidth*C.k,i.naturalHeight*C.k);g.restore();return}
+  const pz=(i,c,flip,a,dy)=>{if(!listo(i))return;g.save();g.globalAlpha=a;g.translate(C.x1,C.base+dy);if(flip)g.scale(-1,1);g.drawImage(i,-c*C.k,-i.naturalHeight*C.k,i.naturalWidth*C.k,i.naturalHeight*C.k);g.restore()};
+  sombra(C.x1+(ale?-10:10)*(1-de),C.base,95-33*de);
+  if(de<1)pz(I[w+'r'],C.cr,ale,1-de*de,3);
+  const mira=!ale&&t>5&&t<6.8,br=Math.sin(t*2.3+(ale?1.2:0))*.5;
+  if(de>0)pz(I[w+(mira?'m':'q')],mira?C.cm:C.cq,ale&&t>5.6,1-(1-de)*(1-de),2+br);
+  if(ale&&de<1)abajo(I.farol,1150,532,66,1-de)};
+ nina('j');
+ sombra(CX,540,175,.34);abajo(I.baula,CX,556,262);
+ nina('a');
+ sombra(CX,586,95,.25);abajo(I.libroc,CX,592,150);
+ g.save();g.globalCompositeOperation='multiply';g.fillStyle=`rgb(${lerp(178,255,luz)|0},${lerp(182,238,luz)|0},${lerp(198,212,luz)|0})`;g.fillRect(-200,-200,W+400,H+400);g.restore();
+ /* rayo de sol de la ventana al libro */
+ if(luz>0){g.save();g.globalCompositeOperation='screen';const gr=g.createLinearGradient(482,126,CX,580);gr.addColorStop(0,`rgba(255,226,150,${.2*luz})`);gr.addColorStop(1,'rgba(255,214,130,0)');g.fillStyle=gr;g.beginPath();g.moveTo(430,70);g.lineTo(540,180);g.lineTo(CX+130,590);g.lineTo(CX-150,590);g.fill();g.restore()}
+ glow(g,482,126,230,'255,214,140',.45*luz);
+ const br=seg(t,2.8,3.6)*(1-seg(t,4.6,5.6));glow(g,CX,560,150,'255,232,170',br*.9);glow(g,CX,560,60,'255,250,220',br);
+ for(const[a,b,c]of R31.M){const u=((t*(.06+c*.07)+b)%1),x=470+a*420+Math.sin(t+a*9)*14,y=150+u*420;g.globalAlpha=luz*.55*Math.sin(Math.PI*u);g.fillStyle='#ffeeb8';g.beginPath();g.arc(x+u*90,y,1.2+c*2,0,7);g.fill()}g.globalAlpha=1;
+ /* la mariposa sale del libro, da una vuelta y se va por la ventana */
+ const m=seg(t,3.2,7.4);if(m>0&&m<1){const P=[[CX,560],[CX-20,330],[1010,250],[900,120],[660,330],[560,190],[482,126]],n=P.length-1,q=ease(m)*.35+m*.65,pt=u=>{const k=Math.min(n-1,Math.floor(u*n)),f=u*n-k,p0=P[Math.max(0,k-1)],p1=P[k],p2=P[k+1],p3=P[Math.min(n,k+2)];return[0,1].map(d=>.5*(2*p1[d]+(p2[d]-p0[d])*f+(2*p0[d]-5*p1[d]+4*p2[d]-p3[d])*f*f+(3*p1[d]-p0[d]-3*p2[d]+p3[d])*f*f*f))};
+  const[x,y]=pt(q),[x2]=pt(Math.min(1,q+.02)),s=lerp(40,135,seg(m,0,.15))*(1-.72*seg(m,.68,1)),i=I['mar'+(1+((t*11)|0)%6)];
+  glow(g,x,y,s*.9,'255,240,200',.5*(1-seg(m,.9,1)));if(listo(i)){g.save();g.globalAlpha=seg(m,0,.08)*(1-seg(m,.93,1));g.translate(x,y);if(x2<x)g.scale(-1,1);const h=s*i.naturalHeight/i.naturalWidth;g.drawImage(i,-s/2,-h/2,s,h);g.restore()}}
+ g.restore();
+ const fo=ease(seg(t,12.3,13.5));if(fo>0){g.fillStyle=`rgba(243,234,216,${fo})`;g.fillRect(0,0,W,H)}}
 /* ---- reproductor ---- */
 let ON=null;
 function prepara(){if(!maskC){maskC=mk();maskS=mk(128,60);colorB=mk();tmp=mk();pageA=mk();mapC=mk()}for(const k in SRC)if(!I[k])I[k]=im(SRC[k]);if(!I.libro)I.libro=im(PROPS.libro_gris)}
-function cargadas(id){const L={ini:[I.desvan,I.baul,I.farol,I.aq,I.am,I.ar,I.jq,I.jm,I.jr,...HWI.a,...HWI.j],trans:[I.libro,I.desvan,I.aq,I.jq,pose('a','quieta'),pose('j','quieta'),...JI],1:[...JI,...LI],2:[...LI,...BI,I.reloj],3:[...BI,...C4I,I.reloj],4:[...C4I]}[id];
- const extra=id==='ini'?[]:[MAPIMG,...WALKI.alba,...WALKI.alejandra];
+function cargadas(id){const L={ini:[I.desvan,I.baul,I.farol,I.aq,I.am,I.ar,I.jq,I.jm,I.jr,...HWI.a,...HWI.j],fin:[I.desvan,I.baula,I.libroc,I.farol,I.ar,I.jr,I.aq,I.am,I.jq,...HWI.a,...HWI.j,I.mar1,I.mar2,I.mar3,I.mar4,I.mar5,I.mar6],trans:[I.libro,I.desvan,I.aq,I.jq,pose('a','quieta'),pose('j','quieta'),...JI],1:[...JI,...LI],2:[...LI,...BI,I.reloj],3:[...BI,...C4I,I.reloj],4:[...C4I]}[id];
+ const extra=id==='ini'||id==='fin'?[]:[MAPIMG,...WALKI.alba,...WALKI.alejandra];
  return Promise.all([...L,...extra].map(i=>!i||listo(i)?1:new Promise(r=>{i.addEventListener('load',r,{once:true});i.addEventListener('error',r,{once:true})})))}
-function frame(g,id,t){g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);DEF[id].draw(g,t);const fin=seg(t,0,.5);if(fin<1){g.fillStyle=id==='ini'||id==='trans'?`rgba(20,16,24,${1-fin})`:`rgba(243,234,216,${1-fin})`;g.fillRect(0,0,W,H)}}
+function frame(g,id,t){g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);DEF[id].draw(g,t);const fin=seg(t,0,.5);if(fin<1){g.fillStyle=id==='ini'||id==='trans'||id==='fin'?`rgba(20,16,24,${1-fin})`:`rgba(243,234,216,${1-fin})`;g.fillRect(0,0,W,H)}}
 function play(id,done){id=String(id);if(ON||!DEF[id]){return}prepara();GC=new Map();
  const el=document.createElement('div');el.id='cine';el.style.cssText='position:fixed;inset:0;z-index:60;background:#14100c;display:flex;align-items:center;justify-content:center;touch-action:none';
  const cv=mk();cv.style.cssText='width:min(100vw,calc(100vh*1280/592));aspect-ratio:1280/592';
@@ -3955,7 +4094,7 @@ let SECF=null,SECQ=0,SECL=null,SECQK=null; // SECF = animación del hallazgo; SE
 function secGris(im){const g=document.createElement('canvas');g.width=im.naturalWidth;g.height=im.naturalHeight;const c=g.getContext('2d');c.drawImage(im,0,0);
   try{const d=c.getImageData(0,0,g.width,g.height),a=d.data;for(let i=0;i<a.length;i+=4){const v=a[i]*.3+a[i+1]*.55+a[i+2]*.15,l=Math.min(255,v*.62+108);a[i]=a[i+1]=l;a[i+2]=l-6}c.putImageData(d,0,0)}catch(_){}return g}
 function secFind(k,S,sx,sy){const p=prog();p.sec=p.sec||{};p.sec[k]=1;saveProg(p);const im=SECI[S.art];SECQ=0;
-  SECF={t:0,S,k,sx,sy,g:secGris(im)};fx('pincelada');setTimeout(()=>{try{SND.efecto('campanillas',{vol:.5})}catch(_){}},900)}
+  SECF={t:0,S,k,sx,sy,g:secGris(im)};fx('secreto');setTimeout(()=>{try{if(SND.efectosNuevos&&SND.efectosNuevos())fx('secretoGuardado')}catch(_){}},3400);setTimeout(()=>{try{if(!(SND.efectosNuevos&&SND.efectosNuevos()))SND.efecto('campanillas',{vol:.5})}catch(_){}},900)}
 // dónde está el papel en pantalla (pie del papel y ancho), o null si ahora no asoma
 const secP=S=>S.p2&&!L.isoData.nodes.some(n=>String(n.p)===String(S.p))?S.p2:S.p;
 function secSitio(S){if(!L)return null;
@@ -4008,7 +4147,7 @@ const SECTINTE=['#f2a04a','#6f9fd8','#86b86a','#d99ad0','#c2a6e8'];
 let SECCAP=0;
 function secPista(S){return S.who==='alba'?'Alba: quédate quieta junto al papel.'+(S.v?' Solo asoma desde un lado: gira el diorama.':''):S.who==='ale'?'Alejandra: acerca la linterna al papel y tócalo.'+(S.v?' Solo asoma desde un lado: gira el diorama.':''):'Toca el papel de la esquina.'}
 function secAlbum(n){let el=$('#album');
-  if(!el){el=document.createElement('div');el.id='album';document.body.appendChild(el);['touchstart','touchmove','pointerdown'].forEach(q=>el.addEventListener(q,e=>e.stopPropagation()));
+  if(!el){fx('albumAbrir');el=document.createElement('div');el.id='album';document.body.appendChild(el);['touchstart','touchmove','pointerdown'].forEach(q=>el.addEventListener(q,e=>e.stopPropagation()));
     const st=document.createElement('style');st.textContent=`#album{position:fixed;inset:0;z-index:60;background:rgba(50,34,24,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-family:Georgia,'Times New Roman',serif;color:#5b4030}
 #album .lib{display:flex;width:min(96vw,calc((100vh - 66px)*1.72),880px);aspect-ratio:1.72;position:relative;filter:drop-shadow(0 10px 22px rgba(0,0,0,.45))}
 #album .hoja{flex:1;min-width:0;background-size:100% 100%;container-type:size;display:flex;flex-direction:column;align-items:center;padding:4% 4% 4%;position:relative}
@@ -4035,8 +4174,8 @@ function secAlbum(n){let el=$('#album');
   <div class="hoja" style="background-image:url(${SECPAG})"><h3>${SECCAPS[n]}</h3><p>${abierto?c+' de '+orden.length+' secretos':'Todavía por descubrir'}</p>${abierto?`<div class="g">${izq.map(hueco).join('')}</div>`:''}</div>
   <div class="hoja der" style="background-image:url(${SECPAG})">${abierto?`<div class="g">${der.map(hueco).join('')}</div><p class="pi" aria-live="polite">${c===orden.length?'¡La página recupera su color!':'Toca un hueco para ver su pista.'}</p><p>${tot} de 23 en todo el libro</p>`:`<p style="margin-top:35cqh">Esta página se abre al llegar a este capítulo.<br>Esconde ${orden.length} secretos.</p>`}</div></div>
   <div class="bar"><button class="ant"${n?'':' disabled'}>← Página anterior</button><button class="cer">Cerrar el libro</button><button class="sig"${n<4?'':' disabled'}>Página siguiente →</button></div>`;
-  el.querySelectorAll('.h').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,k=(n+1)+'-'+i;el.querySelectorAll('.h').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');el.querySelector('.pi').textContent=got[k]?SECN[orden[i]][0]+', del puzle '+(i+1)+'.':secPista(SECRETOS[k])});
-  el.querySelector('.ant').onclick=()=>{fx('pincelada');secAlbum(n-1)};el.querySelector('.sig').onclick=()=>{fx('pincelada');secAlbum(n+1)};el.querySelector('.cer').onclick=()=>el.remove()}
+  el.querySelectorAll('.h').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,k=(n+1)+'-'+i;fx('albumHueco',{lleno:!!got[k],i});el.querySelectorAll('.h').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');el.querySelector('.pi').textContent=got[k]?SECN[orden[i]][0]+', del puzle '+(i+1)+'.':secPista(SECRETOS[k])});
+  el.querySelector('.ant').onclick=()=>{fx('albumPagina');secAlbum(n-1)};el.querySelector('.sig').onclick=()=>{fx('albumPagina');secAlbum(n+1)};el.querySelector('.cer').onclick=()=>{fx('albumCerrar');el.remove()}}
 // botón del álbum en la portada y en el menú de puzles
 const secCard0=card;
 card=function(html,after){secCard0(html,after);const ref=$('#card').querySelector('#gomap,#mapb');if(!ref)return;
@@ -4082,7 +4221,7 @@ addEventListener('keyup',e=>{if(KM[e.key])inp[KM[e.key]]=0;else if(e.key===' '||
 let dragP=null;
 cv.addEventListener('pointerdown',e=>{if(L&&L.iso){isoDown(e);return}if(L&&L.finale){finaleTap(e);return}if(state!=='play')return;audio();const w={x:(e.clientX+cam.x)/T,y:(e.clientY+cam.y)/T};let best=null,bd=1e9;
   for(const p of panels){if(p.cloud)continue;const r=prect(p),pad=.6;if(w.x>r.x-pad&&w.x<r.x+r.w+pad&&w.y>r.y-pad&&w.y<r.y+r.h+pad){const d=Math.hypot(w.x-(r.x+r.w/2),w.y-(r.y+r.h/2));if(d<bd){bd=d;best=p}}}
-  if(!best){paintAt(w.x,w.y);return}if(best.pinned){if(!best.tira)best.wig=.4;else{dragP=best;best.drag={s:w.x,sy:w.y,w};try{cv.setPointerCapture(e.pointerId)}catch(_){}}fx('error');toast(L.llave?(llaveOn?'Alba tiene que arrimarse al candado y tocar el botón de la llave.':'Esta capa está cerrada con un candado. Alba tiene que encontrar la llave.'):'Esta capa está sujeta con un alfiler dorado. Alguien tiene que quitarlo.');return}
+  if(!best){paintAt(w.x,w.y);return}if(best.pinned){if(!best.tira)best.wig=.4;else{dragP=best;best.drag={s:w.x,sy:w.y,w};try{cv.setPointerCapture(e.pointerId)}catch(_){}}fx(L.llave?'cadena':'error');toast(L.llave?(llaveOn?'Alba tiene que arrimarse al candado y tocar el botón de la llave.':'Esta capa está cerrada con un candado. Alba tiene que encontrar la llave.'):'Esta capa está sujeta con un alfiler dorado. Alguien tiene que quitarlo.');return}
   dragP=best;best.used=1;SND.continuo('capa',true);best.target=null;best.alt=0;best.drag={o0:best.off,s:w[best.axis],w};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 cv.addEventListener('pointermove',e=>{if(L&&L.iso){isoMove(e);return}if(!dragP)return;dragP.drag.w={x:(e.clientX+cam.x)/T,y:(e.clientY+cam.y)/T}});
 const endDrag=e=>{if(L&&L.iso){isoUp(e);return}if(!dragP)return;SND.continuo('capa',false);dragP.drag=null;if(!dragP.pinned)dragP.target=Math.max(dragP.min,Math.min(dragP.max,Math.round(dragP.off)));dragP=null};
@@ -4111,7 +4250,8 @@ function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;if(AYUDA){AY
     if(L.stuck&&lvS<1&&lvT>60){lvS=1;talk(L.stuck)}else if(P.length&&lvT>(L.stuck?75:45)+lvS*40&&lvS<(L.stuck?1:0)+P.length){const p=P[lvS-(L.stuck?1:0)];lvS++;if(p){const el=$('#toast');el.innerHTML=`<b style="color:${CAST[p.habla].col}">${CAST[p.habla].name}:</b> ${esc(p.texto)}`;el.classList.add('on');toastT=7;toastAt=performance.now()}}}
   updHpBtn();{const j=state!=='card';if(j!==loop._j){loop._j=j;document.body.classList.toggle('enjuego',j)}}if(L&&state!=='dlg'){step(dt)}else if(state==='dlg'){time+=dt}dlgStep(dt);render();requestAnimationFrame(loop)}
 // banda sonora: cuatro arreglos que se turnan en puzles largos, y un pulso cuando queda poco
-const BSO_VUELTAS=true,BSO_CERCA=true;
+const BSO_VUELTAS=true,BSO_CERCA=true,FX_NUEVOS=true;
+if(SND.efectosNuevos)SND.efectosNuevos(FX_NUEVOS);
 if(!BSO_VUELTAS&&SND.variaciones)SND.variaciones(false);
 {let key='',max=0;setInterval(()=>{if(!BSO_CERCA||!SND.cerca||!L||state!=='play')return;const k=CAP+'-'+lv;if(k!==key||lvT<2){key=k;max=0}let v=0;
   if(L.iso){if(ISO&&Object.values(ISO.ch).some(c=>ISO.nodes[c.node].goal))v=2}

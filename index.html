@@ -88,7 +88,7 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
 
 </style>
 </head>
-<body><div id="clave"><h1>El libro que perdió sus colores</h1><p class="sub">Un cuento de Alba y Alejandra</p><p class="sub" style="font-size:11px;opacity:.55;margin-top:-6px">versión v8.54 · d3f266a3f6</p><img src="hermanas.webp" alt="Alba y Alejandra"><form><p>Escribe la palabra mágica para abrir el libro</p><input type="password" autocomplete="current-password" aria-label="Palabra mágica"><button>Abrir el libro</button><p class="mal" hidden>Esa no es. Prueba otra vez.</p></form></div><script>{const H="dc77489214f22ab63072a88a185fb66bf093d18405947886d1c8ce23785ba1a3",K="libro-clave",el=document.getElementById("clave");let ok=false;try{ok=localStorage.getItem(K)===H}catch(e){}{if(ok){const f0=el.querySelector("form");f0.querySelector("input").remove();f0.querySelector("p").textContent="Alba y Alejandra te esperan dentro del cuento"}for(const t of ["keydown","keyup"])el.addEventListener(t,e=>e.stopPropagation());let mus=false;const musica=()=>{if(mus||!window.Sonido)return;mus=true;try{Sonido.iniciar();Sonido.musica("tema")}catch(_){}};el.addEventListener("pointerdown",e=>{musica();if(e.target.tagName==="INPUT")setTimeout(()=>e.target.focus(),0)});el.addEventListener("focusin",musica);const f=el.querySelector("form"),i=f.querySelector("input"),m=f.querySelector(".mal");f.onsubmit=async e=>{e.preventDefault();musica();if(ok){x0()}else{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(i.value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g,"")));const x=[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,"0")).join("");if(x===H){try{localStorage.setItem(K,H)}catch(_){}x0()}else{m.hidden=false;i.select()}}};function x0(){if(i)i.blur();const ir=()=>{const g=document.getElementById("goC")||document.getElementById("go");if(!g)return false;el.classList.add("fuera");g.click();setTimeout(()=>el.remove(),900);return true};if(ir())return;const bt=f.querySelector("button");bt.disabled=true;bt.textContent="Abriendo…";const w=setInterval(()=>{if(ir())clearInterval(w)},80)}}}</script>
+<body><div id="clave"><h1>El libro que perdió sus colores</h1><p class="sub">Un cuento de Alba y Alejandra</p><p class="sub" style="font-size:11px;opacity:.55;margin-top:-6px">versión v8.55 · 52b2134002</p><img src="hermanas.webp" alt="Alba y Alejandra"><form><p>Escribe la palabra mágica para abrir el libro</p><input type="password" autocomplete="current-password" aria-label="Palabra mágica"><button>Abrir el libro</button><p class="mal" hidden>Esa no es. Prueba otra vez.</p></form></div><script>{const H="dc77489214f22ab63072a88a185fb66bf093d18405947886d1c8ce23785ba1a3",K="libro-clave",el=document.getElementById("clave");let ok=false;try{ok=localStorage.getItem(K)===H}catch(e){}{if(ok){const f0=el.querySelector("form");f0.querySelector("input").remove();f0.querySelector("p").textContent="Alba y Alejandra te esperan dentro del cuento"}for(const t of ["keydown","keyup"])el.addEventListener(t,e=>e.stopPropagation());let mus=false;const musica=()=>{if(mus||!window.Sonido)return;mus=true;try{Sonido.iniciar();Sonido.musica("tema")}catch(_){}};el.addEventListener("pointerdown",e=>{musica();if(e.target.tagName==="INPUT")setTimeout(()=>e.target.focus(),0)});el.addEventListener("focusin",musica);const f=el.querySelector("form"),i=f.querySelector("input"),m=f.querySelector(".mal");f.onsubmit=async e=>{e.preventDefault();musica();if(ok){x0()}else{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(i.value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g,"")));const x=[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,"0")).join("");if(x===H){try{localStorage.setItem(K,H)}catch(_){}x0()}else{m.hidden=false;i.select()}}};function x0(){if(i)i.blur();const ir=()=>{const g=document.getElementById("goC")||document.getElementById("go");if(!g)return false;el.classList.add("fuera");g.click();setTimeout(()=>el.remove(),900);return true};if(ir())return;const bt=f.querySelector("button");bt.disabled=true;bt.textContent="Abriendo…";const w=setInterval(()=>{if(ir())clearInterval(w)},80)}}}</script>
 <canvas id="cv"></canvas>
 <div id="hud">
   <div class="t" id="lvt">El libro que perdió sus colores<small>Capítulo 1 · El jardín de otoño</small></div>
@@ -1568,7 +1568,7 @@ let caches={};
 const inp={l:0,r:0,j:0};
 
 function load(i){
-  lv=i;winShown=0;L=LEVELS[i];L._t2=0;L._ay=0;L._rs=0;grid=L.map.map(r=>r.split(''));rows=grid.length;cols=grid[0].length;
+  ANI.l=null;lv=i;winShown=0;L=LEVELS[i];L._t2=0;L._ay=0;L._rs=0;grid=L.map.map(r=>r.split(''));rows=grid.length;cols=grid[0].length;
   AYUDA=null;CAMPO={ir:[],br:[],bloom:0,ph:0,hold:0};drops=[];hidden=[];llaveOn=0;llBtnOn=0;$('#ll').style.display='none';pins=[];boxes=[];refl=[];twin=[];winds=[];paints=[];FIN=null;clocks=[];glasses=[];TW=0;twCD=0;LOOKW=0;lookA=0;portal=null;const st={};
   for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const c=grid[y][x];
     if(c==='*'){drops.push({x:x+.5,y:y+.5,got:0,a:0});grid[y][x]='.'}
@@ -2392,6 +2392,7 @@ function render(){
   for(const q of refl){const x=q.x*T,y=q.y*T;plankDraw(x,y,T,q.x)}
   if(LOOKW||lookA>.05){const al=chars.find(c=>c.id==='alba'),ex=(al.x+al.w/2)*T,ey=(al.y-.55)*T;ctx.globalAlpha=lookA;ctx.fillStyle='#fffbe8';ctx.beginPath();ctx.ellipse(ex,ey,T*.2,T*.12,0,0,6.283);ctx.fill();ctx.fillStyle='#6b4f9e';ctx.beginPath();ctx.arc(ex,ey,T*.07,0,6.283);ctx.fill()}
   ctx.globalAlpha=1;
+  aPajaros();
   // princesas
   chars.forEach((c,i)=>{if(i!==active){if(c.ground){const hx=(c.x+c.w/2+edx(c))*T,hy=(c.y+c.h)*T;ctx.save();ctx.globalAlpha=.4;ctx.fillStyle=c.id==='alba'?'#b49ae0':'#f0a0c0';ctx.beginPath();ctx.ellipse(hx,hy,T*.42,T*.12,0,0,6.283);ctx.fill();ctx.restore()}drawPrincess(ctx,c,(c.x+c.w/2+edx(c))*T,(c.y+c.h)*T,T,time)}});
   const a=chars[active];if(a){if(a.ground){const hx=(a.x+a.w/2+edx(a))*T,hy=(a.y+a.h)*T,hg=ctx.createRadialGradient(hx,hy,0,hx,hy,T*.6);const hc=a.id==='alba'?'140,100,210':'225,100,150';hg.addColorStop(0,`rgba(${hc},${.85+.15*Math.sin(time*3)})`);hg.addColorStop(.55,`rgba(${hc},.45)`);hg.addColorStop(1,`rgba(${hc},0)`);ctx.save();ctx.translate(hx,hy);ctx.scale(1,.28);ctx.translate(-hx,-hy);ctx.fillStyle=hg;ctx.beginPath();ctx.arc(hx,hy,T*.6,0,6.283);ctx.fill();ctx.restore()}ffly(a,0);drawPrincess(ctx,a,(a.x+a.w/2+edx(a))*T,(a.y+a.h)*T,T,time);
@@ -2400,7 +2401,7 @@ function render(){
   for(const r of rings){const k=r.t/.9;ctx.globalAlpha=(1-k)*.8;ctx.strokeStyle=r.c;ctx.lineWidth=T*.08*(1-k)+1;ctx.beginPath();ctx.arc(r.x*T,r.y*T,T*(.2+k*1.3),0,6.283);ctx.stroke();ctx.globalAlpha=(1-k)*.5;ctx.fillStyle='#fff8e0';ctx.beginPath();ctx.arc(r.x*T,r.y*T,T*.35*(1-k),0,6.283);ctx.fill()}ctx.globalAlpha=1;
   for(const q of parts){ctx.globalAlpha=Math.min(1,q.l)*(q.leaf?.7:.9);ctx.fillStyle=q.c;ctx.beginPath();if(q.leaf&&q.hi&&oOK(q.hi)){const im=OBJI[q.hi],w=q.s*T*2.4*(.7+((q.r*7.3)%1)*.6),h=w*im.naturalHeight/im.naturalWidth;ctx.save();ctx.globalAlpha=Math.min(1,q.l)*.95;ctx.translate(q.x*T,q.y*T);ctx.rotate(Math.sin(time*1.6+q.r)*.7+q.r);ctx.scale(.55+.45*Math.abs(Math.cos(time*1.3+q.r*2)),1);ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore()}else{if(q.leaf){ctx.ellipse(q.x*T,q.y*T,q.s*T,q.s*T*.5,time*1.5+q.r,0,6.283)}else ctx.arc(q.x*T,q.y*T,q.s*T,0,6.283);ctx.fill()}}
   ctx.globalAlpha=1;ctx.restore();
-  if(L.water!=null)drawWater();
+  if(L.water!=null){drawWater();aOndas()}
   if(CAP===4&&setOK(NUB)){frontNubes(cam.x)}else{const oc=!(L&&L.campo)&&OTO[CAP],ok=oc&&setOK(oc.r)&&setOK(oc.m);
   if(ok&&!oc.nubes)frontOtono(cam.x);else if(jOK()&&jSet()[4]){jFront(cam.x,cam.y,null,ok);if(ok)frontOtono(cam.x)}else{
   if(caches.front)ctx.drawImage(caches.front,-cam.x*1.4,-cam.y*1.05-T*.5,caches.front.width/DPR,caches.front.height/DPR);
@@ -2412,6 +2413,102 @@ function render(){
   if(AYUDA){ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.translate(-Math.round(cam.x),-Math.round(cam.y));ayudaDraw();ctx.restore()}
 }
 
+// ---- PRUEBA (23/12): animales que reaccionan. Solo adorno. Dibujos de Gemini (arte/originales/animales_v1.jpg), piezas sueltas que giran. ----
+const ANI={l:null,t:0,pj:[],pz:[],lc:[],pl:[],on:[],got:0,jt:1.2,quieta:0};
+const arnd=(a,b)=>a+Math.random()*(b-a);
+const AIM=(o,n)=>{const i=new Image();i.src=o;ANIMG[n]=i};
+const ANIMG={};
+AIM('img/7ec19979cbad.webp','cuerpo0');
+AIM('img/010f936e11e3.webp','cuerpo1');
+AIM('img/5e1f30355d50.webp','cuerpo2');
+AIM('img/365c11f1fd7e.webp','vuela0');
+AIM('img/e0e1e51cb7e4.webp','vuela1');
+AIM('img/c78d49f657a7.webp','vuela2');
+AIM('img/f919e4cceebf.webp','cabeza0');
+AIM('img/04936fff8767.webp','cabeza1');
+AIM('img/a904a9e93906.webp','cabeza2');
+AIM('img/cf439cef2d36.webp','ala0');
+AIM('img/9cbf11e1d216.webp','ala1');
+AIM('img/ee234d692259.webp','ala2');
+AIM('img/e7b3ee9e12ec.webp','pez0');
+AIM('img/808c72b3a156.webp','pez1');
+AIM('img/1aa33cede2b3.webp','cola0');
+AIM('img/5d196fbd09d2.webp','cola1');
+AIM('img/ade2d8ce53a4.webp','agua0');
+AIM('img/632a399223cd.webp','agua1');
+AIM('img/dce8bc015900.webp','agua2');
+AIM('img/42011ed93ec1.webp','luci');
+AIM('img/082b46ce88a4.webp','luciala');
+AIM('img/7498a7648a40.webp','pluma');
+AIM('img/72d38bf2ed1f.webp','onda');
+// suelo libre de la columna, cerca de la altura de las niñas (null si no hay: agua, barranco, muro)
+function aSuelo(x,py){for(let y=Math.max(1,py-3);y<=Math.min(rows-1,py+2);y++)if(cell(x,y)&&!cell(x,y-1)&&(L.water==null||y<=L.water))return y;return null}
+function aMonta(){ANI.l=L;ANI.pj=[];ANI.pz=[];ANI.lc=[];ANI.pl=[];ANI.on=[];ANI.sp=[];ANI.jt=1.2;ANI.quieta=0;
+  if(L.iso||L.finale||L.campo)return;const x0=chars[0].x,py=Math.round(chars[0].y+chars[0].h);
+  // no posarse encima de relojes, alfileres, macetas ni del arco
+  const libre=x=>![...clocks,...glasses,...pins,...boxes,...panels.map(p=>prect(p)),...(portal?[portal]:[])].some(q=>x>q.x-.7&&x<q.x+(q.w||1)+.7);
+  if(CAP===1){[[5.3,0],[6.0,1],[6.7,2],[10.3,1],[11.2,0],[15.5,2]].forEach(([dx,k])=>{const x=x0+dx,y=aSuelo(Math.floor(x),py);if(y!=null&&libre(x))ANI.pj.push({x,y,k,dir:Math.random()<.6?-1:1,est:0,t:arnd(0,3),vx:0,vy:0,hop:0,esp:0})})}
+  if(CAP===2&&L.water!=null)for(let i=0;i<7;i++)ANI.pz.push({x:x0+2+i*2.6+arnd(-.8,.8),y:L.water+arnd(.45,.95),v:arnd(.35,.7)*(i%2?1:-1),f:arnd(0,6),k:i%2,salto:null,susto:0});
+  if(CAP===3)for(let i=0;i<12;i++){const x=x0+1+i*1.35+arnd(-.5,.5),y=py-arnd(.5,3);ANI.lc.push({x,y,hx:x,hy:y,vx:0,vy:0,f:arnd(0,6),r:arnd(.85,1.15),o:i%3,dir:1})}}
+function aPaso(){const dt=Math.min(.05,Math.max(0,time-ANI.t));ANI.t=time;
+  if(ANI.l!==L)aMonta();if(!dt)return;
+  for(const p of ANI.pj){p.t+=dt;
+    if(p.est===0){ // picoteando; de vez en cuando un saltito
+      if(p.hop>0)p.hop=Math.max(0,p.hop-dt*4),p.x+=p.dir*dt*.7;else if(Math.random()<dt*.45){p.hop=1;if(Math.random()<.25)p.dir*=-1}
+      const c=chars.find(c=>Math.abs(c.x+c.w/2-p.x)<2.9&&Math.abs(c.y+c.h-p.y)<2.5);
+      if(c){p.est=1;p.esp=arnd(0,.28);p.dir=p.x>c.x?1:-1;p.vx=p.dir*arnd(1.6,3);p.vy=-arnd(2.2,3.2)}}
+    else if(p.est===1){if((p.esp-=dt)<=0){p.est=2;p.t=0;if(Math.random()<.8)ANI.pl.push({x:p.x,y:p.y-.4,t:0,f:arnd(0,6),d:p.dir})}}
+    else if(p.est===2){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy-=1.6*dt;p.vx+=p.dir*.8*dt;if(p.t>6)p.est=3}}
+  for(const q of ANI.pl){q.t+=dt;q.y+=dt*(q.t<.3?-.5:.45);q.x+=Math.sin(q.t*3+q.f)*dt*.5}ANI.pl=ANI.pl.filter(q=>q.y<14&&q.t<5);
+  for(const z of ANI.pz){z.f+=dt*(5+z.susto*14);
+    if(z.salto){const s=z.salto;s.t+=dt;if(s.t>s.d){ANI.on.push({x:z.x+s.dx,y:L.water+.65,t:0,s:1});ANI.sp.push({x:z.x+s.dx,y:L.water+1,t:0});z.x+=s.dx;z.salto=null;z.y=L.water+.7}continue}
+    const c=chars.find(c=>Math.abs(c.x+c.w/2-z.x)<1.6&&c.y+c.h>L.water-3);
+    if(c&&z.susto<=0){z.susto=1;z.v=Math.sign(z.x-c.x-c.w/2||1)*Math.abs(z.v)}
+    z.susto=Math.max(0,z.susto-dt*.7);z.x+=z.v*(1+z.susto*4)*dt;
+    const a=chars[0].x;if(z.x<a-2)z.v=Math.abs(z.v);if(z.x>a+19)z.v=-Math.abs(z.v)}
+  if(ANI.pz.length&&(ANI.jt-=dt)<=0){const a=chars[active],ax=a.x+a.w/2;const c=ANI.pz.filter(z=>!z.salto&&z.x>ax+1.2&&z.x<ax+9).sort((p,q)=>p.x-q.x);
+    const z=c[(Math.random()*Math.min(3,c.length))|0];if(z){const dir=Math.random()<.5?-1:1;z.salto={t:0,d:.95,dx:dir*arnd(1.1,1.7),h:arnd(.7,.95)};z.v=dir*Math.abs(z.v);ANI.on.push({x:z.x,y:L.water+.65,t:0,s:.8});ANI.sp.push({x:z.x,y:L.water+1,t:0})}ANI.jt=arnd(1,1.7)}
+  for(const r of ANI.on)r.t+=dt;ANI.on=ANI.on.filter(r=>r.t<1.4);for(const q of ANI.sp)q.t+=dt;ANI.sp=ANI.sp.filter(q=>q.t<.48);
+  if(ANI.lc.length){const al=chars.find(c=>c.id==='alba'),quieta=!inp.l&&!inp.r;ANI.quieta=quieta?ANI.quieta+dt:0;
+    for(const m of ANI.lc){m.f+=dt;let tx=m.hx+Math.sin(m.f*.7+m.o)*.6,ty=m.hy+Math.sin(m.f*1.1+m.o*2)*.4,k=1.2;
+      const ax=al.x+al.w/2,ay=al.y+al.h*.35;
+      if(ANI.quieta>.7&&Math.abs(m.x-ax)<10){const a=m.f*(.9+m.o*.25)+m.o*2.1+m.r*9;tx=ax+Math.cos(a)*(.7+m.r*.5);ty=ay+Math.sin(a*1.3)*.8;k=5}
+      m.vx+=(tx-m.x)*k*dt;m.vy+=(ty-m.y)*k*dt;
+      for(const c of chars){const dx=m.x-c.x-c.w/2,dy=m.y-c.y-c.h/2,d=Math.hypot(dx,dy);if(d<1.5&&!(c===al&&ANI.quieta>.7)&&(inp.l||inp.r)){m.vx+=dx/(d+.1)*14*dt;m.vy+=(dy/(d+.1)*9-3)*dt}}
+      const fr=Math.pow(.25,dt);m.vx*=fr;m.vy*=fr;m.x+=m.vx*dt;m.y+=m.vy*dt;if(Math.abs(m.vx)>.12)m.dir=Math.sign(m.vx)}}}
+// medidas en píxeles del dibujo original (cada pieza se guarda reducida)
+function aPon(n,x,y,w,h){const im=ANIMG[n];if(im.complete&&im.naturalWidth)ctx.drawImage(im,x,y,w,h)}
+const AALA=[[126,87],[125,85],[124,84]],ACAB=[[104,82],[104,82],[105,82]];
+function aPajaros(){aPaso();if(!ANI.pj.length&&!ANI.lc.length)return;
+  for(const p of ANI.pj){if(p.est===3)continue;const vuela=p.est===2,x=p.x*T,y=p.y*T-(p.hop?Math.sin(p.hop*3.14)*T*.14:0),u=T/245,k=p.k;
+    const pico=!vuela&&p.est===0&&!p.hop&&Math.sin(p.t*2.1+k*2)>.55?Math.abs(Math.sin(p.t*11)):0;
+    const[aw,ah]=AALA[k],[cw,ch]=ACAB[k],bate=vuela?Math.sin(p.t*22+k):0;
+    // ala: gira por el hombro (arriba a la derecha del dibujo); ángulo positivo = sube
+    const ala=(hx,hy,a,e)=>{ctx.save();ctx.translate(hx,hy);ctx.rotate(a);ctx.scale(e,e);aPon('ala'+k,-aw*.86,-ah*.16,aw,ah);ctx.restore()};
+    ctx.save();ctx.translate(x,y);ctx.scale(p.dir*u,u);
+    if(vuela){ctx.translate(0,-80);ctx.rotate(-.12);ctx.translate(0,80)}else ctx.rotate(pico*.22); // todo el pájaro se inclina sobre las patas
+    ctx.translate(-92,-184);
+    if(vuela){ctx.globalAlpha=.8;ala(128,50,.85+bate*1.05,1);ctx.globalAlpha=1}
+    aPon((vuela?'vuela':'cuerpo')+k,0,0,180,187);
+    ctx.save();ctx.translate(147,19);ctx.rotate(pico*.38);aPon('cabeza'+k,-cw*.44,-ch*.6,cw,ch);ctx.restore();
+    if(vuela)ala(112,58,.7+bate*1.15,1.12);
+    ctx.restore()}
+  for(const q of ANI.pl){const im=ANIMG.pluma,w=T*.34,h=w*(im.height||1)/(im.width||1);ctx.save();ctx.translate(q.x*T,q.y*T);ctx.rotate(Math.sin(q.t*3+q.f)*.8);ctx.globalAlpha=Math.min(1,5-q.t);aPon('pluma',-w/2,-h/2,w,h);ctx.restore()}
+  // luciérnagas: pocas y pequeñas; la única luz es la que trae el dibujo
+  for(const m of ANI.lc){const u=T/360*m.r;ctx.save();ctx.translate(m.x*T,m.y*T);ctx.scale(m.dir*u,u);ctx.rotate(Math.sin(m.f*2.3)*.12);
+    ctx.globalAlpha=.82+.18*Math.sin(m.f*2.6+m.o*2);aPon('luci',-84,-68,167,136);
+    ctx.globalAlpha=.75;ctx.translate(2,-6);ctx.rotate(.25+Math.sin(m.f*38)*.5);aPon('luciala',-98,-64,110,77);ctx.restore()}
+  ctx.globalAlpha=1}
+function aOndas(){if(L.water==null||!ANI.pz.length)return;ctx.save();ctx.translate(-Math.round(cam.x),-Math.round(cam.y));
+  // pez mirando a la derecha: la cola gira por dentro del cuerpo, que la tapa
+  const pez=(x,y,dir,ang,colea,esc,k)=>{const u=T/380*esc;ctx.save();ctx.translate(x,y);ctx.scale(dir*u,u);ctx.rotate(ang);ctx.translate(-150,-78);
+    ctx.save();ctx.translate(36,78);ctx.rotate(Math.sin(colea)*.32);aPon('cola'+k,-60,-50,97,100);ctx.restore();aPon('pez'+k,0,0,231,155);ctx.restore()};
+  for(const z of ANI.pz)if(!z.salto){ctx.globalAlpha=.55;ctx.save();ctx.beginPath();ctx.rect(z.x*T-T,L.water*T+T*.1,T*2,T*3);ctx.clip();pez(z.x*T,z.y*T+Math.sin(z.f*.3)*T*.05,Math.sign(z.v),0,z.f,.85,z.k);ctx.restore()}
+  for(const r of ANI.on){const k=r.t/1.4,im=ANIMG.onda,w=T*(.5+k*1.7)*r.s,h=w*im.height/im.width;ctx.globalAlpha=(1-k)*.9;ctx.drawImage(im,r.x*T-w/2,r.y*T+T*.3-h/2,w,h)}
+  for(const z of ANI.pz)if(z.salto){const s=z.salto,k=s.t/s.d,dir=Math.sign(s.dx),x=(z.x+s.dx*k)*T,y=(L.water+.95-Math.sin(k*3.1416)*s.h)*T;
+    ctx.globalAlpha=1;pez(x,y,dir,(k-.5)*2.1,z.f,1,z.k);}
+  for(const q of ANI.sp){const n=Math.min(2,(q.t/.16)|0),w=T*[.75,1.15,.95][n],h=w*[115/168,135/246,184/199][n];ctx.globalAlpha=n===2?.8:.92;aPon('agua'+n,q.x*T-w/2,q.y*T-h*.85,w,h)}
+  ctx.globalAlpha=1;ctx.restore()}
 // ---------- zona isométrica (puzle 4) ----------
 const ISO={};
 const rotO=(o,st)=>{let[x,y]=o;for(let i=0;i<((st%4)+4)%4;i++)[x,y]=[-y,x];return[x,y]};
@@ -3303,7 +3400,7 @@ function winSave(){const p=prog(),k=CAP+'-'+lv,g=drops.filter(d=>d.got).length;p
 function showWin(){const g=drops.filter(d=>d.got).length;const last=lv===LEVELS.length-1;{const p=prog(),k=CAP+'-'+lv;p.done[k]=Math.max(p.done[k]||0,g)+0;if(p.done[k]===0)p.done[k]=0;p.done[k+'ok']=1;if(!last){p.cap=CAP;p.lv=lv+1}else if(CAP<5){p.cap=CAP+1;p.lv=0}else{p.cap=1;p.lv=0;p.fin=1}saveProg(p)}
   if(last){card(CAP===1?`<h1>¡Ha vuelto el naranja!</h1>${portraits()}<p>El gran arce se enciende de rojo y oro. Alba y Alejandra han devuelto el otoño al jardín, y Don Pliegue se ofrece a guiarlas hasta el Lago de la Luna, donde la Polilla Gris escondió el azul.</p>${drops.length?`<p>Gotas de naranja en este puzle: ${g} de ${drops.length}.</p>`:''}<p class="note">Fin del capítulo 1.</p><div class="row"><button class="btn" id="nxc">Seguir en el mapa</button><button class="btn s" id="pick">Elegir puzle</button></div>`:CAP===2?`<h1>¡Ha vuelto el azul!</h1>${portraits()}<p>La luna se refleja entera en el lago y el agua vuelve a ser azul. La Polilla Gris huye hacia el Bosque de los Relojes.</p>${drops.length?`<p>Gotas de azul en este puzle: ${g} de ${drops.length}.</p>`:''}<p class="note">Fin del capítulo 2.</p><div class="row"><button class="btn" id="nxc3">Seguir en el mapa</button><button class="btn s" id="pick">Elegir puzle</button></div>`:CAP===4?`<h1>¡Han vuelto el rosa y el violeta!</h1>${portraits()}<p>Las hermanas se abrazan en el puente entre las dos torres y el castillo se tiñe de rosa y violeta. Pero la Polilla, sin colores, empieza a borrarse...</p>${drops.length?`<p>Gotas de color en este puzle: ${g} de ${drops.length}.</p>`:''}<p class="note">Fin del capítulo 4.</p><div class="row"><button class="btn" id="nxc5">Seguir en el mapa</button><button class="btn s" id="pick">Elegir puzle</button></div>`:CAP===5?`<h1>Fin</h1><img src="${PROPS.ultima_pagina}" alt="La última página del libro: Alba y Alejandra pintadas en el campo de lirios y cerezos" style="display:block;margin:4px auto 8px;width:100%;max-height:34vh;object-fit:contain;border-radius:4px;box-shadow:0 4px 14px #5a3a2a44"><p>El libro vuelve a tener todos sus colores. En la última página salen Alba y Alejandra pintadas, con Don Pliegue, Cucú y una mariposa enorme sobre sus coronas.</p><div class="nota">Para Alba y Alejandra.<br>Este cuento lo empecé para vosotras.<br>Ahora os toca terminarlo.<br><span>Papá</span></div><p>Y desde abajo: «¡Niñas, a merendar!»</p><div class="row"><button class="btn" id="post">Muchos años después…</button><button class="btn s" id="home2">Volver a la portada</button><button class="btn s" id="pick">Elegir puzle</button></div>`:`<h1>¡Ha vuelto el verde!</h1>${portraits()}<p>El gran reloj vuelve a andar, el musgo trepa por los troncos y Cucú canta las cinco. La Polilla Gris vuela hacia el Castillo de nubes.</p>${drops.length?`<p>Gotas de verde en este puzle: ${g} de ${drops.length}.</p>`:''}<p class="note">Fin del capítulo 3.</p><div class="row"><button class="btn" id="nxc4">Seguir en el mapa</button><button class="btn s" id="pick">Elegir puzle</button></div>`,()=>{const n=$('#nxc');if(n)n.onclick=()=>{mapa(1)};const a=$('#again');if(a)a.onclick=()=>level(0);const n3=$('#nxc3');if(n3)n3.onclick=()=>{mapa(2)};const n4=$('#nxc4');if(n4)n4.onclick=()=>{mapa(3)};const n5=$('#nxc5');if(n5)n5.onclick=()=>{mapa(4)};const h2=$('#home2');if(h2)h2.onclick=intro;const po=$('#post');if(po)po.onclick=postcred;$('#pick').onclick=menu})}
   else card(`<h2>¡Página coloreada!</h2><p>${['','El jardín','El lago','El bosque','El castillo','La página'][CAP]} recupera un poco más de color.</p>${drops.length?`<p>Gotas de ${CH().color}: ${g} de ${drops.length}.</p>`:''}<div class="row"><button class="btn" id="nx">Siguiente puzle</button><button class="btn s" id="rp">Repetir</button></div>`,()=>{$('#nx').onclick=()=>level(lv+1);$('#rp').onclick=()=>level(lv)})}
-const VERS='v8.54 · d3f266a3f6';
+const VERS='v8.55 · 52b2134002';
 function menu(){const was=state,PG=prog();card([1,2,3,4,5].map(n=>`<h2>Capítulo ${n}</h2><p class="k">${CHS[n].title}</p><div class="lv">${[null,LEVELS1,LEVELS2,LEVELS3,LEVELS4,LEVELS5][n].map((l,i)=>`<button class="btn s" data-c="${n}" data-i="${i}">${i+1}. ${l.name}${PG.done[n+'-'+i+'ok']?' ✓':''}</button>`).join('')}</div>`).join('')+`<div class="row">${L&&was!=='card'?'<button class="btn" id="cont">Seguir jugando</button>':''}<button class="btn s" id="mapb">Mapa</button><button class="btn s" id="home">Portada</button></div><p class="note">Versión del juego: ${VERS[0]==='_'?'de prueba':VERS}</p>`,()=>{$('#mapb').onclick=()=>mapa();
   document.querySelectorAll('.lv .btn').forEach(b=>b.onclick=()=>{if(+b.dataset.c!==CAP)setCap(+b.dataset.c);level(+b.dataset.i)});const c=$('#cont');if(c)c.onclick=()=>{closeCard();state='play'};$('#home').onclick=intro})}
 

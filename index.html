@@ -88,7 +88,7 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
 
 </style>
 </head>
-<body><div id="clave"><h1>El libro que perdió sus colores</h1><p class="sub">Un cuento de Alba y Alejandra</p><p class="sub" style="font-size:11px;opacity:.55;margin-top:-6px">versión v8.64 · b4195877e5</p><img src="hermanas.webp" alt="Alba y Alejandra"><form><p>Escribe la palabra mágica para abrir el libro</p><input type="password" autocomplete="current-password" aria-label="Palabra mágica"><button>Abrir el libro</button><p class="mal" hidden>Esa no es. Prueba otra vez.</p></form></div><script>{const H="dc77489214f22ab63072a88a185fb66bf093d18405947886d1c8ce23785ba1a3",K="libro-clave",el=document.getElementById("clave");let ok=false;try{ok=localStorage.getItem(K)===H}catch(e){}{if(ok){const f0=el.querySelector("form");f0.querySelector("input").remove();f0.querySelector("p").textContent="Alba y Alejandra te esperan dentro del cuento"}for(const t of ["keydown","keyup"])el.addEventListener(t,e=>e.stopPropagation());let mus=false;const musica=()=>{if(mus||!window.Sonido)return;mus=true;try{Sonido.iniciar();Sonido.musica("tema")}catch(_){}};el.addEventListener("pointerdown",e=>{musica();if(e.target.tagName==="INPUT")setTimeout(()=>e.target.focus(),0)});el.addEventListener("focusin",musica);const f=el.querySelector("form"),i=f.querySelector("input"),m=f.querySelector(".mal");f.onsubmit=async e=>{e.preventDefault();musica();if(ok){x0()}else{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(i.value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g,"")));const x=[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,"0")).join("");if(x===H){try{localStorage.setItem(K,H)}catch(_){}x0()}else{m.hidden=false;i.select()}}};function x0(){if(i)i.blur();const ir=()=>{const g=document.getElementById("goC")||document.getElementById("go");if(!g)return false;el.classList.add("fuera");g.click();setTimeout(()=>el.remove(),900);return true};if(ir())return;const bt=f.querySelector("button");bt.disabled=true;bt.textContent="Abriendo…";const w=setInterval(()=>{if(ir())clearInterval(w)},80)}}}</script>
+<body><div id="clave"><h1>El libro que perdió sus colores</h1><p class="sub">Un cuento de Alba y Alejandra</p><p class="sub" style="font-size:11px;opacity:.55;margin-top:-6px">versión v8.65 · 0960f073d6</p><img src="hermanas.webp" alt="Alba y Alejandra"><form><p>Escribe la palabra mágica para abrir el libro</p><input type="password" autocomplete="current-password" aria-label="Palabra mágica"><button>Abrir el libro</button><p class="mal" hidden>Esa no es. Prueba otra vez.</p></form></div><script>{const H="dc77489214f22ab63072a88a185fb66bf093d18405947886d1c8ce23785ba1a3",K="libro-clave",el=document.getElementById("clave");let ok=false;try{ok=localStorage.getItem(K)===H}catch(e){}{if(ok){const f0=el.querySelector("form");f0.querySelector("input").remove();f0.querySelector("p").textContent="Alba y Alejandra te esperan dentro del cuento"}for(const t of ["keydown","keyup"])el.addEventListener(t,e=>e.stopPropagation());let mus=false;const musica=()=>{if(mus||!window.Sonido)return;mus=true;try{Sonido.iniciar();Sonido.musica("tema")}catch(_){}};el.addEventListener("pointerdown",e=>{musica();if(e.target.tagName==="INPUT")setTimeout(()=>e.target.focus(),0)});el.addEventListener("focusin",musica);const f=el.querySelector("form"),i=f.querySelector("input"),m=f.querySelector(".mal");f.onsubmit=async e=>{e.preventDefault();musica();if(ok){x0()}else{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(i.value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g,"")));const x=[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,"0")).join("");if(x===H){try{localStorage.setItem(K,H)}catch(_){}x0()}else{m.hidden=false;i.select()}}};function x0(){if(i)i.blur();const ir=()=>{const g=document.getElementById("goC")||document.getElementById("go");if(!g)return false;el.classList.add("fuera");g.click();setTimeout(()=>el.remove(),900);return true};if(ir())return;const bt=f.querySelector("button");bt.disabled=true;bt.textContent="Abriendo…";const w=setInterval(()=>{if(ir())clearInterval(w)},80)}}}</script>
 <canvas id="cv"></canvas>
 <div id="hud">
   <div class="t" id="lvt">El libro que perdió sus colores<small>Capítulo 1 · El jardín de otoño</small></div>
@@ -1597,6 +1597,8 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
     if (pista) { const g = pista.g; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0.0001, t + fund); pista = null; }
     if (!nombre || !CANCIONES[nombre]) return;
     let def = CANCIONES[nombre](opc.marcas);
+    if (def.unaVez && opc.desde) def.ev = def.ev.filter(e => e.t >= opc.desde - 0.05).map(e => Object.assign({}, e, { t: Math.max(0, e.t - opc.desde) }));   // solo un trozo de la cinemática
+    if (def.unaVez && opc.hasta) def.ev = def.ev.filter(e => e.t < opc.hasta - (opc.desde || 0) - 0.02);
     if (!def.unaVez) { def = variante(orquestar(def)); def = tensiones(variado ? arreglos(def) : def); }
     const g = ganancia(busMus); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(1, t + Math.max(0.05, fund * 0.6));
     pista = { def, g, t0: t + 0.15, idx: 0, vuelta: 0, spb: 60 / def.bpm };
@@ -1846,6 +1848,14 @@ const CH=()=>CHS[CAP];
 let CAMPO=null,boxes=[],lv=0,L,grid,cols,rows,chars=[],panels=[],drops=[],hidden=[],pins=[],portal,active=0,state='card',winT=0,color=0,colorT=0,time=0,toastT=0,shake=0;
 let cam={x:0,y:0},parts=[],lit=new Set(),refl=[],LOOKW=0,lookA=0,twin=[],clocks=[],glasses=[],TW=0,twCD=0,winds=[],paints=[],FIN=null,llaveOn=0;
 let caches={};
+// el mundo empieza desteñido y cada puzle del capítulo parte con un poco más de color. DESV: [primer puzle, último]; 0 = sin desteñir el fondo
+const DESV=[.82,.56];
+let vuelto=0; // 1 = el color ya ha vuelto a este puzle
+const desvFondo=()=>CAP<5?(DESV[0]+(DESV[1]-DESV[0])*lv/Math.max(1,LEVELS.length-1))*(1-color):0;
+function destenir(a){if(a<=.01)return;ctx.globalCompositeOperation='saturation';ctx.globalAlpha=a;ctx.fillStyle='#808080';ctx.fillRect(0,0,VW,VH);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1}
+// en el último puzle de cada capítulo el color vuelve en mitad del diálogo de cierre: línea en la que entra la cinemática
+const REVIVE={1:2,2:2,3:2,4:5};
+const revivePend=()=>!vuelto&&CAP<5&&L&&L.after==='cierre';
 const inp={l:0,r:0,j:0};
 
 function load(i){
@@ -1868,7 +1878,7 @@ function load(i){
     else if(c==='m'){boxes.push({x:x+.05,y:y+.1,w:.9,h:.9,vy:0,ox:x+.05,oy:y+.1});grid[y][x]='.'}}
   panels=L.panels.map(p=>Object.assign({},p,{target:null,drag:null,wig:0,x0:p.x,tx:0,ty:0}));
   chars=[mk('alba',st[1]),mk('alejandra',st[2])];active=0;
-  state='play';winT=0;color=0;colorT=0;parts=[];rings=[];
+  state='play';winT=0;vuelto=0;color=0;colorT=0;parts=[];rings=[];
   build();if(L.iso)isoInit();else snapCam();drawPortrait();renderDrops();
   ['#bl','#br','#bj','#mz'].forEach(q=>$(q).style.display=L.iso||L.finale?'none':'');if(L.finale)FIN={spots:(oOK('polilla_frente_gris')?[['#e8803e',-.39,-.12],['#4f86c6',-.3,.02],['#5f9a52',-.245,.155],['#e682a4',.3,.02],['#a183d8',.38,-.12]]:[['#e8803e',-.27,-.12],['#4f86c6',.27,-.12],['#5f9a52',-.2,.16],['#e682a4',.2,.16],['#a183d8',0,-.3]]).map(([c,x,y])=>({c,x,y,done:0,a:0}))};$('#vz').style.display=L.iso&&!(L.isoData&&L.isoData.fixed)?'flex':'none';$('#cl').style.display=L.iso&&L.isoData.clouds?'grid':'none';updLtBtn&&updLtBtn();updLkBtn();
   $('#lvt').innerHTML=`Puzle ${i+1} · ${L.name}<small>Capítulo ${CAP} · ${CH().title}</small>`;
@@ -1959,7 +1969,7 @@ function twFlip(src){TW=1-TW;twCD=.7;fx(src==='q'?'relojArena':'cambiarHora',{at
   for(const c of chars)for(const q of twin)if(q.s===TW&&ov(c,q)){c.y=q.y-c.h-.01;c.vy=0}
   for(const k of clocks)k.tgt=(k.tgt||0)+Math.PI;for(const g of glasses)g.tgt=(g.tgt||0)+Math.PI;
   if(!L._tw){L._tw=1;toast(TW?'¡Han crecido las setas y se han recogido las enredaderas!':'Las setas menguan y vuelven las enredaderas.')}}
-function step(dt){if(state==='win'&&winSv!==L){winSv=L;winSave()}else if(state==='play')winSv=null;
+function step(dt){if(state==='win'&&!revivePend())vuelto=1;if(state==='win'&&winSv!==L){winSv=L;winSave()}else if(state==='play')winSv=null;
   time+=dt;
   if(L.finale){color=1;if(FIN)for(const q of FIN.spots)q.a+=((q.done?1:0)-q.a)*Math.min(1,dt*4);if(state==='win'){winT+=dt;if(winT>1.8&&!winShown){winShown=1;talk(L.after,lv<LEVELS.length-1?()=>level(lv+1):showWin)}}if(toastT>0){toastT-=dt;if(toastT<=0)$('#toast').classList.remove('on')}return}
   for(const q of paints){q.a+=((q.on?1:0)-q.a)*Math.min(1,dt*8);if(q.on&&!q.perm){if(q.t0==null||q.t>q.t0)q.t0=q.t;q.held=chars.some(c=>ov({x:c.x,y:c.y,w:c.w,h:c.h+.08},q));q.t-=dt;if(q.t<=0){if(chars.some(c=>ov({x:c.x,y:c.y,w:c.w,h:c.h+.08},q)))q.t=0;else{q.on=0;fx('tintaBorra')}}}}
@@ -1968,7 +1978,7 @@ function step(dt){if(state==='win'&&winSv!==L){winSv=L;winSave()}else if(state==
     for(const g of glasses){const ab=chars.find(c=>c.id==='alba'),inside=ov(ab,{x:g.x+.1,y:g.y,w:.8,h:1});if(inside&&!g.in&&twCD<=0)twFlip('q');g.in=inside;const al=chars.find(c=>c.id==='alejandra');if(!L._gq&&chars[active]===al&&!al.ground&&Math.abs(al.x+al.w/2-g.x-.5)<1&&al.y<g.y+2.2){L._gq=1;toast('El reloj de arena cuelga muy alto: Alba llega saltando.')}}
     for(const k of clocks)if(chars[active]!==e&&chars[active].ground&&((inp.r&&Math.abs(chars[active].x+chars[active].w-k.x)<.06)||(inp.l&&Math.abs(chars[active].x-(k.x+1))<.06))&&!L._ck){L._ck=1;toast('Las agujas pesan mucho: solo Alejandra puede empujar el reloj.')}}
   if(!L.iso){const al=chars.find(c=>c.id==='alba');if(LOOKW&&(chars[active]===al&&(inp.l||inp.r||inp.j)||!al.ground)){LOOKW=0;fx('reflejoFuera');updLkBtn()}lookA+=((LOOKW?1:0)-lookA)*Math.min(1,dt*6)}
-  if(L.iso){isoStep(dt);colorT+=((state==='win'?1:0)-colorT)*Math.min(1,dt*1.2);color=colorT;if(state==='win'){winT+=dt;if(winT>1.5&&!winShown){winShown=1;if(L.after)talk(L.after,showWin);else showWin()}}if(toastT>0){toastT-=dt;if(toastT<=0)$('#toast').classList.remove('on')}return}
+  if(L.iso){isoStep(dt);colorT+=((vuelto?1:0)-colorT)*Math.min(1,dt*1.2);color=colorT;if(state==='win'){winT+=dt;if(winT>1.5&&!winShown){winShown=1;if(L.after)talk(L.after,showWin);else showWin()}}if(toastT>0){toastT-=dt;if(toastT<=0)$('#toast').classList.remove('on')}return}
   for(const p of panels){
     if(p.auto){moveTo(p,p.min+(p.max-p.min)*(1-Math.cos((time/p.per+p.ph)*6.283))/2);continue}
     if(p.sink){const occ=chars.some(c=>c.ground===p);if(occ&&!p.occ&&p.off<.2){p.sinking=1;fx('nubeHunde')}p.occ=occ;if(p.sinking){moveTo(p,Math.min(p.max,p.off+6*dt));if(p.off>=p.max-1e-3){p.sinking=0;if(!L._ns){L._ns=1;toast('Espera quieta: la nube vuelve a subir despacio.')}}}else if(p.off>0){moveTo(p,Math.max(0,p.off-.65*dt));if(p.off<=1e-3&&occ)fx('nubeSube')}continue}
@@ -1991,7 +2001,7 @@ function step(dt){if(state==='win'&&winSv!==L){winSv=L;winSave()}else if(state==
   for(const k of pins)if(!k.got&&chars.some(c=>(!L.llave||c.id==='alba')&&ov(c,{x:k.x+.15,y:k.y,w:.7,h:1}))){k.got=1;if(L.llave){llaveOn=1;burst(k.x+.5,k.y+.5,'#f6c64e',26);fx('llave');toast('¡Alba tiene la llave! Que vaya junto al candado y toque el botón de la llave.')}else{panels.forEach(p=>p.pinned=false);burst(k.x+.5,k.y+.5,'#f6c64e',26);fx('alfiler');toast('¡La capa azul ya está libre! Deslízala con el dedo.')}}
   const got=drops.filter(d=>d.got).length;
   if(state==='play'&&portal&&chars.every(c=>c.x+c.w>portal.x+.1&&c.x<portal.x+.9&&c.y+c.h>portal.y+.5&&c.y+c.h<=portal.y+2.05)){state='win';winT=0;fx(lv===LEVELS.length-1?'victoria':'colorVuelve');if(CAP===5&&lv===LEVELS.length-1)SND.musica('final');burst(portal.x+.5,portal.y+1,'#ffd36b',40)}
-  const goal=L.campo?Math.max(.15,CAMPO.bloom):state==='win'?1:got*.12;colorT+=(goal-colorT)*Math.min(1,dt*(state==='win'?1.2:2));color=colorT;
+  const goal=L.campo?Math.max(.15,CAMPO.bloom):vuelto?1:got*.12;colorT+=(goal-colorT)*Math.min(1,dt*(state==='win'?1.2:2));color=colorT;
   if(state==='win'){winT+=dt;if(winT>2.4&&!winShown){winShown=1;if(L.after)talk(L.after,showWin);else showWin()}}
   for(const q of parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=q.g*dt;q.l-=dt}
   parts=parts.filter(q=>q.l>0);for(const r of rings)r.t+=dt;rings=rings.filter(r=>r.t<.9);
@@ -2537,12 +2547,15 @@ function otoLayout(){const C=OTO[CAP],F=otoFijos(),yr=cam.y,span=(c,v)=>c*T<=v?[
   m.sort((a,b)=>(b.i===1)-(a.i===1));return{r,m}}
 // lo que se mueve: las niñas y las cajas
 function otoZonas(){const z=[],add=(x,y,w,h)=>z.push([x*T-cam.x,y*T-cam.y,w*T,h*T]);for(const c of chars)add(c.x-.15,c.y-.7,c.w+.3,c.h+.8);for(const b of boxes)add(b.x,b.y,b.w,b.h);if(OTO[CAP].denso){for(const d of drops)if(!d.got)add(d.x-.3,d.y-.3,.6,.6);for(const p of panels){const r=prect(p);add(r.x,r.y,r.w,r.h)}if(portal)add(portal.x,portal.y,portal.w,portal.h)}return z}
+// pieza desteñida en la proporción a (0..1), en pasos de una décima; solo se guarda la última de cada pieza
+const otoG=new Map();
+function otoGris(im,a){const q=Math.round(a*10);if(!q)return im;let e=otoG.get(im);if(e&&e.q===q)return e.c;const c=e?e.c:document.createElement('canvas');c.width=im.naturalWidth||im.width;c.height=im.naturalHeight||im.height;const g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='saturation';g.globalAlpha=q/10;g.fillStyle='#808080';g.fillRect(0,0,c.width,c.height);g.globalCompositeOperation='destination-in';g.globalAlpha=1;g.drawImage(im,0,0);otoG.set(im,{c,q});return c}
 function frontOtono(cx){const C=OTO[CAP],key=CAP+'_'+lv+'_'+VW+'_'+VH+'_'+T;if(!OTOL||OTOL.key!==key){OTOL=otoLayout();OTOL.key=key;otoA.clear()}
-  const Z=otoZonas(),ga=ctx.globalAlpha;
+  const Z=otoZonas(),ga=ctx.globalAlpha,dv=desvFondo();
   const pieza=(id,im,q,x,base,ang,px,py)=>{const{y,w,h}=q;if(x>VW||x+w<0)return;
     const ix=x+w*.14,iy=y+h*.14,iw=w*.72,ih=h*.72,tapa=Z.some(([a,b,c,d])=>a<ix+iw&&a+c>ix&&b<iy+ih&&b+d>iy);
     let al=otoA.has(id)?otoA.get(id):(tapa?.35:1);al+=((tapa?.35:1)-al)*.12;otoA.set(id,al);
-    ctx.save();ctx.globalAlpha=ga*base*al;ctx.translate(x+w*px,y+h*py);ctx.rotate(ang);ctx.translate(-x-w*px,-y-h*py);ctx.drawImage(im,x,y,w,h);ctx.restore()};
+    ctx.save();ctx.globalAlpha=ga*base*al;ctx.translate(x+w*px,y+h*py);ctx.rotate(ang);ctx.translate(-x-w*px,-y-h*py);ctx.drawImage(otoGris(im,dv),x,y,w,h);ctx.restore()};
   OTOL.r.forEach((q,n)=>pieza('r'+n,otoTono(C.r[q.i],q.t),C.nubes?{y:q.y+Math.sin(time*.5+q.f)*VH*.006,w:q.w,h:q.h}:q,q.x-cx*(q.k||OTO_K),q.a||.94,C.nubes?0:q.g+Math.sin(time*.9+q.f)*.012,q.p,0));
   OTOL.m.forEach((q,n)=>pieza('m'+n,otoTono(C.m[q.i],q.t),q,q.x-cx*(q.k||1.3),q.a||.97,Math.sin(time*1.1+q.f)*.008,.5,1));
 }
@@ -2561,6 +2574,7 @@ function frontNubes(cx){const W=Math.round(VW*DPR),H=Math.round(VH*DPR);if(!nubC
   // abajo: alternan las dos franjas, para que no se reconozca la repetición (nunca en espejo)
   {const h=VH*.36,w0=ancho(baja,h),w1=ancho(alta,h),per=w0+w1-ov*2,dy=nubBaja(h);
     for(let x=-mod(cx*1.3,per)-per;x<VW;x+=per){g.drawImage(alta,x+w0-ov,VH-h*.64+dy,w1,h);g.drawImage(baja,x,VH-h*.76+dy,w0,h)}}
+  {const dv=desvFondo();if(dv>.01){g.globalCompositeOperation='source-atop';g.globalAlpha=dv*.8;g.fillStyle='#e9e6e6';g.fillRect(0,0,VW,VH);g.globalAlpha=1}}
   g.globalCompositeOperation='destination-out';
   const claro=(x,y,w,h,f)=>{const px=(x+w/2)*T-cam.x,py=(y+h/2)*T-cam.y,rx=w*T*.5+T*.7,ry=h*T*.5+T*.6;if(px+rx<0||px-rx>VW||py+ry<0||py-ry>VH)return;g.save();g.translate(px,py);g.scale(rx,ry);const gr=g.createRadialGradient(0,0,0,0,0,1);gr.addColorStop(0,`rgba(0,0,0,${f})`);gr.addColorStop(.6,`rgba(0,0,0,${f*.85})`);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(-1,-1,2,2);g.restore()};
   for(const c of chars)claro(c.x,c.y-.6,c.w,c.h+.6,.9);for(const d of drops)if(!d.got)claro(d.x-.4,d.y-.4,.8,.8,.95);for(const q of pins)if(!q.got)claro(q.x,q.y,1,1,.95);
@@ -2580,6 +2594,8 @@ function render(){
     const x0=(a.x+a.w/2)*T,y0=(a.y+a.h/2)*T,x1=(b.x+b.w/2)*T,y1=(b.y+b.h/2)*T,n=Math.max(2,Math.round(Math.hypot(x1-x0,y1-y0)/(T*.35)));
     for(let i=0;i<=n;i++){ctx.beginPath();ctx.arc(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,T*.05,0,6.283);ctx.fill()}ctx.globalAlpha=1}
   ctx.drawImage(caches.terr,0,0,cols*T,rows*T);
+  // el fondo y la tierra, desteñidos; lo que se toca, las niñas y Don Pliegue conservan su color
+  {const a=desvFondo();if(a>.01){ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);destenir(a);ctx.restore()}}
   if(0&&L.fuente&&oOK('fuente')){const im=OBJI.fuente,fw=T*2.1,fh=fw*im.naturalHeight/im.naturalWidth,fx=L.fuente[0]*T,fy=L.fuente[1]*T;ctx.globalAlpha=.18;ctx.fillStyle='#3a2a20';ctx.beginPath();ctx.ellipse(fx,fy-T*.03,fw*.46,T*.12,0,0,6.283);ctx.fill();ctx.globalAlpha=1;ctx.drawImage(im,fx-fw/2,fy-fh+T*.06,fw,fh);
     ctx.strokeStyle='rgba(235,245,255,.7)';ctx.lineWidth=T*.025;for(let i=0;i<3;i++){const a=(time*1.3+i/3)%1;ctx.globalAlpha=(1-a)*.6;ctx.beginPath();ctx.ellipse(fx,fy-fh*.34+T*.06,fw*(.08+a*.25),T*(.02+a*.06),0,0,6.283);ctx.stroke()}ctx.globalAlpha=1}
   // arco
@@ -2640,8 +2656,7 @@ function render(){
     ctx.globalAlpha=1}
   ctx.restore();
   // color: el mundo empieza desteñido
-  const des=.3*(1-color);
-  if(des>.01){ctx.globalCompositeOperation='saturation';ctx.globalAlpha=des;ctx.fillStyle='#808080';ctx.fillRect(0,0,VW,VH);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1}
+  if(CAP===5)destenir(.3*(1-color));
   ctx.save();ctx.translate(-Math.round(cam.x)+sh,-Math.round(cam.y));
   // luz de la linterna
   const e=chars.find(c=>c.id==='alejandra');if(e){const x=(e.x+e.w/2)*T,y=(e.y+e.h*.45)*T,r=LR*T;for(const[cm,a0,a1]of[['soft-light',.7,.3],['lighter',.07,.025]]){ctx.globalCompositeOperation=cm;const lg=ctx.createRadialGradient(x,y,0,x,y,r*1.05);lg.addColorStop(0,'rgba(255,170,85,'+a0+')');lg.addColorStop(.7,'rgba(255,160,80,'+a1+')');lg.addColorStop(1,'rgba(255,160,80,0)');ctx.fillStyle=lg;ctx.beginPath();ctx.arc(x,y,r*1.05,0,6.283);ctx.fill()}ctx.globalCompositeOperation='source-over'}
@@ -2684,7 +2699,7 @@ function render(){
   for(const r of rings){const k=r.t/.9;ctx.globalAlpha=(1-k)*.8;ctx.strokeStyle=r.c;ctx.lineWidth=T*.08*(1-k)+1;ctx.beginPath();ctx.arc(r.x*T,r.y*T,T*(.2+k*1.3),0,6.283);ctx.stroke();ctx.globalAlpha=(1-k)*.5;ctx.fillStyle='#fff8e0';ctx.beginPath();ctx.arc(r.x*T,r.y*T,T*.35*(1-k),0,6.283);ctx.fill()}ctx.globalAlpha=1;
   for(const q of parts){ctx.globalAlpha=Math.min(1,q.l)*(q.leaf?.7:.9);ctx.fillStyle=q.c;ctx.beginPath();if(q.leaf&&q.hi&&oOK(q.hi)){const im=OBJI[q.hi],w=q.s*T*2.4*(.7+((q.r*7.3)%1)*.6),h=w*im.naturalHeight/im.naturalWidth;ctx.save();ctx.globalAlpha=Math.min(1,q.l)*.95;ctx.translate(q.x*T,q.y*T);ctx.rotate(Math.sin(time*1.6+q.r)*.7+q.r);ctx.scale(.55+.45*Math.abs(Math.cos(time*1.3+q.r*2)),1);ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore()}else{if(q.leaf){ctx.ellipse(q.x*T,q.y*T,q.s*T,q.s*T*.5,time*1.5+q.r,0,6.283)}else ctx.arc(q.x*T,q.y*T,q.s*T,0,6.283);ctx.fill()}}
   ctx.globalAlpha=1;ctx.restore();
-  if(L.water!=null){drawWater();aOndas()}
+  if(L.water!=null){drawWater();const a=desvFondo(),wy=L.water*T-cam.y;if(a>.01&&wy<VH){ctx.save();ctx.beginPath();ctx.rect(0,Math.max(0,wy),VW,VH);ctx.clip();destenir(a);ctx.restore()}aOndas()}
   if(CAP===4&&setOK(NUB)){frontNubes(cam.x)}else{const oc=!(L&&L.campo)&&OTO[CAP],ok=oc&&setOK(oc.r)&&setOK(oc.m);
   if(ok&&!oc.nubes)frontOtono(cam.x);else if(jOK()&&jSet()[4]){jFront(cam.x,cam.y,null,ok);if(ok)frontOtono(cam.x)}else{
   if(caches.front)ctx.drawImage(caches.front,-cam.x*1.4,-cam.y*1.05-T*.5,caches.front.width/DPR,caches.front.height/DPR);
@@ -2918,7 +2933,7 @@ function isoRender(){isoFit();isoAlign();if(ISO.guide>0&&!ISO.hint&&state==='pla
   {const wc=CAP===2?'16,26,56':CAP===4?'236,222,240':'250,243,230',a0=CAP===2?.45:CAP===4?.5:CAP===3?.72:.6,wg=ctx.createRadialGradient(VW/2,VH*.55,0,VW/2,VH*.55,Math.max(VW,VH)*.62);wg.addColorStop(0,`rgba(${wc},${a0})`);wg.addColorStop(1,`rgba(${wc},${a0*.7})`);ctx.fillStyle=wg;ctx.fillRect(0,0,VW,VH)}
   const W=ISO.W,items=[];
   if(CAP===2){const wy=VH*.5;const wg=ctx.createLinearGradient(0,wy,0,VH);wg.addColorStop(0,'#2d4c84');wg.addColorStop(1,'#12213f');ctx.fillStyle=wg;ctx.fillRect(0,wy,VW,VH-wy);waterPaint(0,wy,VW,VH-wy,.8);ctx.strokeStyle='#ffffff';for(let k=0;k<26;k++){const rx=(k*137.5%VW),ry=wy+12+(k*53%(VH-wy-14)),ww=20+(k*31%60),o=Math.sin(time*.8+k)*8;ctx.globalAlpha=.12+.08*Math.sin(time+k);ctx.beginPath();ctx.moveTo(rx+o,ry);ctx.quadraticCurveTo(rx+ww/2+o,ry-2,rx+ww+o,ry);ctx.stroke()}ctx.globalAlpha=1}
-  isoMoonSky();isoProps();isoLinks();isoDial();
+  isoMoonSky();isoProps();destenir(desvFondo());isoLinks();isoDial();
   for(const id in ISO.nodes){const p=rotNodePos(id);items.push({k:DK(...p),t:'tile',id,p})}
   for(const d of ISO.deco)items.push({k:DK(d[0],d[1],d[2]),t:'deco',d});
   ISO.rot.forEach(r=>{if(r.tower)items.push({k:DK(...r.piv)-.01,t:'col',r})});
@@ -2964,7 +2979,7 @@ function isoRender(){isoFit();isoAlign();if(ISO.guide>0&&!ISO.hint&&state==='pla
       if(n.ctl!=null)ctlFlower(it.id);
     }else if(it.t==='deco'&&CAP===2){const[x,y,z,kind]=it.d;const c=PJ(x,y,z);BTOP='bi_piedra';block(x,y,z,0,.5,'#4d6070','#3a4868','#2e3a56');BTOP=null;if(oOK('junco0')&&oOK('junco1')&&oOK('junco2')){const im=OBJI['junco'+((((x+y)%3)+3)%3)],w=W*.62,h=w*im.naturalHeight/im.naturalWidth;ctx.drawImage(im,c[0]-w/2,c[1]-h+W*.06,w,h)}else{ctx.strokeStyle='#3e5d4f';ctx.lineWidth=2;for(let k=0;k<7;k++){const bx=c[0]+(k-3)*W*.05,hh=W*(.3+((k*7+x)%5)*.08);ctx.beginPath();ctx.moveTo(bx,c[1]);ctx.quadraticCurveTo(bx+W*.03,c[1]-hh*.6,bx+Math.sin(time+k)*W*.03,c[1]-hh);ctx.stroke()}}}
     else if(it.t==='deco'){const[x,y,z,kind]=it.d;BTOP=CAP===1||CAP===3?'bi_hierba':null;block(x,y,z,0,z+1.6,'#a9ad62','#b48663','#9c7355');BTOP=null;const c=PJ(x,y,z),dkb=DK(x,y,z),baseHid=Object.keys(ISO.nodes).some(id=>{const p=rotNodePos(id);if(DK(...p)<=dkb)return false;const q=PJ(...p);return Math.abs(q[0]-c[0])<W*.5&&Math.abs(q[1]-c[1])<W*.3});
-      if(kind==='tree'){const cc=[c[0],c[1]-W*.75],dk=DK(x,y,z),hid=Object.keys(ISO.nodes).some(id=>{const p=rotNodePos(id);if(DK(...p)>=dk)return false;const q=PJ(...p);return Math.hypot(q[0]-cc[0],q[1]-cc[1])<W*.62})||Object.values(ISO.ch).some(ch=>{const q=PJ(...rotNodePos(ch.node));return Math.hypot(q[0]-cc[0],q[1]-W*.4-cc[1])<W*.7}),ta=hid?.18:.55;if(oOK('arbol'+CAP)){const im=OBJI['arbol'+CAP],th=W*1.5,tw=th*im.naturalWidth/im.naturalHeight;ctx.save();ctx.globalAlpha=hid?.55:1;ctx.translate(c[0],0);if(ISO.v%2)ctx.scale(-1,1);ctx.drawImage(im,-tw/2,c[1]-th*.93,tw,th);ctx.restore()}else if(oOK('arbol')&&CAP!==2){const im=OBJI.arbol,th=W*1.55,tw=th*im.naturalWidth/im.naturalHeight;ctx.globalAlpha=hid?.3:1;ctx.drawImage(im,c[0]-tw*.46,c[1]-th*.95,tw,th);ctx.globalAlpha=1}else{ctx.globalAlpha=hid?.35:1;ctx.strokeStyle='#6b4a34';ctx.lineWidth=W*.06;ctx.beginPath();ctx.moveTo(c[0],c[1]);ctx.lineTo(c[0],c[1]-W*.6);ctx.stroke();const R2=rng(x*31+y*7);
+      if(kind==='tree'){const cc=[c[0],c[1]-W*.75],dk=DK(x,y,z),hid=Object.keys(ISO.nodes).some(id=>{const p=rotNodePos(id);if(DK(...p)>=dk)return false;const q=PJ(...p);return Math.hypot(q[0]-cc[0],q[1]-cc[1])<W*.62})||Object.values(ISO.ch).some(ch=>{const q=PJ(...rotNodePos(ch.node));return Math.hypot(q[0]-cc[0],q[1]-W*.4-cc[1])<W*.7}),ta=hid?.18:.55;if(oOK('arbol'+CAP)){const im=OBJI['arbol'+CAP],th=W*1.5,tw=th*im.naturalWidth/im.naturalHeight;ctx.save();ctx.globalAlpha=hid?.55:1;ctx.translate(c[0],0);if(ISO.v%2)ctx.scale(-1,1);ctx.drawImage(otoGris(im,desvFondo()),-tw/2,c[1]-th*.93,tw,th);ctx.restore()}else if(oOK('arbol')&&CAP!==2){const im=OBJI.arbol,th=W*1.55,tw=th*im.naturalWidth/im.naturalHeight;ctx.globalAlpha=hid?.3:1;ctx.drawImage(im,c[0]-tw*.46,c[1]-th*.95,tw,th);ctx.globalAlpha=1}else{ctx.globalAlpha=hid?.35:1;ctx.strokeStyle='#6b4a34';ctx.lineWidth=W*.06;ctx.beginPath();ctx.moveTo(c[0],c[1]);ctx.lineTo(c[0],c[1]-W*.6);ctx.stroke();const R2=rng(x*31+y*7);
         for(let k=0;k<5;k++){ctx.globalAlpha=ta;ctx.fillStyle=PAL.tree[(x+y+k)%4];blob(ctx,c[0]+(R2()-.5)*W*.35,c[1]-W*.75+(R2()-.5)*W*.3,W*(.22+R2()*.1),R2,.35);ctx.fill()}ctx.globalAlpha=1}}
       else if(oOK('sht'+CAP)){const hc=CAP===4?['#e9d3e2','#d7b7cc','#c3a0b9']:CAP===5?['#b9b79a','#a09e82','#8a8870']:CAP===2?['#6f8fa3','#527286','#3f5f73']:['#86a64d','#668a3c','#4f7030'];HEDGE='sh'+CAP;BS=.8;BTOP='sht'+CAP;block(x,y,z+.8,0,.8,hc[0],hc[1],hc[2]);HEDGE=0;BS=1;BTOP=null}else if(oOK('seto'+CAP)){const hc=CAP===4?['#d7a9c6','#b983a8','#a46f96']:CAP===5?['#c9a266','#a9814a','#93703c']:['#86a64d','#668a3c','#4f7030'];BTOP=null;block(x,y,z+1,0,1,hc[0],hc[1],hc[2]);ctx.globalAlpha=.35;ctx.fillStyle=hc[0];for(let q=0;q<7;q++){const u=PJ(x+(((q*37)%10)/10-.5)*.7,y+(((q*53)%10)/10-.5)*.7,z+1);ctx.beginPath();ctx.arc(u[0],u[1],W*.05,0,6.283);ctx.fill()}ctx.globalAlpha=1}else if(oOK('seto')&&CAP!==2){const im=OBJI.seto,sw=W*.8,sh=sw*im.naturalHeight/im.naturalWidth;ctx.drawImage(im,c[0]-sw/2,c[1]-sh*.8,sw,sh)}else{ctx.globalAlpha=.7;ctx.fillStyle=PAL.tree[(x+y)%4];blob(ctx,c[0],c[1]-W*.12,W*.2,rng(x+y),.4);ctx.fill();ctx.globalAlpha=1}}
     else if(it.t==='col'){const r=it.r,[x,y,z]=r.piv;block(x,y,z-.31,0,z+2.2,'#b48663','#b48663','#9c7355')}
@@ -3552,7 +3567,9 @@ setGJ(GJ1);
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\n/g,'<br>');
 let DLG=null,lvT=0,lvS=0;
 let SKIP=0;
-function dlgSkip(){if(!DLG)return;SKIP=1;try{const d=DLG.done;DLG=null;$('#dlg').classList.add('off');document.body.classList.remove('indlg');SND.atenuar(false);fx('dialogoCerrar');state='play';d&&d()}finally{SKIP=0}}
+// el color del capítulo vuelve en su cinemática y el diálogo sigue ya con el mundo pintado
+function revivir(sigue){state='card';$('#dlg').classList.add('off');CINE.play(CAP,()=>{vuelto=1;color=colorT=1;pageFade();sigue()},'color')}
+function dlgSkip(){if(!DLG)return;if(DLG.id==='cierre'&&revivePend()){const D=DLG;DLG=null;revivir(()=>{DLG=D;dlgSkip()});return}SKIP=1;try{const d=DLG.done;DLG=null;$('#dlg').classList.add('off');document.body.classList.remove('indlg');SND.atenuar(false);fx('dialogoCerrar');state='play';d&&d()}finally{SKIP=0}}
 const PROPS={"polilla_dibujo":"img/d49785956ff0.webp","baul_cerrado": "img/ef740ab8817f.webp", "baul_abierto": "img/36520a39c4b9.webp", "libro_gris": "img/cd5c775d1e8f.webp", "libro_color": "img/8ad0d3869cae.webp", "ultima_pagina": "img/e3deb7b792e1.webp","torre_corazones": "img/4591b134fb60.webp", "torre_flores": "img/e8dc8e2d468f.webp", "trono_gris": "img/0fd6484adcbc.webp", "trono_color": "img/43b238e3cf6a.webp"};const PROPMAP={"3:p3_dibujo":{0:"polilla_dibujo"},desvan:{0:"baul_cerrado",6:"baul_abierto",7:"libro_gris"},desvan_final:{0:"libro_color",1:"ultima_pagina",3:"libro_color"},postcreditos:{1:"baul_cerrado",2:"libro_gris",5:"ultima_pagina",7:null},"4:separacion":{1:"torre_corazones",2:"torre_flores",3:null},"4:p4_inicio":{0:"trono_gris"},"4:cierre":{2:"trono_gris",5:"trono_color",7:null}};
 function dlgProp(){const el=$("#dprop"),m=PROPMAP[CAP+':'+DLG.id]||PROPMAP[DLG.id];let p=null;if(m)for(const k in m)if(+k<=DLG.i)p=m[k];if(!p){el.classList.remove("on");return}if(el.dataset.p!==p){el.dataset.p=p;el.src=PROPS[p];if(p==='baul_abierto')fx('cofre');else if(p==='libro_gris')fx('libroSale')}el.classList.add("on");el.classList.toggle("pag",p==="ultima_pagina")}
 function talk(id,done){if(SKIP&&!Array.isArray(id)){done&&done();return}if(Array.isArray(id)){const q=id.slice();const nx=()=>{if(!q.length)return done&&done();const i2=q.shift();talk(i2,()=>i2==='campo_fin'&&!SKIP&&CAP===5&&CAMPO?campoGuino(nx):nx())};nx();return}
@@ -3572,6 +3589,7 @@ function dlgTap(e){e.preventDefault();if(!DLG)return;const[,t]=DLG.sc.lines[DLG.
   if(DLG.shown<t.length){DLG.shown=t.length;return}
   DLG.prev=DLG.sc.lines[DLG.i];DLG.i++;
   if(DLG.i>=DLG.sc.lines.length){const d=DLG.done;DLG=null;$('#dlg').classList.add('off');document.body.classList.remove('indlg');SND.atenuar(false);fx('dialogoCerrar');state='play';d&&d();return}
+  if(DLG.id==='cierre'&&DLG.i===REVIVE[CAP]&&revivePend()){const D=DLG;DLG=null;revivir(()=>{DLG=D;state='dlg';$('#dlg').classList.remove('off');dlgLine()});return}
   dlgLine()}
 function dlgFit(){const st=document.querySelector('#dlg .strip');if(!st)return;const sh=st.offsetHeight,av=innerHeight-sh-6,h=Math.max(120,Math.min(av*.97,560));for(const id of ['dl','dr']){const c=document.getElementById(id);c.style.bottom=(sh-10)+'px';c.style.height=h+'px'}$('#rib').style.bottom=(sh-16)+'px';const dp=$('#dprop');if(dp){dp.style.bottom=(sh+(dp.classList.contains('pag')?Math.max(8,(av-dp.offsetHeight)/2):12))+'px'}}
 function dlgStep(dt){if(!DLG)return;dlgFit();const[who,t]=DLG.sc.lines[DLG.i];DLG.shown=Math.min(t.length,DLG.shown+dt*42);
@@ -3684,9 +3702,9 @@ function showWin(vista){const g=drops.filter(d=>d.got).length;const last=lv===LE
   if(last&&CAP===5&&vista!==true&&!SKIP){closeCard();state='card';CINE.play('fin',()=>showWin(true));return}
   if(last){card(CAP===1?`<h1>¡Ha vuelto el naranja!</h1>${portraits()}<p>El gran arce se enciende de rojo y oro. Alba y Alejandra han devuelto el otoño al jardín, y Don Pliegue se ofrece a guiarlas hasta el Lago de la Luna, donde la Polilla Gris escondió el azul.</p>${drops.length?`<p>Gotas de naranja en este puzle: ${g} de ${drops.length}.</p>`:''}<p class="note">Fin del capítulo 1.</p><div class="row"><button class="btn" id="nxc">Pasar la página</button><button class="btn s" id="pick">Elegir puzle</button></div>`:CAP===2?`<h1>¡Ha vuelto el azul!</h1>${portraits()}<p>La luna se refleja entera en el lago y el agua vuelve a ser azul. La Polilla Gris huye hacia el Bosque de los Relojes.</p>${drops.length?`<p>Gotas de azul en este puzle: ${g} de ${drops.length}.</p>`:''}<p class="note">Fin del capítulo 2.</p><div class="row"><button class="btn" id="nxc3">Pasar la página</button><button class="btn s" id="pick">Elegir puzle</button></div>`:CAP===4?`<h1>¡Han vuelto el rosa y el violeta!</h1>${portraits()}<p>Las hermanas se abrazan en el puente entre las dos torres y el castillo se tiñe de rosa y violeta. Pero la Polilla, sin colores, empieza a borrarse...</p>${drops.length?`<p>Gotas de color en este puzle: ${g} de ${drops.length}.</p>`:''}<p class="note">Fin del capítulo 4.</p><div class="row"><button class="btn" id="nxc5">Pasar la página</button><button class="btn s" id="pick">Elegir puzle</button></div>`:CAP===5?`<h1>Fin</h1><img src="${PROPS.ultima_pagina}" alt="La última página del libro: Alba y Alejandra pintadas en el campo de lirios y cerezos" style="display:block;margin:4px auto 8px;width:100%;max-height:34vh;object-fit:contain;border-radius:4px;box-shadow:0 4px 14px #5a3a2a44"><p>El libro vuelve a tener todos sus colores. En la última página salen Alba y Alejandra pintadas, con Don Pliegue, Cucú y una mariposa enorme sobre sus coronas.</p><div class="nota">Para Alba y Alejandra.<br>Este cuento lo empecé para vosotras.<br>Ahora os toca terminarlo.<br><span>Papá</span></div><p>Y desde abajo: «¡Niñas, a merendar!»</p><div class="row"><button class="btn" id="post">Muchos años después…</button><button class="btn s" id="home2">Volver a la portada</button><button class="btn s" id="pick">Elegir puzle</button></div>`:`<h1>¡Ha vuelto el verde!</h1>${portraits()}<p>El gran reloj vuelve a andar, el musgo trepa por los troncos y Cucú canta las cinco. La Polilla Gris vuela hacia el Castillo de nubes.</p>${drops.length?`<p>Gotas de verde en este puzle: ${g} de ${drops.length}.</p>`:''}<p class="note">Fin del capítulo 3.</p><div class="row"><button class="btn" id="nxc4">Pasar la página</button><button class="btn s" id="pick">Elegir puzle</button></div>`,()=>{const n=$('#nxc');if(n)n.onclick=()=>{pasaCap(1)};const a=$('#again');if(a)a.onclick=()=>level(0);const n3=$('#nxc3');if(n3)n3.onclick=()=>{pasaCap(2)};const n4=$('#nxc4');if(n4)n4.onclick=()=>{pasaCap(3)};const n5=$('#nxc5');if(n5)n5.onclick=()=>{pasaCap(4)};const h2=$('#home2');if(h2)h2.onclick=intro;const po=$('#post');if(po)po.onclick=postcred;$('#pick').onclick=menu})}
   else card(`<h2>¡Página coloreada!</h2><p>${['','El jardín','El lago','El bosque','El castillo','La página'][CAP]} recupera un poco más de color.</p>${drops.length?`<p>Gotas de ${CH().color}: ${g} de ${drops.length}.</p>`:''}<div class="row"><button class="btn" id="nx">Siguiente puzle</button><button class="btn s" id="rp">Repetir</button></div>`,()=>{$('#nx').onclick=()=>level(lv+1);$('#rp').onclick=()=>level(lv)})}
-const VERS='v8.64 · b4195877e5';
+const VERS='v8.65 · 0960f073d6';
 // fin de capítulo: cinemática y, al acabar o saltarla, el primer puzle pendiente del siguiente (el progreso ya lo guardó winSave)
-function pasaCap(n){closeCard();state='card';CINE.play(n,()=>{const m=n+1;if(capHecho(m)){mapa();return}setCap(m);const p=prog();pageFade();level(Math.min((p.lc&&p.lc[m])||0,LEVELS.length-1))})}
+function pasaCap(n){closeCard();state='card';CINE.play(n,()=>{const m=n+1;if(capHecho(m)){mapa();return}setCap(m);const p=prog();pageFade();level(Math.min((p.lc&&p.lc[m])||0,LEVELS.length-1))},'pagina')}
 function menu(){const was=state,PG=prog();card(`<h2>Cinemáticas</h2><div class="lv">${[['ini','Principio'],['trans','Princesas'],['1','Del 1 al 2'],['2','Del 2 al 3'],['3','Del 3 al 4'],['4','Del 4 al 5'],['fin','El final']].map(([i,n])=>`<button class="btn s" data-cine="${i}">▶ ${n}</button>`).join('')}</div>`+[1,2,3,4,5].map(n=>`<h2>Capítulo ${n}</h2><p class="k">${CHS[n].title}</p><div class="lv">${[null,LEVELS1,LEVELS2,LEVELS3,LEVELS4,LEVELS5][n].map((l,i)=>`<button class="btn s" data-c="${n}" data-i="${i}">${i+1}. ${l.name}${PG.done[n+'-'+i+'ok']?' ✓':''}</button>`).join('')}</div>`).join('')+`<div class="row">${L&&was!=='card'?'<button class="btn" id="cont">Seguir jugando</button>':''}<button class="btn s" id="mapb">Mapa</button><button class="btn s" id="home">Portada</button></div><p class="note">Versión del juego: ${VERS[0]==='_'?'de prueba':VERS}</p>`,()=>{$('#mapb').onclick=()=>mapa();
   document.querySelectorAll('.lv .btn').forEach(b=>b.onclick=()=>{if(+b.dataset.c!==CAP)setCap(+b.dataset.c);level(+b.dataset.i)});document.querySelectorAll('[data-cine]').forEach(b=>b.onclick=()=>{audio();const m=SND.musicaActual&&SND.musicaActual();CINE.play(b.dataset.cine,()=>{if(m)SND.musica(m)})});const c=$('#cont');if(c)c.onclick=()=>{closeCard();state='play'};$('#home').onclick=intro})}
 
@@ -3790,13 +3808,14 @@ const listo=i=>i&&i.complete&&i.naturalWidth;
 const pose=(w,p)=>poseImg(WHO[w],p);
 /* altura en pantalla de la princesa quieta: Alba algo más baja */
 const ALT={a:258,j:268};
-function walker(g,w,n,px,py,h,flip){const C=WALK[WHO[w]],i=WALKI[WHO[w]][n%8];if(!listo(i))return;const k=h/C.ay;g.save();g.translate(px,py);if(flip)g.scale(-1,1);g.drawImage(tono(i),-C.ax*k,-C.ay*k,i.naturalWidth*k,i.naturalHeight*k);g.restore()}
-function sprite(g,i,cx,base,h,flip){if(!listo(i))return;const w=h*i.naturalWidth/i.naturalHeight;g.save();g.translate(cx,base);if(flip)g.scale(-1,1);g.drawImage(tono(i),-w/2,-h,w,h);g.restore()}
+function walker(g,w,n,px,py,h,flip){const C=WALK[WHO[w]],i=WALKI[WHO[w]][n%8];if(!listo(i))return;const k=h/C.ay;g.save();g.translate(px,py);if(flip)g.scale(-1,1);g.drawImage(i,-C.ax*k,-C.ay*k,i.naturalWidth*k,i.naturalHeight*k);g.restore()}
+function sprite(g,i,cx,base,h,flip){if(!listo(i))return;const w=h*i.naturalWidth/i.naturalHeight;g.save();g.translate(cx,base);if(flip)g.scale(-1,1);g.drawImage(i,-w/2,-h,w,h);g.restore()}
 function quieta(g,w,p,cx,base,esc,flip,t){const q=pose(w,'quieta'),i=pose(w,p)||q;if(!listo(q)||!listo(i))return;const k=ALT[w]*esc/q.naturalHeight,br=1+Math.sin(t*2.4+(w==='a'?0:1.3))*.0035;
  if(p==='agachada'&&w==='a')flip=!flip;/* está pintada mirando a la izquierda */sprite(g,i,cx,base+4,i.naturalHeight*k*br,flip)}
 function shadow(g,x,y,r,a=.2){g.save();g.globalAlpha=a;g.fillStyle='#3a2a20';g.beginPath();g.ellipse(x,y,r,r*.16,0,0,7);g.fill();g.restore()}
 /* entra andando desde fuera y se para en x1 tras n fotogramas; luego la pose que toque */
-function girl(g,w,t,o){const n=Math.floor(Math.max(0,t-(o.t0||0))*PR[w].fps),h=ALT[w]*(o.esc||1),k=h/WALK[WHO[w]].ay,dir=o.dir||1;
+let YA=false; // en la parte 'color' ya están en su sitio: vienen del diálogo
+function girl(g,w,t,o){const n=YA&&!o.t0?o.n:Math.floor(Math.max(0,t-(o.t0||0))*PR[w].fps),h=ALT[w]*(o.esc||1),k=h/WALK[WHO[w]].ay,dir=o.dir||1;
  if(n<o.n){const px=o.x1-dir*(dist(w,o.n)-dist(w,n))*k;shadow(g,px,o.y,38);walker(g,w,n,px,o.y,h,dir<0);return false}
  shadow(g,o.x1,o.y,44);quieta(g,w,o.pose||'quieta',o.x1,o.y,o.esc||1,o.flip,t);return true}
 /* capa: cubre el ancho y se apoya abajo */
@@ -3805,7 +3824,7 @@ function cover(g,i){if(!i)return;const iw=i.naturalWidth||i.width,ih=i.naturalHe
 /* versión desteñida (sin filtros CSS, que algunos móviles no tienen) */
 let GC=new Map();
 function gris(i,luz=.18){if(!i)return null;let c=GC.get(i);if(c)return c;const iw=i.naturalWidth||i.width,ih=i.naturalHeight||i.height;if(!iw)return null;const k=Math.min(1,1400/iw);c=mk(Math.round(iw*k),Math.round(ih*k));const x=c.getContext('2d');
- x.drawImage(i,0,0,c.width,c.height);x.globalCompositeOperation='saturation';x.fillStyle='#808080';x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='source-atop';x.fillStyle=`rgba(255,252,244,${luz})`;x.fillRect(0,0,c.width,c.height);
+ x.drawImage(i,0,0,c.width,c.height);x.globalCompositeOperation='saturation';x.globalAlpha=.86;x.fillStyle='#808080';x.fillRect(0,0,c.width,c.height);x.globalAlpha=1;x.globalCompositeOperation='source-atop';x.fillStyle=`rgba(255,252,244,${luz})`;x.fillRect(0,0,c.width,c.height);
  x.globalCompositeOperation='destination-in';x.drawImage(i,0,0,c.width,c.height);GC.set(i,c);return c}
 /* mancha de acuarela: máscara pequeña que al ampliarse queda con el borde blando */
 let maskC,maskS,colorB,tmp,pageA,mapC,PAPER;
@@ -3877,26 +3896,25 @@ function paso(o){const P=o.pagina,M=P+1.7,L=M+o.mapa;return{dur:L+o.llegada,need
   else{const u=t-L;if(u<1.1){mapScene(g,o.tramo,o.mapa,o.mapa);const c=mapC.getContext('2d');c.clearRect(0,0,W,H);o.arr(c,u);wash(g,mapC,[[W*.5,H*.5,Math.pow(seg(u,0,1.1),1.5)*1000,2.7,o.borde]],o.borde)}else o.arr(g,u)}
   const fo=seg(t,L+o.llegada-.6,L+o.llegada);if(fo>0){g.fillStyle=o.fin?o.fin(fo):`rgba(14,20,38,${fo})`;g.fillRect(0,0,W,H)}}}}
 /* escenas de final de capítulo */
-function esc1(g,t){const scene=(x,t,col)=>{x.save();cam(x,t,4.2,8.4,W*.5,H*.8);jardin(x,col,()=>{const S=col?I.zorro:gris(I.zorro,.1);if(S){const h=95,w=h*(S.naturalWidth||S.width)/(S.naturalHeight||S.height);x.save();x.translate(W*.73,BASE-2);x.scale(-1,1);x.drawImage(S,-w/2,-h,w,h);x.restore()}
+function esc1(g,t){const scene=(x,t,col)=>{x.save();cam(x,t,4.2,8.4,W*.5,H*.8);jardin(x,col,()=>{zorro(x,W*.73,BASE-2,95,true);
    gGirls(x,t,col,{a:{x1:540,n:52,y:BASE,pose:t>7?'abrazo':t>5.1?'soplar':'quieta'},j:{x1:735,n:44,y:BASE,pose:t>7?'abrazo':t>4.45?'farol_alto':'quieta',flip:true}})});x.restore()};
  const cx=W*.6,cy=H*.5;revivir(g,scene,t,4.6,6.9,k=>[[cx,cy,Math.pow(k,1.6)*1000,1.3]],'#ee963c');
  glow(g,cx,cy,140,'255,196,90',.8*seg(t,4.45,4.8)*(1-seg(t,5.6,6.5)));hojas(g,t,1-seg(t,7.8,8.4),seg(t,4.8,7.8))}
-/* las niñas también pierden el color en la escena desteñida */
-let GRIS=false;
-function gGirls(g,t,col,o){GRIS=!col;girl(g,'a',t,o.a);girl(g,'j',t,o.j);GRIS=false}
-const tono=i=>GRIS?gris(i,.1):i;
-function esc2(g,t){const scene=(x,t,col)=>{x.save();cam(x,t,4.2,8.4,W*.45,H*.8);lago(x,col,()=>gGirls(x,t,col,{a:{x1:590,n:48,y:BASE-176,esc:.84,pose:t>7.1?'abrazo':t>4.4?'agachada':'quieta'},j:{x1:450,n:28,y:BASE-162,esc:.84,pose:t>7.1?'abrazo':t>5.7?'farol_alto':'quieta'}}));x.restore()};
+/* las niñas y Don Pliegue nunca pierden el color, igual que en los puzles */
+function gGirls(g,t,col,o){girl(g,'a',t,o.a);girl(g,'j',t,o.j)}
+function zorro(g,cx,base,h,flip){const S=I.zorro;if(!listo(S))return;const w=h*S.naturalWidth/S.naturalHeight;shadow(g,cx,base-2,w*.42);g.save();g.translate(cx,base);if(flip)g.scale(-1,1);g.drawImage(S,-w/2,-h,w,h);g.restore()}
+function esc2(g,t){const scene=(x,t,col)=>{x.save();cam(x,t,4.2,8.4,W*.45,H*.8);lago(x,col,()=>{zorro(x,335,BASE-160,80);gGirls(x,t,col,{a:{x1:590,n:48,y:BASE-176,esc:.84,pose:t>7.1?'abrazo':t>4.4?'agachada':'quieta'},j:{x1:450,n:28,y:BASE-162,esc:.84,pose:t>7.1?'abrazo':t>5.7?'farol_alto':'quieta'}})});x.restore()};
  const cx=600,cy=520;revivir(g,scene,t,5,7.4,k=>[[cx,cy,Math.pow(k,1.6)*1050,4.2]],'#4696e6');
  ondas(g,t,4.6,cx+40,cy,'90,160,240');ondas(g,t,5.6,cx+90,cy+14,'90,160,240');glow(g,cx+40,cy,170,'120,180,255',.7*seg(t,4.6,5)*(1-seg(t,6,7)));luces(g,t,seg(t,5.4,6.4)*(1-seg(t,8,8.6)),'170,220,255')}
 const RELOJ=[860,BASE+6,300];
 function reloj(g,col,pulso=0,x=RELOJ[0],y=RELOJ[1],h=RELOJ[2]){const i=col?I.reloj:gris(I.reloj,.14);if(!i)return;const iw=i.naturalWidth||i.width,ih=i.naturalHeight||i.height;if(!iw)return;const hh=h*(1+.03*pulso),w=hh*iw/ih;shadow(g,x,y-4,w*.45,.25);g.drawImage(i,x-w/2,y-hh,w,hh)}
 const TICS=[4.9,5.5,6.1,6.7];
 function esc3(g,t){
- const scene=(x,t,col)=>{x.save();cam(x,t,4.2,8.4,W*.6,H*.8);bosque(x,col,()=>{reloj(x,true);gGirls(x,t,col,{a:{x1:520,n:48,y:BASE+8,pose:t>7.4?'abrazo':t>6.8?'soplar':'quieta'},j:{x1:690,n:44,y:BASE+8,pose:t>7.4?'abrazo':t>4.5?'tocar_frente':'quieta'}})});x.restore()};
+ const scene=(x,t,col)=>{x.save();cam(x,t,4.2,8.4,W*.6,H*.8);bosque(x,col,()=>{reloj(x,true);zorro(x,375,BASE+6,95);gGirls(x,t,col,{a:{x1:520,n:48,y:BASE+8,pose:t>7.4?'abrazo':t>6.8?'soplar':'quieta'},j:{x1:690,n:44,y:BASE+8,pose:t>7.4?'abrazo':t>4.5?'tocar_frente':'quieta'}})});x.restore()};
  const cx=RELOJ[0]-40,cy=RELOJ[1]-RELOJ[2]*.55;
  revivir(g,scene,t,TICS[0],TICS[3]+.9,()=>[[cx,cy,1150*Math.pow(seg(t,TICS[0],TICS[3]+.9),1.5),1.9]],'#56a046');
  glow(g,cx,cy,190,'190,240,140',.7*seg(t,4.6,5)*(1-seg(t,6.6,7.4)));hojas(g,t,0,0);luces(g,t,seg(t,6.2,7)*(1-seg(t,8,8.6)),'200,255,150')}
-function esc4(g,t){const scene=(x,t,col)=>{x.save();cam(x,t,4,8.4,W*.5,H*.8);castillo(x,col,()=>gGirls(x,t,col,{a:{x1:575,n:40,y:BASE,pose:t>7.2?'abrazo':'quieta'},j:{x1:715,n:36,y:BASE,dir:-1,pose:t>7.2?'abrazo':'quieta',flip:true}}));x.restore()};
+function esc4(g,t){const scene=(x,t,col)=>{x.save();cam(x,t,4,8.4,W*.5,H*.8);castillo(x,col,()=>{zorro(x,440,BASE,95);gGirls(x,t,col,{a:{x1:575,n:40,y:BASE,pose:t>7.2?'abrazo':'quieta'},j:{x1:715,n:36,y:BASE,dir:-1,pose:t>7.2?'abrazo':'quieta',flip:true}})});x.restore()};
  const k0=Math.pow(seg(t,4.5,7),1.5)*720;revivir(g,scene,t,4.5,7,()=>[[575-k0*.25,H*.6,k0,2.1,'#9a76dc'],[715+k0*.25,H*.6,k0,5.3,'#e684ac']],'#c080c8');
  glow(g,560,H*.62,130,'180,140,255',.8*seg(t,4.2,4.6)*(1-seg(t,5.4,6.2)));glow(g,730,H*.62,130,'255,150,190',.8*seg(t,4.2,4.6)*(1-seg(t,5.4,6.2)));petalos(g,t,seg(t,5.4,6.4)*(1-seg(t,8,8.6)))}
 /* llegadas: el siguiente lugar, sin su color, y la Polilla deja una gota */
@@ -4023,29 +4041,32 @@ function final(g,t){const CX=822,FPS=12;
 /* ---- reproductor ---- */
 let ON=null;
 function prepara(){if(!maskC){maskC=mk();maskS=mk(128,60);colorB=mk();tmp=mk();pageA=mk();mapC=mk()}for(const k in SRC)if(!I[k])I[k]=im(SRC[k]);if(!I.libro)I.libro=im(PROPS.libro_gris)}
-function cargadas(id){const L={ini:[I.desvan,I.baul,I.farol,I.aq,I.am,I.ar,I.jq,I.jm,I.jr,...HWI.a,...HWI.j],fin:[I.desvan,I.baula,I.libroc,I.farol,I.ar,I.jr,I.aq,I.am,I.jq,...HWI.a,...HWI.j,I.mar1,I.mar2,I.mar3,I.mar4,I.mar5,I.mar6],trans:[I.libro,I.desvan,I.aq,I.jq,pose('a','quieta'),pose('j','quieta'),...JI],1:[...JI,...LI],2:[...LI,...BI,I.reloj],3:[...BI,...C4I,I.reloj],4:[...C4I]}[id];
+function cargadas(id){const L={ini:[I.desvan,I.baul,I.farol,I.aq,I.am,I.ar,I.jq,I.jm,I.jr,...HWI.a,...HWI.j],fin:[I.desvan,I.baula,I.libroc,I.farol,I.ar,I.jr,I.aq,I.am,I.jq,...HWI.a,...HWI.j,I.mar1,I.mar2,I.mar3,I.mar4,I.mar5,I.mar6],trans:[I.libro,I.desvan,I.aq,I.jq,pose('a','quieta'),pose('j','quieta'),...JI],1:[I.zorro,...JI,...LI],2:[I.zorro,...LI,...BI,I.reloj],3:[I.zorro,...BI,...C4I,I.reloj],4:[I.zorro,...C4I]}[id];
  const extra=id==='ini'||id==='fin'?[]:[MAPIMG,...WALKI.alba,...WALKI.alejandra];
  return Promise.all([...L,...extra].map(i=>!i||listo(i)?1:new Promise(r=>{i.addEventListener('load',r,{once:true});i.addEventListener('error',r,{once:true})})))}
-function frame(g,id,t){g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);DEF[id].draw(g,t);const fin=seg(t,0,.5);if(fin<1){g.fillStyle=id==='ini'||id==='trans'||id==='fin'?`rgba(20,16,24,${1-fin})`:`rgba(243,234,216,${1-fin})`;g.fillRect(0,0,W,H)}}
-function play(id,done){id=String(id);if(ON||!DEF[id]){return}prepara();GC=new Map();
+/* partes: sin parte = entera (menú ☰); 'color' = solo vuelve el color (en mitad del diálogo de cierre); 'pagina' = desde que pasa la página */
+const DESDE={1:3.1,2:2.9,3:3.2,4:3},QUEDA={1:'jardin',2:'lago',3:'bosque',4:'nubes'};
+function tramo(id,parte){const D=DEF[id],P=D.marks&&D.marks.pagina;return !P||!parte?[0,D.dur]:parte==='color'?[DESDE[id],P]:[P,D.dur]}
+function frame(g,id,t,t0=0){g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);DEF[id].draw(g,t);const fin=seg(t,t0,t0+.5);if(fin<1){g.fillStyle=id==='ini'||id==='trans'||id==='fin'?`rgba(20,16,24,${1-fin})`:`rgba(243,234,216,${1-fin})`;g.fillRect(0,0,W,H)}}
+function play(id,done,parte){id=String(id);if(ON||!DEF[id]){return}prepara();const[T0,T1]=tramo(id,parte);YA=parte==='color';GC=new Map();
  const el=document.createElement('div');el.id='cine';el.style.cssText='position:fixed;inset:0;z-index:60;background:#14100c;display:flex;align-items:center;justify-content:center;touch-action:none';
  const cv=mk();cv.style.cssText='width:min(100vw,calc(100vh*1280/592));aspect-ratio:1280/592';
  const sk=document.createElement('div');sk.textContent='Toca para saltar';sk.style.cssText='position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));font:800 13px Nunito,sans-serif;color:#fff8e8;background:#2a1a1499;padding:6px 12px;border-radius:99px;transition:opacity .8s;pointer-events:none';
  el.appendChild(cv);el.appendChild(sk);document.body.appendChild(el);
- const g=cv.getContext('2d'),born=performance.now(),me={id};ON=me;let t=0,last=null,k=0,started=false;
- const end=()=>{if(ON!==me)return;ON=null;el.remove();GC=new Map();SIL=new Map();try{SND.musica(MUS[id][1],{fundido:.6})}catch(_){}done&&done()};
+ const g=cv.getContext('2d'),born=performance.now(),me={id};ON=me;let t=T0,last=null,k=0,started=false;
+ const end=()=>{if(ON!==me)return;ON=null;YA=false;el.remove();GC=new Map();SIL=new Map();try{SND.musica(parte==='color'?QUEDA[id]:MUS[id][1],{fundido:.6})}catch(_){}done&&done()};
  el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();audio();if(performance.now()-born>600)end()});
  const loop=now=>{if(ON!==me)return;const dt=last==null?0:Math.min(.1,(now-last)/1000);last=now;t+=dt;
-  if(t>=DEF[id].dur){end();return}
-  const s=DEF[id].sfx.filter(x=>!(MUS_NUEVA&&id!=='ini'&&x[1]==='transicion')).sort((a,b)=>a[0]-b[0]);while(k<s.length&&s[k][0]<=t){try{fx(s[k][1])}catch(_){}k++}
-  if(t>2.5)sk.style.opacity=.25;
-  try{frame(g,id,t)}catch(e){console.error(e);end();return}
+  if(t>=T1){end();return}
+  const s=DEF[id].sfx.filter(x=>x[0]>=T0&&!(MUS_NUEVA&&id!=='ini'&&x[1]==='transicion')).sort((a,b)=>a[0]-b[0]);while(k<s.length&&s[k][0]<=t){try{fx(s[k][1])}catch(_){}k++}
+  if(t-T0>2.5)sk.style.opacity=.25;
+  try{frame(g,id,t,T0)}catch(e){console.error(e);end();return}
   requestAnimationFrame(loop)};
- cargadas(id).then(()=>{if(ON!==me)return;started=true;try{const c=tmp.getContext('2d');for(const x of[1,DEF[id].dur*.5,DEF[id].dur-1.5])frame(c,id,x)}catch(_){}try{SND.musica(MUS[id][0],{fundido:.3})}catch(_){}requestAnimationFrame(loop)});
+ cargadas(id).then(()=>{if(ON!==me)return;started=true;try{const c=tmp.getContext('2d');for(const x of[T0+1,(T0+T1)/2,T1-1.5])frame(c,id,x)}catch(_){}try{SND.musica(MUS[id][0],{fundido:.3,desde:T0,hasta:T1})}catch(_){}requestAnimationFrame(loop)});
  setTimeout(()=>{if(ON===me&&!started)end()},8000);
  me.end=end}
 /* para probar: dibuja el instante t en un lienzo aparte */
-async function shot(id,t){id=String(id);prepara();await cargadas(id);await new Promise(r=>setTimeout(r,50));const c=mk();frame(c.getContext('2d'),id,t);return c.toDataURL('image/jpeg',.9)}
+async function shot(id,t,parte){id=String(id);YA=parte==='color';prepara();await cargadas(id);await new Promise(r=>setTimeout(r,50));const c=mk();frame(c.getContext('2d'),id,t);return c.toDataURL('image/jpeg',.9)}
 const api={play,shot,get on(){return ON&&ON.id},skip(){ON&&ON.end()},dur:id=>DEF[id].dur,marks:id=>DEF[id].marks};
 window.__cine=api;
 return api})();

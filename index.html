@@ -88,7 +88,7 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
 
 </style>
 </head>
-<body><div id="clave"><h1>El libro que perdió sus colores</h1><p class="sub">Un cuento de Alba y Alejandra</p><p class="sub" style="font-size:11px;opacity:.55;margin-top:-6px">versión v8.56 · 37980fcc1f</p><img src="hermanas.webp" alt="Alba y Alejandra"><form><p>Escribe la palabra mágica para abrir el libro</p><input type="password" autocomplete="current-password" aria-label="Palabra mágica"><button>Abrir el libro</button><p class="mal" hidden>Esa no es. Prueba otra vez.</p></form></div><script>{const H="dc77489214f22ab63072a88a185fb66bf093d18405947886d1c8ce23785ba1a3",K="libro-clave",el=document.getElementById("clave");let ok=false;try{ok=localStorage.getItem(K)===H}catch(e){}{if(ok){const f0=el.querySelector("form");f0.querySelector("input").remove();f0.querySelector("p").textContent="Alba y Alejandra te esperan dentro del cuento"}for(const t of ["keydown","keyup"])el.addEventListener(t,e=>e.stopPropagation());let mus=false;const musica=()=>{if(mus||!window.Sonido)return;mus=true;try{Sonido.iniciar();Sonido.musica("tema")}catch(_){}};el.addEventListener("pointerdown",e=>{musica();if(e.target.tagName==="INPUT")setTimeout(()=>e.target.focus(),0)});el.addEventListener("focusin",musica);const f=el.querySelector("form"),i=f.querySelector("input"),m=f.querySelector(".mal");f.onsubmit=async e=>{e.preventDefault();musica();if(ok){x0()}else{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(i.value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g,"")));const x=[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,"0")).join("");if(x===H){try{localStorage.setItem(K,H)}catch(_){}x0()}else{m.hidden=false;i.select()}}};function x0(){if(i)i.blur();const ir=()=>{const g=document.getElementById("goC")||document.getElementById("go");if(!g)return false;el.classList.add("fuera");g.click();setTimeout(()=>el.remove(),900);return true};if(ir())return;const bt=f.querySelector("button");bt.disabled=true;bt.textContent="Abriendo…";const w=setInterval(()=>{if(ir())clearInterval(w)},80)}}}</script>
+<body><div id="clave"><h1>El libro que perdió sus colores</h1><p class="sub">Un cuento de Alba y Alejandra</p><p class="sub" style="font-size:11px;opacity:.55;margin-top:-6px">versión v8.57 · 086839a50d</p><img src="hermanas.webp" alt="Alba y Alejandra"><form><p>Escribe la palabra mágica para abrir el libro</p><input type="password" autocomplete="current-password" aria-label="Palabra mágica"><button>Abrir el libro</button><p class="mal" hidden>Esa no es. Prueba otra vez.</p></form></div><script>{const H="dc77489214f22ab63072a88a185fb66bf093d18405947886d1c8ce23785ba1a3",K="libro-clave",el=document.getElementById("clave");let ok=false;try{ok=localStorage.getItem(K)===H}catch(e){}{if(ok){const f0=el.querySelector("form");f0.querySelector("input").remove();f0.querySelector("p").textContent="Alba y Alejandra te esperan dentro del cuento"}for(const t of ["keydown","keyup"])el.addEventListener(t,e=>e.stopPropagation());let mus=false;const musica=()=>{if(mus||!window.Sonido)return;mus=true;try{Sonido.iniciar();Sonido.musica("tema")}catch(_){}};el.addEventListener("pointerdown",e=>{musica();if(e.target.tagName==="INPUT")setTimeout(()=>e.target.focus(),0)});el.addEventListener("focusin",musica);const f=el.querySelector("form"),i=f.querySelector("input"),m=f.querySelector(".mal");f.onsubmit=async e=>{e.preventDefault();musica();if(ok){x0()}else{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(i.value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g,"")));const x=[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,"0")).join("");if(x===H){try{localStorage.setItem(K,H)}catch(_){}x0()}else{m.hidden=false;i.select()}}};function x0(){if(i)i.blur();const ir=()=>{const g=document.getElementById("goC")||document.getElementById("go");if(!g)return false;el.classList.add("fuera");g.click();setTimeout(()=>el.remove(),900);return true};if(ir())return;const bt=f.querySelector("button");bt.disabled=true;bt.textContent="Abriendo…";const w=setInterval(()=>{if(ir())clearInterval(w)},80)}}}</script>
 <canvas id="cv"></canvas>
 <div id="hud">
   <div class="t" id="lvt">El libro que perdió sus colores<small>Capítulo 1 · El jardín de otoño</small></div>
@@ -936,7 +936,7 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
     if (!ctx || muted) return;
     // como mucho 5 efectos que empiecen a la vez (ventana de 0,15 s alrededor de su inicio real, contando el retraso)
     const GRANDES = { colorVuelve: 3, victoria: 3, todoColor: 4.5, mariposa: 4.5, reunirse: 2.5, gotasTodas: 2, tituloCapitulo: 2.5, abrirLibro: 2, transicion: 1.5, arcoiris: 1.5, reflejo: 1.5 };
-    if (SILENCIA[nombre]) { const d = SILENCIA[nombre]; duck.gain.cancelScheduledValues(ctx.currentTime); duck.gain.setTargetAtTime(0.08, ctx.currentTime, 0.12); fuerteHasta = performance.now() + d * 1000; clearTimeout(fuerteT); fuerteT = setTimeout(() => { duck.gain.setTargetAtTime(atenuado ? 0.45 : 1, ctx.currentTime, 0.9) }, d * 1000); }
+    if (SILENCIA[nombre] && !(pista && pista.def.unaVez)) { const d = SILENCIA[nombre]; duck.gain.cancelScheduledValues(ctx.currentTime); duck.gain.setTargetAtTime(0.08, ctx.currentTime, 0.12); fuerteHasta = performance.now() + d * 1000; clearTimeout(fuerteT); fuerteT = setTimeout(() => { duck.gain.setTargetAtTime(atenuado ? 0.45 : 1, ctx.currentTime, 0.9) }, d * 1000); }
     if (GRANDES[nombre]) respiroHasta = Math.max(respiroHasta, ctx.currentTime + ((opc && opc.retraso) || 0) + GRANDES[nombre]);
     else if (cargaVoces() > 70 && !['error', 'boton', 'dialogoAbrir', 'dialogoPasar', 'dialogoCerrar'].includes(nombre)) return;
     const ah = ctx.currentTime + ((opc && opc.retraso) || 0); recFx = recFx.filter(x => x > ctx.currentTime - 0.2);
@@ -1297,7 +1297,172 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
     return { nombre: 'tema', sinOrquesta: true, bpm: 76, compases: mel.length, pulsosCompas: BAR, ev: ev.sort((a, b) => a.t - b.t),
       capas: { melodia: 0 }, ambiente: 'final' };
   }
-  const CANCIONES = { tema: cancionTema, jardin: cancionJardin, desvan: cancionDesvan, lago: cancionLago, bosque: cancionBosque, nubes: cancionNubes, polilla: cancionPolilla, final: cancionFinal };
+
+  /* ---------------- cinemáticas: piezas de una sola pasada, hechas a la medida de sus momentos ----------------
+     S.musica('cine12', { marcas: {...} }). 1 pulso = 1 segundo, así las marcas van en segundos.
+     Para saltarlas basta con pedir la música siguiente: se funden sin cortes. */
+  const CINE_CAP = { // motivo de cada capítulo: melodía, bajo y acorde
+    1: { mel: 'A4:1.5 G4:.5 F4:1 C5:2 A4:1 Bb4:1 D5:1 C5:1 F5:3', bajo: ['F2', 'Bb2', 'C3', 'F2'], ac: ['F3 A3 C4', 'F3 Bb3 D4', 'E3 G3 Bb3', 'F3 A3 C4'], solo: 'piano' },
+    2: { mel: 'E5:3 D5:1 C5:2 A4:2', bajo: ['A2', 'F2'], ac: ['E3 A3 C4', 'F3 A3 C4'], solo: 'cristal' },
+    3: { mel: 'B4:1 D5:1 G5:1.5 F#5:.5 G5:3', bajo: ['G2', 'G2'], ac: ['D3 G3 B3', 'D3 G3 B3'], solo: 'piano' },
+    4: { mel: 'D5:2 F5:1 G5:1.5 F5:.5 D5:1 Bb5:3', bajo: ['Bb2', 'G2', 'Bb2'], ac: ['F3 Bb3 D4', 'D3 G3 Bb3', 'F3 Bb3 D4'], solo: 'flauta' },
+    5: { mel: 'C5:2 Ab4:1 F4:1 Ab4:1 Db5:1 C5:3', bajo: ['F2', 'Db3', 'F2'], ac: ['C3 F3 Ab3', 'F3 Ab3 Db4', 'C3 F3 Ab3'], solo: 'caja' }
+  };
+  // acorde «de paso» (dominante del capítulo al que se va)
+  const CINE_PUENTE = { 2: ['E2', 'E3 G#3 B3'], 3: ['D3', 'D3 F#3 A3'], 4: ['F2', 'C3 F3 A3'], 5: ['C3', 'E3 G3 Bb3'] };
+  function cineNotas(ev, str, t0, dur, i, v, subir) { // coloca un motivo para que ocupe justo «dur» segundos
+    const ns = compas(str), tot = Math.max(...ns.map(n => n[0] + n[2])), k = dur / tot;
+    ns.forEach(([b, m, d]) => ev.push({ t: t0 + b * k, i, m: m + (subir || 0), d: d * k * 0.97, v, capa: 'melodia', fijo: 1 }));
+  }
+  function cineAcorde(ev, t, d, tonos, v, sube) { tonos.split(' ').forEach(n => ev.push({ t, i: 'colchon', m: nota(n) + (sube === undefined ? 12 : sube), d, v, capa: 'melodia', fijo: 1 })); }
+  function cineArpa(ev, t, paso, tonos, v, n, baja) {
+    const tn = tonos.split(' ').map(nota);
+    for (let i = 0; i < n; i++) { const k = baja ? n - 1 - i : i; ev.push({ t: t + i * paso, i: 'arpa', m: tn[k % 3] + 12 * (Math.floor(k / 3)), d: 1, v, capa: 'melodia', fijo: 1 }); }
+  }
+  const nb = (ev, t, i, n, d, v) => ev.push({ t, i, m: nota(n), d, v, capa: 'melodia', fijo: 1 });
+  const CINE_MARCAS = { // tiempos de las cinemáticas montadas (parche/cine.js)
+    1: { color: 4.6, abrazo: 7.0, pagina: 7.9, mapa: 9.6, llegada: 13.5, polilla: 14.6, gota: 16.65, fin: 18.5 },
+    2: { color: 5.0, abrazo: 7.1, pagina: 8.0, mapa: 9.7, llegada: 13.9, polilla: 14.8, gota: 17.2, fin: 19.0 },
+    3: { color: 4.9, abrazo: 7.4, pagina: 8.0, mapa: 9.7, llegada: 14.1, polilla: 15.1, gota: 17.6, fin: 19.4 },
+    4: { color: 4.5, abrazo: 7.2, pagina: 8.0, mapa: 9.7, llegada: 13.9, gotas: 14.2, polilla: 16.3, andan: 17.1, fundido: 20.7, fin: 21.3 }
+  };
+  function cancionCine(de, a, marcas) {
+    const M = Object.assign({}, CINE_MARCAS[de], marcas);
+    const A = CINE_CAP[de], B = CINE_CAP[a], P = CINE_PUENTE[a], ev = [];
+    const raizA = A.ac[0].split(' ').map(nota);
+    // 1) entran andando en el escenario todavía gris: el motivo a solas, tanteando, con el bajo que camina
+    cineNotas(ev, A.mel, 0.2, M.color - 0.5, A.solo === 'caja' ? 'caja' : 'piano', 0.38);
+    const andar = Math.max(2, Math.round(M.color / 0.8)), pa = M.color / andar;
+    for (let i = 0; i < andar; i++) ev.push({ t: i * pa, i: 'pizz', m: nota(A.bajo[0]) + (i % 2 ? 7 : 0), d: 0.3, v: 0.28, capa: 'melodia', fijo: 1 });
+    cineArpa(ev, M.color - 0.45, 0.075, A.ac[0], 0.3, 6);                  // el farol se levanta
+    // 2) vuelve el color (el clímax): el mismo motivo con toda la orquesta, hasta el abrazo
+    const tC = Math.max(1.5, M.abrazo - M.color), paso = tC / A.bajo.length;
+    cineNotas(ev, A.mel, M.color, tC, 'violin', 0.82);
+    A.bajo.forEach((bj, i) => {
+      const t = M.color + i * paso, cr = 0.7 + 0.3 * (i + 1) / A.bajo.length;
+      nb(ev, t, 'chelo', bj, paso, 0.65 * cr); cineAcorde(ev, t, paso, A.ac[i], 0.8 * cr);
+      cineArpa(ev, t + 0.04, paso / 6, A.ac[i], 0.28 * cr, 6);
+      if (i >= A.bajo.length - 2) nb(ev, t, 'trompa', bj.replace(/\d/, d => +d + 1), paso * 0.95, 0.45);
+    });
+    nb(ev, M.abrazo, 'timbal', 'D2', 1, 0.45);
+    if (de === 3) [0, 0.6, 1.2, 1.8].forEach((dt, i) => { nb(ev, M.color + dt, 'reloj', i % 2 ? 'B6' : 'E7', 0, 0.8); nb(ev, M.color + dt, 'pizz', ['G3', 'B3', 'D4', 'G4'][i], 0.4, 0.6); });   // el verde avanza a golpes de tic
+    // el abrazo: el acorde se queda, cálido
+    cineAcorde(ev, M.abrazo, M.pagina - M.abrazo + 0.4, A.ac[A.ac.length - 1], 0.7);
+    [0, 1].forEach(i => ev.push({ t: M.abrazo + i * 0.4, i: 'flauta', m: raizA[i + 1] + 24, d: i ? 0.8 : 0.4, v: 0.5, capa: 'melodia', fijo: 1 }));
+    // 3) pasa la página y avanzan por el mapa: paso ligero sobre la dominante de lo que viene
+    cineArpa(ev, M.pagina, 0.07, P[1], 0.35, 9);
+    const nPasos = Math.max(4, Math.round((M.llegada - M.mapa) / 0.42)), tp = (M.llegada - M.mapa) / nPasos;
+    const pt = P[1].split(' ').map(nota);
+    cineAcorde(ev, M.pagina + 0.5, M.mapa - M.pagina - 0.5, P[1], 0.4);
+    for (let i = 0; i < nPasos; i++) ev.push({ t: M.mapa + i * tp, i: 'pizz', m: i % 2 ? pt[1 + (i >> 1) % 2] - 12 : nota(P[0]), d: 0.3, v: 0.35 + 0.25 * i / nPasos, capa: 'melodia', fijo: 1 });
+    const tm = (M.llegada - M.mapa) / 6;
+    [0, 1, 2, 1, 2, 0].forEach((k, i) => ev.push({ t: M.mapa + i * tm, i: 'flauta', m: pt[k] + (i === 5 ? 36 : 24), d: tm * 0.92, v: 0.52, capa: 'melodia', fijo: 1 }));
+    cineAcorde(ev, M.mapa, M.llegada - M.mapa, P[1], 0.55);
+    if (de === 3) cineArpa(ev, M.mapa + 0.8, (M.llegada - M.mapa - 1.4) / 12, P[1], 0.3, 12);   // suben volando por la cascada
+    if (de === 4) return cineUltima(ev, M);
+    // 4) llega el escenario nuevo, sin color: casi vacío, el motivo nuevo muy suave y despacio
+    cineNotas(ev, B.mel, M.llegada + 0.2, Math.max(2, M.gota - M.llegada - 0.4), B.solo, 0.42);
+    nb(ev, M.llegada, 'piano', B.bajo[0], 3, 0.3);
+    cineAcorde(ev, M.llegada, M.gota - M.llegada, B.ac[0], 0.32, 0);
+    // aparece la Polilla: su tercera que cae, grave
+    const raiz = nota(B.bajo[0]) % 12 + 60, ter = a === 2 || a === 5 ? 3 : 4;
+    [[0, raiz + 7], [0.6, raiz + ter]].forEach(([dt, m]) => ev.push({ t: M.polilla + dt, i: 'chelo', m: m - 12, d: 0.9, v: 0.45, capa: 'melodia', fijo: 1 }));
+    // 5) la gota toca el agua: dos notas de cristal y se queda en el aire hasta el fundido
+    [[0, raiz + 7], [0.45, raiz + ter]].forEach(([dt, m], i) => ev.push({ t: M.gota + dt, i: 'caja', m: m + 12, d: 1.6, v: 0.5 - i * 0.08, capa: 'melodia', fijo: 1 }));
+    ev.push({ t: M.gota + 0.45, i: 'chelo', m: nota(B.bajo[0]), d: Math.max(1, M.fin - M.gota - 0.45), v: 0.35, capa: 'melodia', fijo: 1 });
+    return piezaCine('cine' + de + a, ev, M.fin, a === 5 ? 'desvan' : null);
+  }
+  function cineUltima(ev, M) {
+    // La última página, todavía en blanco: misterio y esperanza, sin sonar a final.
+    cineAcorde(ev, M.llegada, M.polilla - M.llegada, 'F3 Ab3 C4', 0.3, 0); nb(ev, M.llegada, 'chelo', 'F2', M.polilla - M.llegada, 0.35);
+    ['F5', 'A5', 'C6', 'D6', 'F6'].forEach((n, i) => nb(ev, M.gotas + i * 0.28, 'caja', n, 1.2, 0.45));   // los cinco colores giran
+    cineNotas(ev, 'C5:2 Ab4:1 F4:3', M.polilla, M.andan - M.polilla + 0.4, 'caja', 0.45);                  // baja la Polilla: su nana
+    for (let i = 0; i < 5; i++) nb(ev, M.andan + i * 0.45, 'pizz', i % 2 ? 'C3' : 'F2', 0.3, 0.3);          // las niñas entran andando
+    nb(ev, M.andan + 0.3, 'flauta', 'A5', 0.8, 0.45); nb(ev, M.andan + 1.2, 'flauta', 'C6', 1.0, 0.5);
+    // se queda abierto: acorde suspendido sobre do, que pide la página siguiente
+    const t = M.andan + 2.2; cineAcorde(ev, t, M.fin - t, 'F3 G3 C4', 0.6); nb(ev, t, 'chelo', 'C3', M.fin - t, 0.45); nb(ev, t + 0.3, 'caja', 'G6', 1.5, 0.35);
+    cineArpa(ev, t, 0.16, 'C4 F4 G4', 0.3, 7);
+    return piezaCine('cine45', ev, M.fin, null);
+  }
+  function cancionCineIntro(marcas) {
+    // Antes del diálogo del desván: tarde de lluvia, las niñas suben, el baúl se abre y empieza a escaparse la luz.
+    const M = Object.assign({ rayo: 2.9, senala: 5.55, rodillas: 6.7, cerradura: 7.5, clic: 8.6, blanco: 10.3, fin: 11.4 }, marcas), ev = [];
+    // entran andando, curiosas: la caja de música del desván, despacio, con pasos de cuerda muy suaves
+    cineNotas(ev, 'A5:3 F#5:2 E5:1 D5:3 F#5:3', 0.2, M.senala - 0.3, 'caja', 0.55);
+    for (let i = 0, t = 0.2; t < M.senala - 0.4; i++, t += 0.66) nb(ev, t, 'pizz', i % 2 ? 'A2' : 'D3', 0.3, 0.26);
+    cineAcorde(ev, 0.2, M.rayo - 0.2, 'D3 F#3 A3', 0.3, 0);
+    // relámpago suave: un golpe sordo y el acorde se ensombrece
+    nb(ev, M.rayo, 'timbal', 'D2', 1, 0.3); nb(ev, M.rayo, 'chelo', 'B2', M.senala - M.rayo, 0.4);
+    cineAcorde(ev, M.rayo, M.senala - M.rayo, 'D3 F#3 B3', 0.35, 0);
+    // Alba señala el baúl y se arrodillan: la flauta pregunta y las cuerdas esperan
+    nb(ev, M.senala, 'flauta', 'B5', 0.35, 0.5); nb(ev, M.senala + 0.4, 'flauta', 'E6', 0.7, 0.55);
+    nb(ev, M.rodillas, 'chelo', 'A2', M.clic - M.rodillas, 0.5);
+    cineAcorde(ev, M.rodillas, M.clic - M.rodillas, 'E3 G3 C#4', 0.55);
+    ['A5', 'C#6', 'E6'].forEach((n, i) => nb(ev, M.cerradura + i * 0.22, 'caja', n, 0.8, 0.4));   // brilla la cerradura de luna
+    // ¡clic!: se escapa la luz; arpa hacia arriba y el tema principal asoma
+    cineArpa(ev, M.clic, 0.085, 'D4 F#4 A4', 0.36, 12);
+    cineNotas(ev, 'F#5:1.5 E5:.5 D5:2 A5:2', M.clic + 0.1, M.fin - M.clic - 0.1, 'violin', 0.75);
+    nb(ev, M.clic, 'chelo', 'D3', M.fin - M.clic, 0.65); nb(ev, M.clic, 'trompa', 'D4', M.blanco - M.clic, 0.45);
+    cineAcorde(ev, M.clic, M.fin - M.clic, 'A3 D4 F#4', 0.85);
+    return piezaCine('cineIntro', ev, M.fin, 'desvan');
+  }
+  function piezaCine(nombre, ev, fin, ambiente) {
+    return { nombre, unaVez: true, sinOrquesta: true, flautaReal: true, rubato: 0, bpm: 60, compases: 1, pulsosCompas: Math.ceil(fin) + 4,
+      ev: ev.sort((a, b) => a.t - b.t), capas: { melodia: 0 }, ambiente };
+  }
+
+  /* ---------------- puzles largos: cuatro arreglos que se turnan, y la tensión al acercarse ---------------- */
+  // vuelta 0: original · 1: variante · 2: «respiro» (la melodía cambia de instrumento y se vacía el fondo) · 3: arpa y chelo que canta
+  const RESPIRO = { jardin: 'violin', lago: 'arpa', bosque: 'flauta', nubes: 'piano', polilla: 'arpa', desvan: 'arpa' };
+  function arreglos(def) {
+    const pc = def.pulsosCompas, total = def.compases * pc, otro = RESPIRO[def.nombre];
+    if (!otro) return def;
+    const fondo = c => c === 'arpegio' || c === 'onda' || c === 'pizz';
+    const resp = [];
+    def.ev.forEach(e => {
+      if (fondo(e.capa) && e.t < total / 2) return;          // primera mitad sin el acompañamiento: el aire descansa
+      if (e.capa === 'celesta' || e.capa === 'brillo' || e.capa === 'flauta') return;
+      const c = Object.assign({}, e);
+      if (c.capa === 'melodia' && !c.fijo && (c.i === 'piano' || c.i === 'cristal' || c.i === 'caja' || c.i === 'flauta')) {
+        c.i = otro; if (otro === 'violin') c.v *= 1.1; if (otro === 'arpa') c.v *= 1.15;
+        while (otro === 'violin' && c.m < 55) c.m += 12;
+      }
+      resp.push(c);
+    });
+    const canta = [];
+    def.ev.forEach(e => {
+      const c = Object.assign({}, e);
+      if (fondo(c.capa) && c.i === 'piano') { c.i = 'arpa'; c.m += 12; c.v *= 1.15; }
+      // del colchón se queda una sola voz, que pasa a ser un chelo cantando (mismas notas de acorde, sin sumar carga)
+      if (c.capa === 'colchon') {
+        const primero = !canta.some(x => x.capa === 'colchon' && x.t === c.t);
+        if (primero) { c.i = 'chelo'; c.v = 0.42; const sig = def.ev.filter(x => x.capa === 'colchon' && x.t === c.t); c.m = sig[sig.length - 1].m - 12; }
+      }
+      canta.push(c);
+    });
+    def.arr = [def.ev, def.ev2 || def.ev, resp, canta];
+    return def;
+  }
+  // Capa de tensión: un pulso de chelos (y timbal suave al final) sobre el bajo de cada compás.
+  function tensiones(def) {
+    const pc = def.pulsosCompas, ext = [];
+    if (def.unaVez || def.nombre === 'tema') return def;
+    const bajos = {};
+    def.ev.forEach(e => { if (e.fijo && e.t % pc === 0 && e.i !== 'reloj' && e.i !== 'trompa' && e.i !== 'timbal') bajos[e.t / pc] = e.m; });
+    for (let c = 0; c < def.compases; c++) {
+      let m = bajos[c]; if (m === undefined) continue;
+      while (m > 50) m -= 12; while (m < 38) m += 12;
+      for (let b = 0; b < pc; b += pc === 6 ? 3 : 1)
+        ext.push({ t: c * pc + b, i: 'pizz', m: m + (b ? 12 : 0), d: 0.4, v: b ? 0.3 : 0.45, capa: 'tension', nivel: 1 });
+      ext.push({ t: c * pc + (pc === 6 ? 4.5 : pc - 0.5), i: 'pizz', m: m + 7, d: 0.3, v: 0.25, capa: 'tension', nivel: 2 });
+      if (c % 2 === 0) ext.push({ t: c * pc, i: 'timbal', m: m > 45 ? m - 12 : m, d: 1, v: 0.28, capa: 'tension', nivel: 2 });
+    }
+    const junta = l => l.concat(ext).sort((a, b) => a.t - b.t);
+    def.arr = (def.arr || [def.ev, def.ev2 || def.ev]).map(junta);
+    return def;
+  }
+  const CANCIONES = { cineIntro: cancionCineIntro, cine12: m => cancionCine(1, 2, m), cine23: m => cancionCine(2, 3, m), cine34: m => cancionCine(3, 4, m), cine45: m => cancionCine(4, 5, m),
+    tema: cancionTema, jardin: cancionJardin, desvan: cancionDesvan, lago: cancionLago, bosque: cancionBosque, nubes: cancionNubes, polilla: cancionPolilla, final: cancionFinal };
   const INSTR = { piano, colchon,
     // la caja de música pasa a glockenspiel con orquesta (salvo en el desván y la portada, que son la caja del libro)
     caja: (t, m, d, v, out) => { if (!(usaOrq() && pista && !pista.def.sinOrquesta && muestra('glock', t, m, d, v * 1.1, out, { rel: 0.4, afina: 2 }))) caja(t, m, d, v, out); }, cristal, reloj, arpa: (t, m, d, v, out) => arpa(t, m, v, out),
@@ -1328,11 +1493,13 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
   S.musica = function (nombre, opc) {
     if (!ctx) return;
     opc = opc || {}; const fund = opc.fundido === undefined ? 2 : opc.fundido;
-    if (pista && pista.def.nombre === nombre) return;
+    if (pista && pista.def.nombre === nombre && !pista.def.unaVez) return;
+    nivelCerca = 0;
     const t = ctx.currentTime;
     if (pista) { const g = pista.g; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0.0001, t + fund); pista = null; }
     if (!nombre || !CANCIONES[nombre]) return;
-    const def = variante(orquestar(CANCIONES[nombre]()));
+    let def = CANCIONES[nombre](opc.marcas);
+    if (!def.unaVez) { def = variante(orquestar(def)); def = tensiones(variado ? arreglos(def) : def); }
     const g = ganancia(busMus); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(1, t + Math.max(0.05, fund * 0.6));
     pista = { def, g, t0: t + 0.15, idx: 0, vuelta: 0, spb: 60 / def.bpm };
     pista.largo = def.compases * def.pulsosCompas * pista.spb;
@@ -1345,6 +1512,18 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
     if (opc.efecto !== false) S.efecto(opc.efecto || 'transicion', { a: nombre });
     if (nombre !== undefined) S.musica(nombre, { fundido: opc.fundido === undefined ? 1.6 : opc.fundido });
   };
+  // S.cerca(0..2): 0 normal, 1 ya queda poco (pulso de chelos), 2 a punto de resolverlo (más pulso y timbal suave)
+  let nivelCerca = 0, variado = true;
+  S.variaciones = function (on) { if (on !== undefined) variado = !!on; return variado; };   // false = como antes de esta ampliación (para comparar)
+  // ir a uno de los cuatro arreglos (para escucharlos en la página sin esperar a que dé la vuelta)
+  S.arreglo = function (n) {
+    if (!pista || !pista.def.arr) return pista ? pista.vuelta % 2 : 0;
+    if (n === undefined) return pista.vuelta % pista.def.arr.length;
+    const nom = pista.def.nombre, cerca = nivelCerca; S.musica(null, { fundido: 0.3 }); S.musica(nom, { fundido: 0.3 });
+    nivelCerca = cerca; pista.vuelta = n; pista.t0 -= n * pista.largo;
+    return n;
+  };
+  S.cerca = function (n) { if (n !== undefined) nivelCerca = Math.max(0, Math.min(2, n | 0)); return nivelCerca; };
   S.color = function (n) { nivelColor = Math.max(0, Math.min(4, n | 0)); return nivelColor; };
 
   let vivas = [];  // fin de cada nota sonando, para limitar la polifonía en móviles
@@ -1354,11 +1533,15 @@ body.indlg #pad,body.indlg #hud,body.indlg #toast{opacity:0;pointer-events:none}
     if (!pista) return;
     const p = pista, d = p.def;
     for (let guard = 0; guard < 400; guard++) {
-      const lista = (p.vuelta % 2 && d.ev2) ? d.ev2 : d.ev;
+      if (d.unaVez && p.vuelta) return;
+      const lista = d.arr ? d.arr[p.vuelta % d.arr.length] : (p.vuelta % 2 && d.ev2) ? d.ev2 : d.ev;
+      if (p.idx >= lista.length) { p.idx = 0; p.vuelta++; continue; }
       const e = lista[p.idx];
       let t = p.t0 + p.vuelta * p.largo + e.t * p.spb;
       if (t > horiz) break;
-      if (t >= ahora - 0.03 && nivelColor >= (d.capas[e.capa] || 0) && (!e.prob || Math.random() < e.prob) && (!e.soloOrq || usaOrq())) {
+      // con tensión callan los destellos sueltos: el pulso ocupa su sitio
+      const suena = e.capa === 'tension' ? nivelCerca >= e.nivel : !(nivelCerca && (e.capa === 'brillo' || e.capa === 'celesta'));
+      if (t >= ahora - 0.03 && suena && nivelColor >= (d.capas[e.capa] || 0) && (!e.prob || Math.random() < e.prob) && (!e.soloOrq || usaOrq())) {
         vivas = vivas.filter(x => x > ahora);
         const esencial = e.capa === 'melodia' || e.capa === 'bajo';
         // si hay mucha carga, o un efecto grande sonando, solo melodía y bajo (el resto vuelve solo)
@@ -3400,7 +3583,7 @@ function winSave(){const p=prog(),k=CAP+'-'+lv,g=drops.filter(d=>d.got).length;p
 function showWin(){const g=drops.filter(d=>d.got).length;const last=lv===LEVELS.length-1;{const p=prog(),k=CAP+'-'+lv;p.done[k]=Math.max(p.done[k]||0,g)+0;if(p.done[k]===0)p.done[k]=0;p.done[k+'ok']=1;if(!last){p.cap=CAP;p.lv=lv+1}else if(CAP<5){p.cap=CAP+1;p.lv=0}else{p.cap=1;p.lv=0;p.fin=1}saveProg(p)}
   if(last){card(CAP===1?`<h1>¡Ha vuelto el naranja!</h1>${portraits()}<p>El gran arce se enciende de rojo y oro. Alba y Alejandra han devuelto el otoño al jardín, y Don Pliegue se ofrece a guiarlas hasta el Lago de la Luna, donde la Polilla Gris escondió el azul.</p>${drops.length?`<p>Gotas de naranja en este puzle: ${g} de ${drops.length}.</p>`:''}<p class="note">Fin del capítulo 1.</p><div class="row"><button class="btn" id="nxc">Pasar la página</button><button class="btn s" id="pick">Elegir puzle</button></div>`:CAP===2?`<h1>¡Ha vuelto el azul!</h1>${portraits()}<p>La luna se refleja entera en el lago y el agua vuelve a ser azul. La Polilla Gris huye hacia el Bosque de los Relojes.</p>${drops.length?`<p>Gotas de azul en este puzle: ${g} de ${drops.length}.</p>`:''}<p class="note">Fin del capítulo 2.</p><div class="row"><button class="btn" id="nxc3">Pasar la página</button><button class="btn s" id="pick">Elegir puzle</button></div>`:CAP===4?`<h1>¡Han vuelto el rosa y el violeta!</h1>${portraits()}<p>Las hermanas se abrazan en el puente entre las dos torres y el castillo se tiñe de rosa y violeta. Pero la Polilla, sin colores, empieza a borrarse...</p>${drops.length?`<p>Gotas de color en este puzle: ${g} de ${drops.length}.</p>`:''}<p class="note">Fin del capítulo 4.</p><div class="row"><button class="btn" id="nxc5">Pasar la página</button><button class="btn s" id="pick">Elegir puzle</button></div>`:CAP===5?`<h1>Fin</h1><img src="${PROPS.ultima_pagina}" alt="La última página del libro: Alba y Alejandra pintadas en el campo de lirios y cerezos" style="display:block;margin:4px auto 8px;width:100%;max-height:34vh;object-fit:contain;border-radius:4px;box-shadow:0 4px 14px #5a3a2a44"><p>El libro vuelve a tener todos sus colores. En la última página salen Alba y Alejandra pintadas, con Don Pliegue, Cucú y una mariposa enorme sobre sus coronas.</p><div class="nota">Para Alba y Alejandra.<br>Este cuento lo empecé para vosotras.<br>Ahora os toca terminarlo.<br><span>Papá</span></div><p>Y desde abajo: «¡Niñas, a merendar!»</p><div class="row"><button class="btn" id="post">Muchos años después…</button><button class="btn s" id="home2">Volver a la portada</button><button class="btn s" id="pick">Elegir puzle</button></div>`:`<h1>¡Ha vuelto el verde!</h1>${portraits()}<p>El gran reloj vuelve a andar, el musgo trepa por los troncos y Cucú canta las cinco. La Polilla Gris vuela hacia el Castillo de nubes.</p>${drops.length?`<p>Gotas de verde en este puzle: ${g} de ${drops.length}.</p>`:''}<p class="note">Fin del capítulo 3.</p><div class="row"><button class="btn" id="nxc4">Pasar la página</button><button class="btn s" id="pick">Elegir puzle</button></div>`,()=>{const n=$('#nxc');if(n)n.onclick=()=>{pasaCap(1)};const a=$('#again');if(a)a.onclick=()=>level(0);const n3=$('#nxc3');if(n3)n3.onclick=()=>{pasaCap(2)};const n4=$('#nxc4');if(n4)n4.onclick=()=>{pasaCap(3)};const n5=$('#nxc5');if(n5)n5.onclick=()=>{pasaCap(4)};const h2=$('#home2');if(h2)h2.onclick=intro;const po=$('#post');if(po)po.onclick=postcred;$('#pick').onclick=menu})}
   else card(`<h2>¡Página coloreada!</h2><p>${['','El jardín','El lago','El bosque','El castillo','La página'][CAP]} recupera un poco más de color.</p>${drops.length?`<p>Gotas de ${CH().color}: ${g} de ${drops.length}.</p>`:''}<div class="row"><button class="btn" id="nx">Siguiente puzle</button><button class="btn s" id="rp">Repetir</button></div>`,()=>{$('#nx').onclick=()=>level(lv+1);$('#rp').onclick=()=>level(lv)})}
-const VERS='v8.56 · 37980fcc1f';
+const VERS='v8.57 · 086839a50d';
 // fin de capítulo: cinemática y, al acabar o saltarla, el primer puzle pendiente del siguiente (el progreso ya lo guardó winSave)
 function pasaCap(n){closeCard();state='card';CINE.play(n,()=>{const m=n+1;if(capHecho(m)){mapa();return}setCap(m);const p=prog();pageFade();level(Math.min((p.lc&&p.lc[m])||0,LEVELS.length-1))})}
 function menu(){const was=state,PG=prog();card(`<h2>Cinemáticas</h2><div class="lv">${[['ini','Principio'],['1','Del 1 al 2'],['2','Del 2 al 3'],['3','Del 3 al 4'],['4','Del 4 al 5']].map(([i,n])=>`<button class="btn s" data-cine="${i}">▶ ${n}</button>`).join('')}</div>`+[1,2,3,4,5].map(n=>`<h2>Capítulo ${n}</h2><p class="k">${CHS[n].title}</p><div class="lv">${[null,LEVELS1,LEVELS2,LEVELS3,LEVELS4,LEVELS5][n].map((l,i)=>`<button class="btn s" data-c="${n}" data-i="${i}">${i+1}. ${l.name}${PG.done[n+'-'+i+'ok']?' ✓':''}</button>`).join('')}</div>`).join('')+`<div class="row">${L&&was!=='card'?'<button class="btn" id="cont">Seguir jugando</button>':''}<button class="btn s" id="mapb">Mapa</button><button class="btn s" id="home">Portada</button></div><p class="note">Versión del juego: ${VERS[0]==='_'?'de prueba':VERS}</p>`,()=>{$('#mapb').onclick=()=>mapa();
@@ -3485,6 +3668,8 @@ function transDraw(g,W,H,now){const T0=MAPA.t0,t=MAPA.tt===-1?9:(now-T0)/1000;if
 const CINE=(()=>{
 const W=1280,H=592;
 const MUS={ini:['desvan','desvan'],1:['jardin','lago'],2:['lago','bosque'],3:['bosque','nubes'],4:['nubes','polilla']};
+const MUS_NUEVA=true; // música propia de cada cinemática; false = la de antes
+if(MUS_NUEVA)Object.assign(MUS,{ini:['cineIntro','desvan'],1:['cine12','lago'],2:['cine23','bosque'],3:['cine34','nubes'],4:['cine45','polilla']});
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),seg=(t,a,b)=>cl((t-a)/(b-a)),ease=u=>u*u*(3-2*u),lerp=(a,b,u)=>a+(b-a)*u;
 const mk=(w=W,h=H)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const im=s=>{const i=new Image();i.src=s;return i};
@@ -3681,15 +3866,15 @@ function play(id,done){id=String(id);if(ON||!DEF[id]){return}prepara();GC=new Ma
  const sk=document.createElement('div');sk.textContent='Toca para saltar';sk.style.cssText='position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));font:800 13px Nunito,sans-serif;color:#fff8e8;background:#2a1a1499;padding:6px 12px;border-radius:99px;transition:opacity .8s;pointer-events:none';
  el.appendChild(cv);el.appendChild(sk);document.body.appendChild(el);
  const g=cv.getContext('2d'),born=performance.now(),me={id};ON=me;let t=0,last=null,k=0,started=false;
- const end=()=>{if(ON!==me)return;ON=null;el.remove();GC=new Map();try{SND.musica(MUS[id][1])}catch(_){}done&&done()};
+ const end=()=>{if(ON!==me)return;ON=null;el.remove();GC=new Map();try{SND.musica(MUS[id][1],{fundido:.6})}catch(_){}done&&done()};
  el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();audio();if(performance.now()-born>600)end()});
  const loop=now=>{if(ON!==me)return;const dt=last==null?0:Math.min(.1,(now-last)/1000);last=now;t+=dt;
   if(t>=DEF[id].dur){end();return}
-  const s=DEF[id].sfx.slice().sort((a,b)=>a[0]-b[0]);while(k<s.length&&s[k][0]<=t){try{fx(s[k][1])}catch(_){}k++}
+  const s=DEF[id].sfx.filter(x=>!(MUS_NUEVA&&id!=='ini'&&x[1]==='transicion')).sort((a,b)=>a[0]-b[0]);while(k<s.length&&s[k][0]<=t){try{fx(s[k][1])}catch(_){}k++}
   if(t>2.5)sk.style.opacity=.25;
   try{frame(g,id,t)}catch(e){console.error(e);end();return}
   requestAnimationFrame(loop)};
- cargadas(id).then(()=>{if(ON!==me)return;started=true;try{const c=tmp.getContext('2d');for(const x of[1,DEF[id].dur*.5,DEF[id].dur-1.5])frame(c,id,x)}catch(_){}try{SND.musica(MUS[id][0])}catch(_){}requestAnimationFrame(loop)});
+ cargadas(id).then(()=>{if(ON!==me)return;started=true;try{const c=tmp.getContext('2d');for(const x of[1,DEF[id].dur*.5,DEF[id].dur-1.5])frame(c,id,x)}catch(_){}try{SND.musica(MUS[id][0],{fundido:.3})}catch(_){}requestAnimationFrame(loop)});
  setTimeout(()=>{if(ON===me&&!started)end()},8000);
  me.end=end}
 /* para probar: dibuja el instante t en un lienzo aparte */
@@ -3765,6 +3950,13 @@ function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;if(AYUDA){AY
     if(!L.iso&&!L.finale){if(lvT>150+(L._ay||0)*60&&(L._ay||0)<3)ayuda();if(lvT>330&&!L._rs){L._rs=1;$('#rst').classList.add('pista');setTimeout(()=>$('#rst').classList.remove('pista'),9000);toast('Si alguna no puede salir de donde está, la flecha redonda de arriba empieza el puzle otra vez.')}}
     if(L.stuck&&lvS<1&&lvT>60){lvS=1;talk(L.stuck)}else if(P.length&&lvT>(L.stuck?75:45)+lvS*40&&lvS<(L.stuck?1:0)+P.length){const p=P[lvS-(L.stuck?1:0)];lvS++;if(p){const el=$('#toast');el.innerHTML=`<b style="color:${CAST[p.habla].col}">${CAST[p.habla].name}:</b> ${esc(p.texto)}`;el.classList.add('on');toastT=7;toastAt=performance.now()}}}
   updHpBtn();{const j=state!=='card';if(j!==loop._j){loop._j=j;document.body.classList.toggle('enjuego',j)}}if(L&&state!=='dlg'){step(dt)}else if(state==='dlg'){time+=dt}dlgStep(dt);render();requestAnimationFrame(loop)}
+// banda sonora: cuatro arreglos que se turnan en puzles largos, y un pulso cuando queda poco
+const BSO_VUELTAS=true,BSO_CERCA=true;
+if(!BSO_VUELTAS&&SND.variaciones)SND.variaciones(false);
+{let key='',max=0;setInterval(()=>{if(!BSO_CERCA||!SND.cerca||!L||state!=='play')return;const k=CAP+'-'+lv;if(k!==key||lvT<2){key=k;max=0}let v=0;
+  if(L.iso){if(ISO&&Object.values(ISO.ch).some(c=>ISO.nodes[c.node].goal))v=2}
+  else if(portal&&!L.finale&&!L.campo&&lvT>15){const d=Math.min(...chars.map(c=>Math.hypot(c.x+c.w/2-(portal.x+.5),c.y+c.h-(portal.y+2))));v=d<3?2:d<9?1:0}
+  max=Math.max(max,v);SND.cerca(max)},500)}
 resize();load(0);state='card';sndIcon();intro();requestAnimationFrame(loop);
 window.__alba={llaveBtn,candadoCerca,get panels(){return panels},liftTap,isoTapXY:id=>PJ(...rotNodePos(id)),mapa,prologo,mapaRect,mapaXY,get MAPA(){return MAPA},isoSolve,hintBtn,get lvT(){return lvT},set lvT(v){lvT=v},dlgSkip,postcred,toast,get CAMPO(){return CAMPO},get TW(){return TW},paintAt,get FIN(){return FIN},finaleTap,get paints(){return paints},lookBtn,get LOOKW(){return LOOKW},isoCloud,setCap,get CAP(){return CAP},get active(){return active},get LEVELS(){return LEVELS},isoView,crankTap,crankPos,render,talk,dlgTap,dlgStep,get DLG(){return DLG},get ISO(){return ISO},isoPath,isoTryRot,lanternBtn,isoNbrs,get boxes(){return boxes},solidAt:(x,y)=>{const r={x,y,w:.01,h:.01};return solids(r,null,y-.5).some(q=>ov(r,q))},get portal(){return portal},get pins(){return pins},get drops(){return drops},get chars(){return chars},get panels(){return panels},get state(){return state},load,level,step,inp,moveTo,swap,jump,closeCard,setState:s=>state=s,get lit(){return lit},get L(){return L}};
 })();

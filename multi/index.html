@@ -4300,6 +4300,24 @@ const dosT=t=>{if(on())for(const[a,b]of TXT)t=t.split(a).join(b);return t};
 new MutationObserver(()=>{if(!on())return;for(const e of [$('#toast'),$('#card')]){const w=document.createTreeWalker(e,4);let n;while(n=w.nextNode()){const t=dosT(n.nodeValue);if(t!==n.nodeValue)n.nodeValue=t}}})
   .observe(document.body,{subtree:true,childList:true,characterData:true});
 
+// ---- secretos escondidos (secretos.js): los encuentra el anfitrión y salen en las dos pantallas ----
+// Alba cuenta como quieta según SUS botones, no los de la activa (que dentro de step es Alejandra).
+{const f0=secJunto;secJunto=function(S){if(on()&&!L.iso){const v=inpOf('alba');if(v.l||v.r||v.j)return false}return f0(S)}}
+const secFind0=secFind;
+secFind=function(k,S,sx,sy){if(!on())return secFind0(k,S,sx,sy);
+  if(!local()){
+    // el papel de Alejandra solo lo coge quien la lleva
+    if(S.who==='ale'&&M.me!=='alejandra'&&!M.sync){toast('Ese lo tiene que coger Alejandra.');return}
+    // el invitado no guarda nada: pide cogerlo (el de Alba lo decide el anfitrión al verla quieta)
+    if(guest()){if(S.who!=='alba'&&performance.now()-(M.secT||0)>800){M.secT=performance.now();ask('sec',k)}return}}
+  secFind0(k,S,sx,sy);M.sc=[k,(M.sc?M.sc[1]:0)+1];publish()};
+function cogeSec(w,k){const S=SECRETOS[k];if(!S||k!==secKey()||S.who==='alba'||secGot(k)||SECF||(S.who==='ale'&&(w!=='alejandra'||!secCerca(S))))return;
+  const at=secSitio(S)||{x:VW/2,y:VH/2,w:40};M.sync=true;try{secFind(k,S,at.x,at.y-at.w)}finally{M.sync=false}}
+// en el invitado: qué hay ya en el álbum y, si se acaba de encontrar uno, su animación
+function sigueSec(s){if(s.sec){if(!M.pg)M.pg={cap:s.c,lv:s.l,done:{}};M.pg.sec={};for(const k of s.sec)M.pg.sec[k]=1}
+  const n=s.sc?s.sc[1]:0;if(M.scN==null||n<=M.scN){M.scN=n;return}M.scN=n;const k=s.sc[0],S=SECRETOS[k];if(!S||k!==secKey())return;
+  const at=secSitio(S)||{x:VW/2,y:VH/2,w:40};secFind0(k,S,at.x,at.y-at.w)}
+
 // ---- acciones: el invitado las pide, el host las hace ----
 function ask(...e){M.ev.push([++M.seq,...e]);if(M.ev.length>12)M.ev.shift();publish()}
 const wrap=(name,f0,args)=>function(...a){if(guest()&&!M.sync){ask(name,...args(a));return}return f0(...a)};
@@ -4310,7 +4328,7 @@ paintAt=wrap('paint',paintAt,a=>[+a[0].toFixed(2),+a[1].toFixed(2)]);
 {const f0=finaleTap;finaleTap=function(e){if(guest()&&!M.sync){ask('finale',e.clientX/VW,e.clientY/VH);return}return f0(e)}}
 {const f0=isoUp;isoUp=function(e){if(!guest())return f0(e);const c=ISO.ch[M.me],r=isoDrag&&isoDrag.r&&isoDrag.r.drag?isoDrag.r:null,ns=r?Math.round(r.ang/(Math.PI/2)):0,antes=c&&c.path.join();f0(e);
   if(r)ask('rot',r.i,ns);else if(c&&c.path.length&&c.path.join()!==antes)ask('walk',c.path[c.path.length-1])}}
-function run(w,name,a){const f={view:()=>isoView(a[0]),cloud:()=>isoCloud(),lantern:()=>lanternBtn(),look:()=>lookBtn(),key:()=>llaveBtn(),hint:()=>hintBtn(),
+function run(w,name,a){const f={sec:()=>cogeSec(w,a[0]),view:()=>isoView(a[0]),cloud:()=>isoCloud(),lantern:()=>lanternBtn(),look:()=>lookBtn(),key:()=>llaveBtn(),hint:()=>hintBtn(),
   crank:()=>ISO.rot[a[0]]&&crankTap(ISO.rot[a[0]]),lift:()=>liftTap(a[0]),paint:()=>paintAt(a[0],a[1]),finale:()=>finaleTap({clientX:a[0]*VW,clientY:a[1]*VH}),
   rot:()=>{const r=ISO.rot[a[0]];if(r&&a[1]!==r.st&&isoTryRot(r,a[1]))fx('giro')},
   walk:()=>{const c=ISO.ch[w];if(c&&!c.from&&ISO.nodes[a[0]]){const p=isoPath(w,a[0]);if(p)c.path=p}},
@@ -4325,6 +4343,7 @@ function run(w,name,a){const f={view:()=>isoView(a[0]),cloud:()=>isoCloud(),lant
 function sel(b){if(b.id)return'#'+b.id;const d=b.dataset;if(d.c!=null)return`[data-c="${d.c}"][data-i="${d.i}"]`;if(d.cine!=null)return`[data-cine="${d.cine}"]`;return null}
 const stop=e=>{e.preventDefault();e.stopImmediatePropagation()};
 addEventListener('click',e=>{if(!guest()||M.sync)return;const b=e.target.closest&&e.target.closest('#ov button,#rst,#men,#mpb');if(!b)return;
+  if(b.id==='goal')return;
   if(b.id==='men'||b.id==='mpb'){stop(e);toast('El menú lo lleva quien creó la sala.');return}
   if(b.id==='rst'){stop(e);ask('rst');return}
   if(e.target.closest('summary'))return;const s=sel(b);stop(e);if(s)ask('btn',s)},true);
@@ -4349,12 +4368,13 @@ function world(){if(!L)return null;const w={c:chars.map(c=>[r2(c.x),r2(c.y),r2(c
   if(L.iso&&ISO.ch)w.i={v:ISO.v,r:ISO.rot.map(r=>r.st),f:ISO.lifts.map(l=>l.up),ln:ISO.lantern,m:ISO.moon?1:0,ch:WHO.map(n=>{const c=ISO.ch[n];return c?[c.node,c.from,r2(c.t),c.path,c.face]:null})};
   if(L.campo&&CAMPO)w.cp=[bits(CAMPO.ir,q=>q.on),bits(CAMPO.br,q=>q.on),CAMPO.ph];
   if(L.finale&&FIN)w.fn=bits(FIN.spots,q=>q.done);return w}
-function screen(){const t=$('#toast');return{c:CAP,l:lv,st:state,k:M.kind,ov:$('#ov').classList.contains('off')?0:1,
+function screen(){const t=$('#toast');return{sec:Object.keys(prog().sec||{}),sc:M.sc,c:CAP,l:lv,st:state,k:M.kind,ov:$('#ov').classList.contains('off')?0:1,
   dl:DLG?[DLG.id,DLG.i]:null,mp:MAPA&&MAPA.mode!=='trans'?(MAPA.anim==null?-1:MAPA.anim):null,ci:CINE.on||null,pg:MAPA||!$('#ov').classList.contains('off')?(p=>({cap:p.cap,lv:p.lv,fin:p.fin,done:p.done,lc:p.lc}))(prog()):undefined,t:t.classList.contains('on')?t.innerHTML.slice(0,400):null}}
 
 // ---- el invitado aplica la foto ----
 function follow(s){M.sync=true;try{
   if(s.pg){s.pg.done=s.pg.done||{};M.pg=s.pg}
+  if(s.pg){const q=M.pg.sec;if(!s.pg.sec&&q)s.pg.sec=q}
   if(s.ci){if(CINE.on!==s.ci){CINE.skip();CINE.play(s.ci,()=>{})}}else if(CINE.on)CINE.skip();
   if(s.mp!=null){if(!MAPA){if(CAP!==s.c)setCap(s.c);if(!L)load(Math.min(s.l,LEVELS.length-1));mapa(s.mp<0?undefined:s.mp)}}else if(MAPA)mapaCerrar();
   const nuevo=CAP!==s.c||!L||lv!==s.l;
@@ -4368,6 +4388,7 @@ function follow(s){M.sync=true;try{
   if(s.dl){const[id,i]=s.dl;if(!DLG||DLG.id!==id){const m=/^(.*)_(\d+)$/.exec(id);if(!GUION[id]&&m&&GUION[m[1]])GUION[id]=Object.assign({},GUION[m[1]],{lines:GUION[m[1]].lines.slice(+m[2])});if(GUION[id])talk(id,()=>{})}
     if(DLG&&DLG.id===id)while(DLG.i<i&&DLG.i<DLG.sc.lines.length-1){DLG.prev=DLG.sc.lines[DLG.i];DLG.i++;dlgLine()}}
   else if(DLG){DLG=null;$('#dlg').classList.add('off');document.body.classList.remove('indlg');SND.atenuar(false);state='play'}
+  sigueSec(s);
   const t=$('#toast');if(s.t&&s.t!==M.toast){t.innerHTML=s.t;t.classList.add('on');toastT=5}M.toast=s.t;
 }finally{M.sync=false}}
 function espera(){card('<h2>Un momento…</h2><p>Tu pareja está eligiendo en su móvil.</p>')}
@@ -4504,7 +4525,7 @@ function creaMando(){const d=document.createElement('div');d.id='mando';
   document.body.appendChild(d);const v=document.createElement('button');v.id='volvermando';v.textContent='🎮 Mando';document.body.appendChild(v);v.onclick=()=>{verPuzle=false;mandoVis()};
   d.querySelectorAll('button').forEach(b=>{const k=b.dataset.m;
     b.addEventListener('pointerdown',e=>{e.preventDefault();audio();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('on');
-      if(k==='l'||k==='r')inp[k]=1;else if(k==='j'){inp.j=1;ask('jump')}else if(k==='a'){if(M.me==='alejandra')return;ask(candadoCerca()?'key':'look')}else{verPuzle=true;mandoVis()}});
+      if(k==='l'||k==='r')inp[k]=1;else if(k==='j'){inp.j=1;ask('jump')}else if(k==='a'){if(M.me==='alejandra'){ask('sec',secKey());return}ask(candadoCerca()?'key':'look')}else{verPuzle=true;mandoVis()}});
     ['pointerup','pointercancel','lostpointercapture'].forEach(n=>b.addEventListener(n,()=>{b.classList.remove('on');if(k==='l'||k==='r'||k==='j')inp[k]=0}))});
   return d}
 function mandoVis(){const activo=guest()&&M.tv&&M.tvWho&&!M.tvMenu;if(!activo){if(MANDO){MANDO.remove();$('#volvermando').remove();MANDO=null}return}
@@ -4512,8 +4533,9 @@ function mandoVis(){const activo=guest()&&M.tv&&M.tvWho&&!M.tvMenu;if(!activo){i
   const juega=state==='play'&&L&&!L.iso&&!L.finale&&!DLG&&!MAPA&&!CINE.on&&$('#ov').classList.contains('off');
   MANDO.style.display=juega&&!verPuzle?'grid':'none';$('#volvermando').style.display=juega&&verPuzle?'block':'none';
   if(juega){MANDO.querySelector('b').textContent=NOM[M.me];MANDO.className=M.me;
-    MANDO.querySelector('[data-m=a]').style.visibility=M.me==='alba'&&(L.look||LOOKW||candadoCerca())?'visible':'hidden';
-    MANDO.querySelector('[data-m=a]').textContent=candadoCerca()?'🗝':'👁'}}
+    const S=SECRETOS[secKey()],papel=M.me==='alejandra'&&S&&S.who==='ale'&&!secGot(secKey())&&secCerca(S),a=MANDO.querySelector('[data-m=a]');
+    a.style.visibility=papel||(M.me==='alba'&&(L.look||LOOKW||candadoCerca()))?'visible':'hidden';
+    a.textContent=M.me==='alejandra'?'📄':candadoCerca()?'🗝':'👁'}}
 // en la sala de la tele, el móvil también puede dar la salida
 function salidaTele(){if(!(guest()&&M.tv&&M.tvWho))return;let b=$('#tvgo');const ver=M.tvMenu&&M.snap&&Object.keys(M.snap.taken).length===2;
   if(ver&&!b){b=document.createElement('button');b.id='tvgo';b.className='btn';b.textContent='¡Vamos!';b.onclick=()=>ask('go');document.body.appendChild(b)}else if(!ver&&b)b.remove()}
@@ -4537,7 +4559,7 @@ body.indlg #pad2,body.portada #pad2,body.enmapa #pad2{display:none!important}
 .p2 button.on{transform:scale(.92);background:#f0d8b0}.p2 [data-k=j]{order:0}.p2 .tap{display:none}
 #pad2.iso [data-k=l],#pad2.iso [data-k=r],#pad2.iso [data-k=j]{display:none}#pad2.iso{bottom:110px}#pad2.iso .tap{display:block;grid-column:1/3;width:auto;height:auto;border-radius:16px;font-size:14px;padding:10px}#pad2.iso .tap.sel{background:#8a63c4;color:#fff}#pad2.iso .alejandra .tap.sel{background:#d2577f}
 #mjchip{position:fixed;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:55;font:800 11px Nunito,sans-serif;padding:2px 10px;border-radius:99px;color:#fff;background:#8a63c4cc;pointer-events:none}`;
-const V='Prueba multijugador 4';
+const V='Prueba multijugador 5';
 function selBox(h){if(!SEL){SEL=document.createElement('div');SEL.id='msel';document.body.appendChild(SEL);
     SEL.addEventListener('keydown',e=>e.stopPropagation());SEL.addEventListener('keyup',e=>e.stopPropagation())}
   SEL.innerHTML=h+`<div class="v">${V}</div>`;SEL.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{audio();act(b.dataset.a)})}
@@ -4570,7 +4592,7 @@ function act(a){PANT=a;
     abre().then(()=>{recuerda();act('buscando')},sinRed);return selBox('<h2>Conectando…</h2>')}}
 function sinRed(){salir();selBox(`<h2>No hay conexión entre móviles aquí</h2><p>${WEB?'No se ha podido abrir la sala. Comprueba que hay internet y vuelve a probar.':'Esta página solo puede unir dos móviles abierta en claude.ai, con la sesión iniciada en los dos.'}</p>${B('Volver','inicio','s')}`)}
 async function abre(){const m=M.mode,n=await conecta(M.code,recibe);if(M.mode!==m){n.close();return}M.net=n;botones()}
-function salir(){if(M.net){try{M.net.send(null);M.net.close()}catch(_){}}M.net=null;M.mode=null;M.pg=null;M.tv=false;M.tvWho=null;M.pads={};if(M.mudo===false)SND.silencio(false);M.mudo=null;M.peer=false;M.other=null;M.hola=0;M.snap=null;botones()}
+function salir(){if(M.net){try{M.net.send(null);M.net.close()}catch(_){}}M.net=null;M.mode=null;M.pg=null;M.scN=null;M.sc=null;M.tv=false;M.tvWho=null;M.pads={};if(M.mudo===false)SND.silencio(false);M.mudo=null;M.peer=false;M.other=null;M.hola=0;M.snap=null;botones()}
 function botones(){document.body.classList.toggle('coop',on());document.body.classList.toggle('coop-local',local());
   if(M.mode==='local'&&!PADS)PADS=creaPads();if(M.mode!=='local'&&PADS){PADS.remove();PADS=null}
   let c=$('#mjchip');if(on()&&!local()&&M.net&&!(M.tv&&!M.tvWho)){if(!c){c=document.createElement('div');c.id='mjchip';document.body.appendChild(c)}chip();c.style.background=M.me==='alba'?'#8a63c4cc':'#d2577fcc';if(chars.length){active=idx(M.me);updLkBtn()}}else if(c)c.remove()}

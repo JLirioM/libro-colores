@@ -4270,15 +4270,21 @@ const step0=step;step=function(dt){if(!on())return step0(dt);
   if(LOOKW){const v=inpOf('alba');if(v.l||v.r||v.j){LOOKW=0;fx('reflejoFuera');updLkBtn()}}
   // dentro de step solo se mira a la activa para empujar relojes y troncos: eso es de Alejandra
   const a=active,s={...inp},v=inpOf('alejandra'),ale={l:v.l,r:v.r,j:v.j};M.own=s;active=1;Object.assign(inp,ale);
+  const l0=L,cx=cam.x,cy=cam.y;
   try{step0(dt)}finally{M.own=null;Object.assign(inp,s);active=a}
+  // step ha movido la cámara hacia Alejandra: con dos móviles, cada uno mira a la suya
+  if(!local()&&L===l0&&L&&!L.iso&&!L.finale)miCam(cx,cy,dt);
   if(local()&&L&&!L.iso&&!L.finale)camDos(dt)};
 let CM=null,CMI=null;
+function miCam(x,y,dt){const c=chars[idx(M.me)];if(!c)return;let tx=(c.x+c.w/2)*T-VW/2,ty=(c.y+c.h/2)*T-VH*.5;
+  tx=cols*T<=VW?(cols*T-VW)/2:Math.max(0,Math.min(cols*T-VW,tx));ty=rows*T<=VH?(rows*T-VH)/2:Math.max(0,Math.min(rows*T-VH,ty));
+  const k=Math.min(1,dt*5);cam.x=x+(tx-x)*k;cam.y=y+(ty-y)*k}
 function camDos(dt){if(chars.length<2)return;const[p,q]=chars,W=VW/ZM,H=VH/ZM;let tx=((p.x+p.w/2+q.x+q.w/2)/2)*T-W/2,ty=((p.y+q.y)/2+.7)*T-H*.5;
   tx=cols*T<=W?(cols*T-W)/2:Math.max(0,Math.min(cols*T-W,tx));ty=rows*T<=H?(rows*T-H)/2:Math.max(0,Math.min(rows*T-H,ty));
   if(!CM||CMI!==L){CM={x:tx,y:ty};CMI=L}const k=Math.min(1,dt*5);CM.x+=(tx-CM.x)*k;CM.y+=(ty-CM.y)*k;cam.x=CM.x;cam.y=CM.y}
 // en la misma pantalla, la cámara se aleja cuando se separan
 const render0=render;render=function(){if(!local()||!L||L.iso||L.finale||chars.length<2){ZM=1;return render0()}
-  const[p,q]=chars,dx=Math.abs(p.x-q.x)+5,dy=Math.abs(p.y-q.y)+4.5,z=Math.max(.55,Math.min(1,VW/(dx*T),VH/(dy*T)));ZM+=(z-ZM)*.06;if(Math.abs(1-ZM)<.004)ZM=1;
+  const[p,q]=chars,dx=Math.abs(p.x-q.x)+5,dy=Math.abs(p.y-q.y)+4.5,z=Math.max(.3,Math.min(1,VW/(dx*T),VH/(dy*T)));ZM+=(z-ZM)*.06;if(Math.abs(1-ZM)<.004)ZM=1;
   const w=VW,h=VH,d=DPR;VW=w/ZM;VH=h/ZM;DPR=d*ZM;try{render0()}finally{VW=w;VH=h;DPR=d}};
 // cambiar de princesa no existe: cada uno lleva la suya
 const swap0=swap;swap=function(){if(!on())return swap0()};
@@ -4305,6 +4311,7 @@ new MutationObserver(()=>{if(!on())return;for(const e of [$('#toast'),$('#card')
 {const f0=secJunto;secJunto=function(S){if(on()&&!L.iso){const v=inpOf('alba');if(v.l||v.r||v.j)return false}return f0(S)}}
 const secFind0=secFind;
 secFind=function(k,S,sx,sy){if(!on())return secFind0(k,S,sx,sy);
+  if(M.hand&&S.who==='ale'&&M.hand!=='alejandra'){toast('Ese lo tiene que coger Alejandra.');return}
   if(!local()){
     // el papel de Alejandra solo lo coge quien la lleva
     if(S.who==='ale'&&M.me!=='alejandra'&&!M.sync){toast('Ese lo tiene que coger Alejandra.');return}
@@ -4328,7 +4335,7 @@ paintAt=wrap('paint',paintAt,a=>[+a[0].toFixed(2),+a[1].toFixed(2)]);
 {const f0=finaleTap;finaleTap=function(e){if(guest()&&!M.sync){ask('finale',e.clientX/VW,e.clientY/VH);return}return f0(e)}}
 {const f0=isoUp;isoUp=function(e){if(!guest())return f0(e);const c=ISO.ch[M.me],r=isoDrag&&isoDrag.r&&isoDrag.r.drag?isoDrag.r:null,ns=r?Math.round(r.ang/(Math.PI/2)):0,antes=c&&c.path.join();f0(e);
   if(r)ask('rot',r.i,ns);else if(c&&c.path.length&&c.path.join()!==antes)ask('walk',c.path[c.path.length-1])}}
-function run(w,name,a){const f={sec:()=>cogeSec(w,a[0]),view:()=>isoView(a[0]),cloud:()=>isoCloud(),lantern:()=>lanternBtn(),look:()=>lookBtn(),key:()=>llaveBtn(),hint:()=>hintBtn(),
+function run(w,name,a){const f={paso:()=>paso(w,a[0],a[1]),sec:()=>cogeSec(w,a[0]),view:()=>isoView(a[0]),cloud:()=>isoCloud(),lantern:()=>lanternBtn(),look:()=>lookBtn(),key:()=>llaveBtn(),hint:()=>hintBtn(),
   crank:()=>ISO.rot[a[0]]&&crankTap(ISO.rot[a[0]]),lift:()=>liftTap(a[0]),paint:()=>paintAt(a[0],a[1]),finale:()=>finaleTap({clientX:a[0]*VW,clientY:a[1]*VH}),
   rot:()=>{const r=ISO.rot[a[0]];if(r&&a[1]!==r.st&&isoTryRot(r,a[1]))fx('giro')},
   walk:()=>{const c=ISO.ch[w];if(c&&!c.from&&ISO.nodes[a[0]]){const p=isoPath(w,a[0]);if(p)c.path=p}},
@@ -4368,7 +4375,8 @@ function world(){if(!L)return null;const w={c:chars.map(c=>[r2(c.x),r2(c.y),r2(c
   if(L.iso&&ISO.ch)w.i={v:ISO.v,r:ISO.rot.map(r=>r.st),f:ISO.lifts.map(l=>l.up),ln:ISO.lantern,m:ISO.moon?1:0,ch:WHO.map(n=>{const c=ISO.ch[n];return c?[c.node,c.from,r2(c.t),c.path,c.face]:null})};
   if(L.campo&&CAMPO)w.cp=[bits(CAMPO.ir,q=>q.on),bits(CAMPO.br,q=>q.on),CAMPO.ph];
   if(L.finale&&FIN)w.fn=bits(FIN.spots,q=>q.done);return w}
-function screen(){const t=$('#toast');return{sec:Object.keys(prog().sec||{}),sc:M.sc,c:CAP,l:lv,st:state,k:M.kind,ov:$('#ov').classList.contains('off')?0:1,
+function screen(){const t=$('#toast');const bt=tele()&&!$('#ov').classList.contains('off')?[...document.querySelectorAll('#ov button')].filter(b=>b.offsetParent&&!b.disabled&&b.id!=='goal'&&sel(b)).slice(0,24).map(b=>[sel(b),b.textContent.trim().replace(/\s+/g,' ').slice(0,40)]):undefined;
+  return{bt,sec:Object.keys(prog().sec||{}),sc:M.sc,c:CAP,l:lv,st:state,k:M.kind,ov:$('#ov').classList.contains('off')?0:1,
   dl:DLG?[DLG.id,DLG.i]:null,mp:MAPA&&MAPA.mode!=='trans'?(MAPA.anim==null?-1:MAPA.anim):null,ci:CINE.on||null,pg:MAPA||!$('#ov').classList.contains('off')?(p=>({cap:p.cap,lv:p.lv,fin:p.fin,done:p.done,lc:p.lc}))(prog()):undefined,t:t.classList.contains('on')?t.innerHTML.slice(0,400):null}}
 
 // ---- el invitado aplica la foto ----
@@ -4431,10 +4439,10 @@ function publish(){if(!M.net)return;const ahora=performance.now(),h=document.hid
   if(tele()){const taken={},i2={};for(const[w,d]of Object.entries(M.pads))if(ahora-d.t<4000)taken[w]=d.id; // un móvil callado deja libre a su princesa
    for(const w of WHO){const v=inps[w];i2[w]=[v.l,v.r,v.j]}
     return M.net.send({r:'h',id:mid,h,tv:1,taken,i2,menu:SEL?1:0,s:screen(),w:world(),t:Math.round(ahora)})}
-  if(guest()){const d=panels.findIndex(p=>p.drag),p=panels[d];M.net.send({r:'g',id:mid,h,who:M.tv?M.tvWho:undefined,i:[inp.l,inp.r,inp.j],ev:M.ev,d:d<0?null:[d,p.drag.o0,p.drag.s,p.drag.sy,r2(p.drag.w.x),r2(p.drag.w.y)],t:Math.round(ahora)})}
+  if(guest()){const d=panels.findIndex(p=>p.drag),p=panels[d];M.net.send({r:'g',id:mid,h,who:M.tv?M.tvWho:undefined,hd:M.tv&&MANOMODO||M.tv&&L&&L.finale&&state==='play'?[r2(HD.x*100)/100,r2(HD.y*100)/100,HD.d,HD.n]:null,i:[inp.l,inp.r,inp.j],ev:M.ev,d:d<0?null:[d,p.drag.o0,p.drag.s,p.drag.sy,r2(p.drag.w.x),r2(p.drag.w.y)],t:Math.round(ahora)})}
   else M.net.send({r:'h',id:mid,h,me:M.me,i:[inp.l,inp.r,inp.j],s:screen(),w:world(),t:Math.round(ahora)})}
 function recibe(m,peer){
-  if(!m){if(tele()){for(const[w,d]of Object.entries(M.pads))if(d.peer===peer){delete M.pads[w];suelta(w);Object.assign(inps[w],{l:0,r:0,j:0});toast('El móvil de '+NOM[w]+' se ha desconectado.');pintaTele()}return}
+  if(!m){if(tele()){for(const[w,d]of Object.entries(M.pads))if(d.peer===peer){delete M.pads[w];mano(w,null);suelta(w);Object.assign(inps[w],{l:0,r:0,j:0});toast('El móvil de '+NOM[w]+' se ha desconectado.');pintaTele()}return}
     if(peer===M.other){M.other=null;M.peer=false;quieta();toast('Tu pareja se ha desconectado.');pinta();botones()}return}
   if(m.r===(guest()?'g':'h'))return;
   if(tele())return recibeTele(m,peer);
@@ -4460,6 +4468,7 @@ function recibeTele(m,peer){if(m.r!=='g')return;
   const w=m.who;if(!w)return;const d=M.pads[w];if(d&&d.peer!==peer&&performance.now()-d.t<2500)return;
   const nuevo=!d||d.peer!==peer;M.pads[w]={peer,id:m.id,t:performance.now(),away:m.h};if(nuevo){fx('campanillas');pintaTele()}
   [inps[w].l,inps[w].r,inps[w].j]=m.i;
+  mano(w,m.h?null:m.hd);
   const g=m.d;if(g&&panels[g[0]]){const p=panels[g[0]];if(!(p.pinned&&!p.tira)){if(!p.pinned){p.target=null;p.alt=0}p.drag={o0:g[1],s:g[2],sy:g[3],w:{x:g[4],y:g[5]},red:w}}}else suelta(w);
   if(M.gots[m.id]==null)M.gots[m.id]=m.ev.length?m.ev[m.ev.length-1][0]:0;
   for(const e of m.ev)if(e[0]>M.gots[m.id]){M.gots[m.id]=e[0];if(e[1]==='go'){if(SEL&&Object.keys(M.pads).length===2)empieza()}else run(w,e[1],e.slice(2))}}
@@ -4483,13 +4492,14 @@ async function reconecta(){if(!M.net||M.re)return;M.re=1;const n=M.net;M.net=nul
   while(on()&&!local()){try{await abre();break}catch(_){await new Promise(r=>setTimeout(r,3000))}}M.re=0}
 function suelta(w){for(const p of panels)if(p.drag&&p.drag.red&&(!w||p.drag.red===w)){p.drag=null;if(!p.pinned)p.target=Math.max(p.min,Math.min(p.max,Math.round(p.off)))}}
 // pulso: el host manda 20 fotos por segundo; el invitado sus botones
-setInterval(()=>{if(!M.net)return;if(guest()&&!M.peer&&!M.hola)return;publish();if(tele()){for(const[w,d]of Object.entries(M.pads))if(performance.now()-d.t>700){Object.assign(inps[w],{l:0,r:0,j:0});suelta(w)}mandoVis();return}chip();mandoVis();salidaTele();if(M.peer&&performance.now()-M.peerT>700)quieta();if(M.peer&&!guest()&&performance.now()-M.vivo>20000){M.vivo=performance.now();recuerda()}},50);
+setInterval(()=>{if(!M.net)return;if(guest()&&!M.peer&&!M.hola)return;publish();if(tele()){for(const[w,d]of Object.entries(M.pads))if(performance.now()-d.t>700){Object.assign(inps[w],{l:0,r:0,j:0});suelta(w);mano(w,null)}mandoVis();return}chip();mandoVis();salidaTele();if(M.peer&&performance.now()-M.peerT>700)quieta();if(M.peer&&!guest()&&performance.now()-M.vivo>20000){M.vivo=performance.now();recuerda()}},50);
 // cada fotograma: cada móvil mira a su princesa
 let lt=performance.now();
 function cada(now){const dt=Math.min(.05,(now-lt)/1000);lt=now;
   if(on()&&!local()&&chars.length&&!(M.tv&&!M.tvWho)){active=idx(M.me);if(guest()&&M.snap&&!M.snap.s.ov&&M.snap.s.c===CAP&&M.snap.s.l===lv)apply(M.snap.w,dt);
     for(const p of panels){if(p.drag&&!p.drag.red)p.solt=performance.now()}}
   if(local()){pads();gamepads()}
+  if(on()||FUERA)senales();
   requestAnimationFrame(cada)}
 
 // ---- botones de dos en la misma pantalla y mandos ----
@@ -4517,35 +4527,111 @@ function gamepads(){const L2=navigator.getGamepads?[...navigator.getGamepads()].
   if(s.ok&&!o.ok){if(DLG)dlgTap({preventDefault(){}});else if(!$('#ov').classList.contains('off')){const go=$('#go')||$('#nx');if(go)go.click()}}GP[n]=s})}
 
 // ---- el móvil como mando (con la tele) ----
-// En los puzles de 2D tapa el juego con botones grandes; «Tocar el puzle» lo destapa para mover capas y pintar.
-// En dioramas, diálogos y cartas no se pone: ahí se toca en el móvil igual que jugando con dos.
-let MANDO=null,verPuzle=false;
-function creaMando(){const d=document.createElement('div');d.id='mando';
-  d.innerHTML=`<p>Mirad la tele · eres <b></b></p><button data-m="l">‹</button><button data-m="r">›</button><button data-m="a">👁</button><button data-m="j">⤒</button><button data-m="ver" class="ver">👆 Tocar el puzle</button>`;
-  document.body.appendChild(d);const v=document.createElement('button');v.id='volvermando';v.textContent='🎮 Mando';document.body.appendChild(v);v.onclick=()=>{verPuzle=false;mandoVis()};
-  d.querySelectorAll('button').forEach(b=>{const k=b.dataset.m;
-    b.addEventListener('pointerdown',e=>{e.preventDefault();audio();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('on');
-      if(k==='l'||k==='r')inp[k]=1;else if(k==='j'){inp.j=1;ask('jump')}else if(k==='a'){if(M.me==='alejandra'){ask('sec',secKey());return}ask(candadoCerca()?'key':'look')}else{verPuzle=true;mandoVis()}});
-    ['pointerup','pointercancel','lostpointercapture'].forEach(n=>b.addEventListener(n,()=>{b.classList.remove('on');if(k==='l'||k==='r'||k==='j')inp[k]=0}))});
-  return d}
-function mandoVis(){const activo=guest()&&M.tv&&M.tvWho&&!M.tvMenu;if(!activo){if(MANDO){MANDO.remove();$('#volvermando').remove();MANDO=null}return}
-  if(!MANDO)MANDO=creaMando();
-  const juega=state==='play'&&L&&!L.iso&&!L.finale&&!DLG&&!MAPA&&!CINE.on&&$('#ov').classList.contains('off');
-  MANDO.style.display=juega&&!verPuzle?'grid':'none';$('#volvermando').style.display=juega&&verPuzle?'block':'none';
-  if(juega){MANDO.querySelector('b').textContent=NOM[M.me];MANDO.className=M.me;
-    const S=SECRETOS[secKey()],papel=M.me==='alejandra'&&S&&S.who==='ale'&&!secGot(secKey())&&secCerca(S),a=MANDO.querySelector('[data-m=a]');
-    a.style.visibility=papel||(M.me==='alba'&&(L.look||LOOKW||candadoCerca()))?'visible':'hidden';
-    a.textContent=M.me==='alejandra'?'📄':candadoCerca()?'🗝':'👁'}}
+// El móvil no enseña el juego: solo botones, que cambian según lo que haya en la tele.
+// Para mover capas, pintar y tocar cosas, «La mano»: el móvil es un panel táctil y mueve una manita en la tele.
+let MANDO=null,MK=null,MANOMODO=false;
+const HD={x:.5,y:.55,d:0,n:0};
+const PASOS={nw:[-.89,-.45],ne:[.89,-.45],sw:[-.89,.45],se:[.89,.45]};
+const CAPN=['El jardín de otoño','El lago de la luna','El bosque de los relojes','El castillo de nubes','La última página'];
+// ¿hay un papel que esta princesa pueda coger ahora?
+function puedeCoger(w){const k=secKey(),S=SECRETOS[k];if(!S||secGot(k)||SECF||state!=='play'||!secSitio(S))return false;
+  return S.who==='toca'||(S.who==='ale'&&w==='alejandra'&&secCerca(S))}
+function quieto(){Object.assign(inp,{l:0,r:0,j:0});HD.d=0}
+function botonesMando(){const b=(k,t,c='')=>({k,t,c});
+  if(CINE.on)return{m:'fila',tit:'Mirad la tele',bs:[b('cine','Saltar ⏭','ancho')]};
+  if(DLG)return{m:'fila',tit:'Mirad la tele',bs:[b('tap','Seguir ▶','ancho'),b('skip','Saltar diálogo','peq')]};
+  if(MAPA){if(MAPA.mode==='trans')return{m:'fila',tit:'Mirad la tele',bs:[b('map:1','Seguir ▶','ancho')]};
+    return{m:'lista',tit:'¿A dónde vamos?',bs:CAPN.map((n,i)=>b('map:'+(i+1),(i+1)+' · '+(capAbierto(i+1)?n:'Por descubrir')))}}
+  if(!$('#ov').classList.contains('off')){const bt=M.snap&&M.snap.s.bt||[];
+    return{m:'lista',tit:bt.length?'Elegid':'Mirad la tele',bs:bt.map(([s,t])=>b('btn:'+s,t))}}
+  if(state!=='play'||!L)return{m:'fila',tit:'Mirad la tele',bs:[]};
+  if(MANOMODO||L.finale)return{m:'mano',tit:'Mueve tu manita por la tele',bs:[b('agarra',HD.d?'🖐 Soltar':'✊ Agarrar',HD.d?'puesto':''),b('toca','👆 Tocar'),...(puedeCoger(M.me)?[b('sec','📄 Coger','brilla')]:[]),...(L.finale?[]:[b('mandos','🎮 Botones')])]};
+  const extra=[];if(puedeCoger(M.me))extra.push(b('sec','📄 Coger','brilla'));
+  if(L.iso){const bs=[b('paso:nw','↖'),b('paso:ne','↗'),b('paso:sw','↙'),b('paso:se','↘')],c=ISO.ch&&ISO.ch[M.me];if(!c)return{m:'fila',tit:'Mirad la tele',bs:[]};
+    if(!ISO.fixed)extra.push(b('view:-1','⟲ Girar'),b('view:1','Girar ⟳'));
+    ISO.rot.forEach((r,i)=>{if((r.who==='alba')===(M.me==='alba')&&!rotWho(r)&&!crankFar(r,null,ISO.ch.alba.node,ISO.ch.alejandra.node))extra.push(b('crank:'+i,'⚙ Manivela','brilla'))});
+    if(M.me==='alba'){const n=ISO.nodes[c.node];if(n&&n.ctl!=null)extra.push(b('lift:'+n.ctl,'⬍ Elevador','brilla'))}
+    else{const n=ISO.nodes[c.node];if(n&&n.post&&(ISO.lantern==='alejandra'||ISO.lantern===c.node))extra.push(b('lantern',ISO.lantern==='alejandra'?'🏮 Colgar farol':'🏮 Coger farol','brilla'))}
+    if(ISO.clouds)extra.push(b('cloud',ISO.moon?'☁ Nubes':'🌙 Luna'));
+    return{m:'iso',tit:'Mirad la tele',bs,extra:[...extra,b('rst','↻ Reiniciar','peq')]}}
+  if(M.me==='alba'&&(L.look||LOOKW||candadoCerca()))extra.push(b(candadoCerca()?'key':'look',candadoCerca()?'🗝 Llave':'👁 Mirar','brilla'));
+  return{m:'pad',tit:'Mirad la tele',bs:[b('l','‹'),b('r','›'),b('j','⤒')],extra:[...extra,b('mano','✋ La mano'),b('rst','↻ Reiniciar','peq')]}}
+function pulsaMando(k,v){const[a,x]=k.split(/:(.*)/s);
+  if(a==='l'||a==='r'){inp[a]=v;return}
+  if(a==='j'){inp.j=v;if(v)ask('jump');return}
+  if(!v)return;
+  if(a==='mano'){quieto();MANOMODO=true;HD.x=.5;HD.y=.55}else if(a==='mandos'){quieto();MANOMODO=false}
+  else if(a==='agarra')HD.d=HD.d?0:1;else if(a==='toca'){HD.n++;HD.d=0}
+  else if(a==='sec')ask('sec',secKey());else if(a==='map')ask('map',MAPA_P[+x][0],MAPA_P[+x][1]);
+  else if(a==='btn')ask('btn',x);else if(a==='paso')ask('paso',...PASOS[x]);else if(a==='view')ask('view',+x);
+  else if(a==='crank'||a==='lift')ask(a,+x);else ask(a)}
+function mandoVis(){const activo=guest()&&M.tv&&M.tvWho&&!M.tvMenu;if(!activo){if(MANDO){MANDO.remove();MANDO=MK=null;MANOMODO=false;quieto()}return}
+  if(!MANDO){MANDO=document.createElement('div');MANDO.id='mando';document.body.appendChild(MANDO);MK=null}
+  if(!(state==='play'&&L&&!DLG&&!MAPA)){MANOMODO=false}
+  const v=botonesMando();if(!(v.m==='mano'))HD.d=0;const k=JSON.stringify([M.me,v]);if(k===MK)return;
+  // si cambian los botones con alguno apretado, que no se quede pulsado
+  const antes=MANDO.dataset.m;MK=k;if(!(antes==='pad'&&v.m==='pad'))Object.assign(inp,{l:0,r:0,j:0});
+  if(antes==='pad'&&v.m==='pad'){const z=MANDO.querySelector('.extra');z.innerHTML=html(v.extra);ata(z);return}
+  MANDO.className=M.me;MANDO.dataset.m=v.m;
+  MANDO.innerHTML=`<p>${v.tit} · eres <b>${NOM[M.me]}</b></p>`+(v.m==='mano'?'<div class="panel"><span>Desliza el dedo aquí</span></div>':'')+`<div class="main">${html(v.bs)}</div>`+(v.extra?`<div class="extra">${html(v.extra)}</div>`:'');
+  ata(MANDO);const p=MANDO.querySelector('.panel');if(p)panelTactil(p)}
+function html(bs){return bs.map(b=>`<button data-k="${esc(b.k)}" class="${b.c}">${esc(b.t)}</button>`).join('')}
+function ata(z){z.querySelectorAll('button').forEach(b=>{const k=b.dataset.k;let on_=0,y0=0;
+  const lista=b.closest('#mando').dataset.m==='lista';
+  if(lista){b.onclick=()=>{audio();pulsaMando(k,1)};return} // la lista se puede deslizar: solo cuenta el toque
+  b.addEventListener('pointerdown',e=>{e.preventDefault();audio();try{b.setPointerCapture(e.pointerId)}catch(_){}on_=1;b.classList.add('on');pulsaMando(k,1);mandoVis()});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(n=>b.addEventListener(n,()=>{if(!on_)return;on_=0;b.classList.remove('on');pulsaMando(k,0)}))})}
+function panelTactil(p){let a=null,mov=0;
+  p.addEventListener('pointerdown',e=>{e.preventDefault();audio();try{p.setPointerCapture(e.pointerId)}catch(_){}a=[e.clientX,e.clientY];mov=0});
+  p.addEventListener('pointermove',e=>{if(!a)return;const dx=e.clientX-a[0],dy=e.clientY-a[1];a=[e.clientX,e.clientY];mov+=Math.abs(dx)+Math.abs(dy);
+    HD.x=Math.max(0,Math.min(1,HD.x+dx/p.clientWidth*1.15));HD.y=Math.max(0,Math.min(1,HD.y+dy/p.clientHeight*1.15))});
+  p.addEventListener('pointerup',()=>{if(a&&mov<8&&!HD.d)HD.n++;a=null});p.addEventListener('pointercancel',()=>a=null)}
+// en la tele: las manitas. Tocan el juego igual que un dedo.
+const MANOS={};let AGARRA=null;
+function toca(tipo,w,x,y){M.hand=w;try{cv.dispatchEvent(new PointerEvent(tipo,{clientX:x,clientY:y,pointerId:w==='alba'?901:902,bubbles:true}))}finally{M.hand=null}}
+function mano(w,hd){let m=MANOS[w];if(!hd){if(m){if(m.d){toca('pointerup',w,m.px,m.py);AGARRA=null}m.el.remove();delete MANOS[w]}return}
+  const[x,y,d,n]=hd,px=x*innerWidth,py=y*innerHeight;
+  if(!m){const el=document.createElement('div');el.className='manita '+w;el.textContent='☝';document.body.appendChild(el);m=MANOS[w]={el,d:0,n,px,py}}
+  m.el.style.transform=`translate(${px}px,${py}px)`;
+  if(m.d&&(px!==m.px||py!==m.py))toca('pointermove',w,px,py);
+  if(n>m.n&&!m.d&&!AGARRA){toca('pointerdown',w,px,py);toca('pointerup',w,px,py)}
+  if(d&&!m.d){if(AGARRA&&AGARRA!==w)toast('Tu hermana está moviendo algo.');else{AGARRA=w;m.d=1;toca('pointerdown',w,px,py)}}
+  else if(!d&&m.d){m.d=0;AGARRA=null;toca('pointerup',w,px,py)}
+  m.el.classList.toggle('agarra',!!m.d);m.el.textContent=m.d?'✊':'☝';Object.assign(m,{n,px,py})}
+// un paso en el diorama hacia donde apunta la flecha, según se ve en la tele
+function paso(w,sx,sy){const c=ISO.ch[w];if(!L.iso||!c||c.from||c.path.length)return;const a=PJ(...rotNodePos(c.node));let best=null,bs=.5;
+  for(const id of isoNbrs(c.node)){const b=PJ(...rotNodePos(id)),dx=b[0]-a[0],dy=b[1]-a[1],s=(dx*sx+dy*sy)/(Math.hypot(dx,dy)||1);if(s>bs){const p=isoPath(w,id);if(p&&p.length){bs=s;best=p}}}
+  if(best){c.path=best;clearHint()}else fx('error')}
+// señales: dónde está la hermana que no se ve, y cuándo se puede coger un secreto
+let FUERA=null,ARO=null;
+function senales(){const ver=on()&&L&&!L.iso&&!L.finale&&state==='play'&&chars.length>1&&!(M.tv&&M.tvWho);
+  if(!FUERA){FUERA=document.createElement('div');FUERA.id='fuera';document.body.appendChild(FUERA);ARO=document.createElement('div');ARO.id='aro';document.body.appendChild(ARO)}
+  let hay=false;if(ver)for(const c of chars){if(!local()&&c.id===M.me)continue;const x=((c.x+c.w/2)*T-cam.x)*ZM,y=((c.y+c.h/2)*T-cam.y)*ZM;if(x>-6&&x<VW+6&&y>-6&&y<VH+6)continue;
+    const px=Math.max(34,Math.min(VW-34,x)),py=Math.max(70,Math.min(VH-110,y)),g=Math.atan2(y-py,x-px);hay=true;
+    FUERA.className=c.id;FUERA.innerHTML=`<i style="transform:rotate(${g}rad) translateX(30px)">➤</i>${c.id==='alba'?'Alba':'Ale'}`;FUERA.style.transform=`translate(${px}px,${py}px)`}
+  FUERA.style.display=hay?'grid':'none';
+  const k=on()&&L&&secKey(),S=k&&SECRETOS[k];let at=null,quien=null;
+  if(S&&!secGot(k)&&!SECF&&state==='play'&&!(M.tv&&M.tvWho)){const s=secSitio(S);if(s){if(S.who==='alba'){if(secJunto(S)){at=s;quien='alba'}}else if(S.who==='toca'||secCerca(S)){at=s;quien=S.who==='toca'?'todas':'alejandra'}}}
+  ARO.style.display=at?'block':'none';if(at){const r=Math.max(34,at.w*1.5);ARO.className=quien;Object.assign(ARO.style,{width:r+'px',height:r+'px',transform:`translate(${at.x*ZM-r/2}px,${(at.y-at.w*.6)*ZM-r/2}px)`})}}
+
 // en la sala de la tele, el móvil también puede dar la salida
 function salidaTele(){if(!(guest()&&M.tv&&M.tvWho))return;let b=$('#tvgo');const ver=M.tvMenu&&M.snap&&Object.keys(M.snap.taken).length===2;
   if(ver&&!b){b=document.createElement('button');b.id='tvgo';b.className='btn';b.textContent='¡Vamos!';b.onclick=()=>ask('go');document.body.appendChild(b)}else if(!ver&&b)b.remove()}
 
 // ---- pantalla «cómo jugáis» ----
 let SEL=null;
-const css=`#mando{position:fixed;inset:0;z-index:40;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;grid-template-rows:auto 1fr auto;gap:12px;padding:30px max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:#f3e3c8;font-family:Nunito,sans-serif;color:#4a3028}
-#mando p{grid-column:1/5;margin:0;text-align:center;font-weight:800}#mando button{grid-row:2;border-radius:26px;border:4px solid #8a63c4;background:#fffaf0;font:800 min(18vmin,64px) Nunito;color:#4a3028;touch-action:none;padding:0}#mando.alejandra button{border-color:#d2577f}
-#mando button.on{transform:scale(.95);background:#f0d8b0}#mando .ver{grid-row:3;grid-column:1/5;font-size:15px;padding:9px;border-width:2px;border-radius:14px}
-#volvermando{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:41;font:800 14px Nunito;padding:9px 18px;border-radius:99px;border:0;background:#8a63c4;color:#fff}
+const css=`#mando{position:fixed;inset:0;z-index:53;display:flex;flex-direction:column;gap:10px;padding:28px max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:#f3e3c8;font-family:Nunito,sans-serif;color:#4a3028}
+#mando p{margin:0;text-align:center;font-weight:800}#mando button{border-radius:20px;border:4px solid #8a63c4;background:#fffaf0;font:800 min(6vmin,22px) Nunito;color:#4a3028;touch-action:none;padding:8px 14px;min-height:46px}#mando.alejandra button{border-color:#d2577f}
+#mando button.on{transform:scale(.95);background:#f0d8b0}#mando button.peq{font-size:13px;border-width:2px;min-height:36px}#mando button.brilla{background:#ffe9a8;animation:brilla 1s ease-in-out infinite alternate}#mando button.puesto{background:#f0d8b0}@keyframes brilla{to{box-shadow:0 0 16px #e0a020}}
+#mando .main{flex:1;display:flex;gap:12px;min-height:0}#mando .extra{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#mando[data-m=pad] .main button{flex:1;font-size:min(18vmin,64px);border-radius:26px}
+#mando[data-m=iso] .main{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}#mando[data-m=iso] .main button{font-size:min(13vmin,48px)}
+#mando[data-m=fila] .main{align-items:center;justify-content:center;flex-direction:column}#mando .ancho{width:min(90%,520px);flex:1;max-height:190px;font-size:min(9vmin,34px)}
+#mando[data-m=lista] .main{flex-direction:column;overflow:auto;align-items:center}#mando[data-m=lista] button{width:min(90%,520px);flex:none;touch-action:pan-y}
+#mando[data-m=mano] .main{flex:none;justify-content:center;flex-wrap:wrap}#mando .panel{flex:1;min-height:0;border:3px dashed #8a63c4;border-radius:22px;touch-action:none;display:grid;place-items:center;font-weight:800;opacity:.75}#mando.alejandra .panel{border-color:#d2577f}
+.manita{position:fixed;left:0;top:0;z-index:45;margin:-6px 0 0 -20px;font-size:40px;line-height:1;pointer-events:none;color:#fff;text-shadow:0 0 4px #8a63c4,0 0 10px #8a63c4,0 0 3px #4a3028;transition:transform .08s linear}.manita.alejandra{text-shadow:0 0 4px #d2577f,0 0 10px #d2577f,0 0 3px #4a3028}.manita.agarra{font-size:46px}
+#fuera{position:fixed;left:0;top:0;margin:-23px 0 0 -23px;width:46px;height:46px;z-index:3;display:none;place-items:center;border-radius:50%;border:3px solid #fff;background:#8a63c4;color:#fff;font:800 13px Nunito;pointer-events:none}#fuera.alejandra{background:#d2577f}#fuera i{position:absolute;font-style:normal;font-size:18px;color:#8a63c4;text-shadow:0 0 3px #fff}#fuera.alejandra i{color:#d2577f}
+#aro{position:fixed;left:0;top:0;z-index:2;display:none;border-radius:50%;border:4px solid #f2c14e;pointer-events:none;animation:brilla 1s ease-in-out infinite alternate}#aro.alba{border-color:#8a63c4}#aro.alejandra{border-color:#d2577f}
 #tvgo{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:56}
 #msel{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:10px;padding:14px;overflow:auto;text-align:center;background:linear-gradient(#fbf3e6e8,#f3e3c8f2),var(--desvan) center/cover;font-family:Nunito,sans-serif;color:#4a3028}
 #msel h2{font:400 clamp(24px,8vmin,40px) Fondamento,serif;color:#7a3420;margin:0}#msel p{margin:0;max-width:34em;font-size:15px}#msel .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
@@ -4559,7 +4645,7 @@ body.indlg #pad2,body.portada #pad2,body.enmapa #pad2{display:none!important}
 .p2 button.on{transform:scale(.92);background:#f0d8b0}.p2 [data-k=j]{order:0}.p2 .tap{display:none}
 #pad2.iso [data-k=l],#pad2.iso [data-k=r],#pad2.iso [data-k=j]{display:none}#pad2.iso{bottom:110px}#pad2.iso .tap{display:block;grid-column:1/3;width:auto;height:auto;border-radius:16px;font-size:14px;padding:10px}#pad2.iso .tap.sel{background:#8a63c4;color:#fff}#pad2.iso .alejandra .tap.sel{background:#d2577f}
 #mjchip{position:fixed;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:55;font:800 11px Nunito,sans-serif;padding:2px 10px;border-radius:99px;color:#fff;background:#8a63c4cc;pointer-events:none}`;
-const V='Prueba multijugador 5';
+const V='Prueba multijugador 6';
 function selBox(h){if(!SEL){SEL=document.createElement('div');SEL.id='msel';document.body.appendChild(SEL);
     SEL.addEventListener('keydown',e=>e.stopPropagation());SEL.addEventListener('keyup',e=>e.stopPropagation())}
   SEL.innerHTML=h+`<div class="v">${V}</div>`;SEL.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{audio();act(b.dataset.a)})}
@@ -4592,13 +4678,13 @@ function act(a){PANT=a;
     abre().then(()=>{recuerda();act('buscando')},sinRed);return selBox('<h2>Conectando…</h2>')}}
 function sinRed(){salir();selBox(`<h2>No hay conexión entre móviles aquí</h2><p>${WEB?'No se ha podido abrir la sala. Comprueba que hay internet y vuelve a probar.':'Esta página solo puede unir dos móviles abierta en claude.ai, con la sesión iniciada en los dos.'}</p>${B('Volver','inicio','s')}`)}
 async function abre(){const m=M.mode,n=await conecta(M.code,recibe);if(M.mode!==m){n.close();return}M.net=n;botones()}
-function salir(){if(M.net){try{M.net.send(null);M.net.close()}catch(_){}}M.net=null;M.mode=null;M.pg=null;M.scN=null;M.sc=null;M.tv=false;M.tvWho=null;M.pads={};if(M.mudo===false)SND.silencio(false);M.mudo=null;M.peer=false;M.other=null;M.hola=0;M.snap=null;botones()}
+function salir(){if(M.net){try{M.net.send(null);M.net.close()}catch(_){}}mano('alba',null);mano('alejandra',null);M.net=null;M.mode=null;M.pg=null;M.scN=null;M.sc=null;M.tv=false;M.tvWho=null;M.pads={};if(M.mudo===false)SND.silencio(false);M.mudo=null;M.peer=false;M.other=null;M.hola=0;M.snap=null;botones()}
 function botones(){document.body.classList.toggle('coop',on());document.body.classList.toggle('coop-local',local());
   if(M.mode==='local'&&!PADS)PADS=creaPads();if(M.mode!=='local'&&PADS){PADS.remove();PADS=null}
   let c=$('#mjchip');if(on()&&!local()&&M.net&&!(M.tv&&!M.tvWho)){if(!c){c=document.createElement('div');c.id='mjchip';document.body.appendChild(c)}chip();c.style.background=M.me==='alba'?'#8a63c4cc':'#d2577fcc';if(chars.length){active=idx(M.me);updLkBtn()}}else if(c)c.remove()}
 function init(){const s=document.createElement('style');s.textContent=css;document.head.appendChild(s);requestAnimationFrame(cada);act('inicio')}
 setTimeout(init,0);
-return{M,inps,act,ask,pick:w=>{active=idx(w)},get on(){return on()},world,screen}})();
+return{M,inps,act,ask,zm:()=>ZM,pick:w=>{active=idx(w)},get on(){return on()},world,screen}})();
 window.__mj=MJ;
 // ---------- sonido (piano suave) ----------
 const SND=(window.Sonido||{efecto(){},continuo(){},voz(){},atenuar(){},musica(){},color(){},iniciar(){},silencio(){return false},estaSilenciado(){return false},musicaActual(){return null}});

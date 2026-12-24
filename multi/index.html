@@ -4247,14 +4247,15 @@ card=function(html,after){secCard0(html,after);const ref=$('#card').querySelecto
 window.__sec={S:SECRETOS,album:secAlbum,get F(){return SECF},get Q(){return SECQ},sitio:()=>secSitio(SECRETOS[secKey()]),junto:()=>secJunto(SECRETOS[secKey()]),cerca:()=>secCerca(SECRETOS[secKey()])};
 // ---------- multijugador (dos princesas a la vez) ----------
 // Todo el modo vive aquí: envuelve funciones del juego sin cambiarlas, para poder pegarlo sobre una versión más nueva.
-// Modos: null = solo (el juego de siempre), 'local' = dos en la misma pantalla, 'host' = sala creada, 'guest' = unido a una sala.
+// Modos: null = solo (el juego de siempre), 'local' = dos en la misma pantalla, 'host' = sala creada, 'guest' = unido a una sala,
+// 'tv' = esta pantalla enseña el juego y dos móviles (guest) llevan una princesa cada uno.
 // El host manda: ejecuta el juego de verdad y guarda la partida; el invitado envía sus botones y sigue lo que dice el host.
 let ZM=1;
 const MJ=(()=>{
 const WHO=['alba','alejandra'],NOM={alba:'Alba',alejandra:'Alejandra'},idx=w=>w==='alba'?0:1,otra=w=>w==='alba'?'alejandra':'alba';
-const M={gots:{},seen:0,mode:null,me:'alba',code:null,net:null,peer:false,seq:0,got:0,ev:[],sync:false,kind:null,snap:null,nsnap:0,peerT:0};
+const M={pads:{},tvWho:null,tv:false,gots:{},seen:0,mode:null,me:'alba',code:null,net:null,peer:false,seq:0,got:0,ev:[],sync:false,kind:null,snap:null,nsnap:0,peerT:0};
 const inps={alba:{l:0,r:0,j:0},alejandra:{l:0,r:0,j:0}};
-const on=()=>!!M.mode,guest=()=>M.mode==='guest',local=()=>M.mode==='local';
+const on=()=>!!M.mode,guest=()=>M.mode==='guest',tele=()=>M.mode==='tv',local=()=>M.mode==='local'||tele();
 // qué botones tiene pulsados cada princesa
 function inpOf(w){if(local())return inps[w];return w===M.me?M.own||inp:inps[w]}
 function as(w,fn){const a=active;active=idx(w);try{return fn()}finally{active=a}}
@@ -4402,11 +4403,16 @@ async function conecta(code,onMsg){
   throw new Error('sin sala')}
 let lastFallo=0;function fallo(t){if(performance.now()-lastFallo<6000)return;lastFallo=performance.now();toast(t)}
 function publish(){if(!M.net)return;const ahora=performance.now(),h=document.hidden?1:0;
-  if(guest()){const d=panels.findIndex(p=>p.drag),p=panels[d];M.net.send({r:'g',id:mid,h,i:[inp.l,inp.r,inp.j],ev:M.ev,d:d<0?null:[d,p.drag.o0,p.drag.s,p.drag.sy,r2(p.drag.w.x),r2(p.drag.w.y)],t:Math.round(ahora)})}
+  if(tele()){const taken={},i2={};for(const[w,d]of Object.entries(M.pads))if(ahora-d.t<4000)taken[w]=d.id; // un móvil callado deja libre a su princesa
+   for(const w of WHO){const v=inps[w];i2[w]=[v.l,v.r,v.j]}
+    return M.net.send({r:'h',id:mid,h,tv:1,taken,i2,menu:SEL?1:0,s:screen(),w:world(),t:Math.round(ahora)})}
+  if(guest()){const d=panels.findIndex(p=>p.drag),p=panels[d];M.net.send({r:'g',id:mid,h,who:M.tv?M.tvWho:undefined,i:[inp.l,inp.r,inp.j],ev:M.ev,d:d<0?null:[d,p.drag.o0,p.drag.s,p.drag.sy,r2(p.drag.w.x),r2(p.drag.w.y)],t:Math.round(ahora)})}
   else M.net.send({r:'h',id:mid,h,me:M.me,i:[inp.l,inp.r,inp.j],s:screen(),w:world(),t:Math.round(ahora)})}
 function recibe(m,peer){
-  if(!m){if(peer===M.other){M.other=null;M.peer=false;quieta();toast('Tu pareja se ha desconectado.');pinta();botones()}return}
+  if(!m){if(tele()){for(const[w,d]of Object.entries(M.pads))if(d.peer===peer){delete M.pads[w];suelta(w);Object.assign(inps[w],{l:0,r:0,j:0});toast('El móvil de '+NOM[w]+' se ha desconectado.');pintaTele()}return}
+    if(peer===M.other){M.other=null;M.peer=false;quieta();toast('Tu pareja se ha desconectado.');pinta();botones()}return}
   if(m.r===(guest()?'g':'h'))return;
+  if(tele())return recibeTele(m,peer);
   M.away=m.h;
   if(M.mode==='host'){if(M.other&&peer!==M.other&&performance.now()-M.peerT<2500)return;const primera=!M.other;M.other=peer;M.peer=true;M.peerT=performance.now();if(primera){fx('campanillas');pinta();botones()}
     // lo que pidió antes de que yo estuviera no se repite
@@ -4414,9 +4420,28 @@ function recibe(m,peer){
     const q=inps[otra(M.me)];[q.l,q.r,q.j]=m.i;
     const d=m.d;if(d&&panels[d[0]]){const p=panels[d[0]];if(!(p.pinned&&!p.tira)){if(!p.pinned){p.target=null;p.alt=0}p.drag={o0:d[1],s:d[2],sy:d[3],w:{x:d[4],y:d[5]},red:1}}}else suelta();
     for(const e of m.ev)if(e[0]>M.gots[id]){M.gots[id]=e[0];run(otra(M.me),e[1],e.slice(2))}}
-  else{const primera=!M.peer;M.other=peer;M.peer=true;M.peerT=performance.now();
-    const mio=otra(m.me);if(primera||M.me!==mio){M.me=mio;if(chars.length)active=idx(mio);cierraSel();botones()}
-    [inps[m.me].l,inps[m.me].r,inps[m.me].j]=m.i;M.snap=m;follow(m.s)}}
+  else{const primera=!M.peer;M.other=peer;M.peer=true;M.peerT=performance.now();M.tvMenu=m.menu;
+    if(m.tv){M.tv=true;if(M.mudo==null&&SND.silencio){M.mudo=SND.estaSilenciado();SND.silencio(true)}
+      // en la tele cada móvil elige su princesa; si otro móvil la tiene, se vuelve a elegir
+      if(M.tvWho&&m.taken[M.tvWho]&&m.taken[M.tvWho]!==mid)M.tvWho=null;
+      if(!M.tvWho){eligeTele(m.taken);return}
+      M.me=M.tvWho;if(SEL){cierraSel();botones()}if(chars.length)active=idx(M.me);
+      const o=otra(M.me);[inps[o].l,inps[o].r,inps[o].j]=m.i2[o]}
+    else{const mio=otra(m.me);if(primera||M.me!==mio){M.me=mio;if(chars.length)active=idx(mio);cierraSel();botones()}
+      [inps[m.me].l,inps[m.me].r,inps[m.me].j]=m.i}
+    M.snap=m;follow(m.s)}}
+function recibeTele(m,peer){if(m.r!=='g')return;
+  for(const[w,d]of Object.entries(M.pads))if(d.peer===peer&&w!==m.who)delete M.pads[w];
+  const w=m.who;if(!w)return;const d=M.pads[w];if(d&&d.peer!==peer&&performance.now()-d.t<2500)return;
+  const nuevo=!d||d.peer!==peer;M.pads[w]={peer,id:m.id,t:performance.now(),away:m.h};if(nuevo){fx('campanillas');pintaTele()}
+  [inps[w].l,inps[w].r,inps[w].j]=m.i;
+  const g=m.d;if(g&&panels[g[0]]){const p=panels[g[0]];if(!(p.pinned&&!p.tira)){if(!p.pinned){p.target=null;p.alt=0}p.drag={o0:g[1],s:g[2],sy:g[3],w:{x:g[4],y:g[5]},red:w}}}else suelta(w);
+  if(M.gots[m.id]==null)M.gots[m.id]=m.ev.length?m.ev[m.ev.length-1][0]:0;
+  for(const e of m.ev)if(e[0]>M.gots[m.id]){M.gots[m.id]=e[0];if(e[1]==='go'){if(SEL&&Object.keys(M.pads).length===2)empieza()}else run(w,e[1],e.slice(2))}}
+function pintaTele(){if(SEL&&PANT==='sala')act('tele-pinta')}
+// el móvil, con la tele: qué princesa
+function eligeTele(taken){const k=WHO.filter(w=>!taken[w]).join();if(SEL&&M.elige===k)return;M.elige=k;
+  selBox(`<h2>¿Quién eres tú?</h2><p>El juego se ve en la tele.</p><div class="row">${WHO.map(w=>taken[w]?'':B(NOM[w],'tv-'+w)).join('')||'<p>Ya hay dos móviles jugando.</p>'}</div>${B('Salir','inicio','s')}`)}
 function quieta(){Object.assign(inps[otra(M.me)],{l:0,r:0,j:0});suelta()}
 // sin noticias de la pareja: su princesa se para y se avisa arriba
 const ausente=()=>on()&&!local()&&M.net&&(!M.peer||M.away||performance.now()-M.peerT>2000);
@@ -4426,18 +4451,18 @@ document.addEventListener('visibilitychange',()=>{if(!on())return;if(document.hi
 addEventListener('blur',()=>{if(on())Object.assign(inp,{l:0,r:0,j:0})});
 // la sala se recuerda un rato: si el móvil recarga la página, se vuelve con un toque
 const SK='multi-libro-sala';
-function recuerda(){try{localStorage.setItem(SK,JSON.stringify({c:M.code,m:M.mode,p:M.me,t:Date.now()}))}catch(_){}}
+function recuerda(){try{localStorage.setItem(SK,JSON.stringify({c:M.code,m:M.mode,p:M.me,w:M.tvWho,t:Date.now()}))}catch(_){}}
 function recordada(){try{const s=JSON.parse(localStorage.getItem(SK));return s&&Date.now()-s.t<3*3600e3?s:null}catch(_){return null}}
 function olvida(){try{localStorage.removeItem(SK)}catch(_){}}
 async function reconecta(){if(!M.net||M.re)return;M.re=1;const n=M.net;M.net=null;try{n.close()}catch(_){}
   while(on()&&!local()){try{await abre();break}catch(_){await new Promise(r=>setTimeout(r,3000))}}M.re=0}
-function suelta(){for(const p of panels)if(p.drag&&p.drag.red){p.drag=null;if(!p.pinned)p.target=Math.max(p.min,Math.min(p.max,Math.round(p.off)))}}
+function suelta(w){for(const p of panels)if(p.drag&&p.drag.red&&(!w||p.drag.red===w)){p.drag=null;if(!p.pinned)p.target=Math.max(p.min,Math.min(p.max,Math.round(p.off)))}}
 // pulso: el host manda 20 fotos por segundo; el invitado sus botones
-setInterval(()=>{if(!M.net)return;if(guest()&&!M.peer&&!M.hola)return;publish();chip();if(M.peer&&performance.now()-M.peerT>700)quieta();if(M.peer&&!guest()&&performance.now()-M.vivo>20000){M.vivo=performance.now();recuerda()}},50);
+setInterval(()=>{if(!M.net)return;if(guest()&&!M.peer&&!M.hola)return;publish();if(tele()){for(const[w,d]of Object.entries(M.pads))if(performance.now()-d.t>700){Object.assign(inps[w],{l:0,r:0,j:0});suelta(w)}mandoVis();return}chip();mandoVis();salidaTele();if(M.peer&&performance.now()-M.peerT>700)quieta();if(M.peer&&!guest()&&performance.now()-M.vivo>20000){M.vivo=performance.now();recuerda()}},50);
 // cada fotograma: cada móvil mira a su princesa
 let lt=performance.now();
 function cada(now){const dt=Math.min(.05,(now-lt)/1000);lt=now;
-  if(on()&&!local()&&chars.length){active=idx(M.me);if(guest()&&M.snap&&!M.snap.s.ov&&M.snap.s.c===CAP&&M.snap.s.l===lv)apply(M.snap.w,dt);
+  if(on()&&!local()&&chars.length&&!(M.tv&&!M.tvWho)){active=idx(M.me);if(guest()&&M.snap&&!M.snap.s.ov&&M.snap.s.c===CAP&&M.snap.s.l===lv)apply(M.snap.w,dt);
     for(const p of panels){if(p.drag&&!p.drag.red)p.solt=performance.now()}}
   if(local()){pads();gamepads()}
   requestAnimationFrame(cada)}
@@ -4466,9 +4491,37 @@ function gamepads(){const L2=navigator.getGamepads?[...navigator.getGamepads()].
   if(s.l!==o.l)inps[w].l=s.l;if(s.r!==o.r)inps[w].r=s.r;if(s.j!==o.j)pulsa(w,'j',s.j);if(s.a&&!o.a)pulsa(w,'a',1);
   if(s.ok&&!o.ok){if(DLG)dlgTap({preventDefault(){}});else if(!$('#ov').classList.contains('off')){const go=$('#go')||$('#nx');if(go)go.click()}}GP[n]=s})}
 
+// ---- el móvil como mando (con la tele) ----
+// En los puzles de 2D tapa el juego con botones grandes; «Tocar el puzle» lo destapa para mover capas y pintar.
+// En dioramas, diálogos y cartas no se pone: ahí se toca en el móvil igual que jugando con dos.
+let MANDO=null,verPuzle=false;
+function creaMando(){const d=document.createElement('div');d.id='mando';
+  d.innerHTML=`<p>Mirad la tele · eres <b></b></p><button data-m="l">‹</button><button data-m="r">›</button><button data-m="a">👁</button><button data-m="j">⤒</button><button data-m="ver" class="ver">👆 Tocar el puzle</button>`;
+  document.body.appendChild(d);const v=document.createElement('button');v.id='volvermando';v.textContent='🎮 Mando';document.body.appendChild(v);v.onclick=()=>{verPuzle=false;mandoVis()};
+  d.querySelectorAll('button').forEach(b=>{const k=b.dataset.m;
+    b.addEventListener('pointerdown',e=>{e.preventDefault();audio();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('on');
+      if(k==='l'||k==='r')inp[k]=1;else if(k==='j'){inp.j=1;ask('jump')}else if(k==='a'){if(M.me==='alejandra')return;ask(candadoCerca()?'key':'look')}else{verPuzle=true;mandoVis()}});
+    ['pointerup','pointercancel','lostpointercapture'].forEach(n=>b.addEventListener(n,()=>{b.classList.remove('on');if(k==='l'||k==='r'||k==='j')inp[k]=0}))});
+  return d}
+function mandoVis(){const activo=guest()&&M.tv&&M.tvWho&&!M.tvMenu;if(!activo){if(MANDO){MANDO.remove();$('#volvermando').remove();MANDO=null}return}
+  if(!MANDO)MANDO=creaMando();
+  const juega=state==='play'&&L&&!L.iso&&!L.finale&&!DLG&&!MAPA&&!CINE.on&&$('#ov').classList.contains('off');
+  MANDO.style.display=juega&&!verPuzle?'grid':'none';$('#volvermando').style.display=juega&&verPuzle?'block':'none';
+  if(juega){MANDO.querySelector('b').textContent=NOM[M.me];MANDO.className=M.me;
+    MANDO.querySelector('[data-m=a]').style.visibility=M.me==='alba'&&(L.look||LOOKW||candadoCerca())?'visible':'hidden';
+    MANDO.querySelector('[data-m=a]').textContent=candadoCerca()?'🗝':'👁'}}
+// en la sala de la tele, el móvil también puede dar la salida
+function salidaTele(){if(!(guest()&&M.tv&&M.tvWho))return;let b=$('#tvgo');const ver=M.tvMenu&&M.snap&&Object.keys(M.snap.taken).length===2;
+  if(ver&&!b){b=document.createElement('button');b.id='tvgo';b.className='btn';b.textContent='¡Vamos!';b.onclick=()=>ask('go');document.body.appendChild(b)}else if(!ver&&b)b.remove()}
+
 // ---- pantalla «cómo jugáis» ----
 let SEL=null;
-const css=`#msel{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:10px;padding:14px;overflow:auto;text-align:center;background:linear-gradient(#fbf3e6e8,#f3e3c8f2),var(--desvan) center/cover;font-family:Nunito,sans-serif;color:#4a3028}
+const css=`#mando{position:fixed;inset:0;z-index:40;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;grid-template-rows:auto 1fr auto;gap:12px;padding:30px max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:#f3e3c8;font-family:Nunito,sans-serif;color:#4a3028}
+#mando p{grid-column:1/5;margin:0;text-align:center;font-weight:800}#mando button{grid-row:2;border-radius:26px;border:4px solid #8a63c4;background:#fffaf0;font:800 min(18vmin,64px) Nunito;color:#4a3028;touch-action:none;padding:0}#mando.alejandra button{border-color:#d2577f}
+#mando button.on{transform:scale(.95);background:#f0d8b0}#mando .ver{grid-row:3;grid-column:1/5;font-size:15px;padding:9px;border-width:2px;border-radius:14px}
+#volvermando{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:41;font:800 14px Nunito;padding:9px 18px;border-radius:99px;border:0;background:#8a63c4;color:#fff}
+#tvgo{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:56}
+#msel{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:10px;padding:14px;overflow:auto;text-align:center;background:linear-gradient(#fbf3e6e8,#f3e3c8f2),var(--desvan) center/cover;font-family:Nunito,sans-serif;color:#4a3028}
 #msel h2{font:400 clamp(24px,8vmin,40px) Fondamento,serif;color:#7a3420;margin:0}#msel p{margin:0;max-width:34em;font-size:15px}#msel .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 #msel .btn small{display:block;font-weight:600;font-size:12px;opacity:.85}#msel .code{font:800 clamp(34px,13vmin,64px) Nunito;letter-spacing:.2em;color:#7a3420}
 #msel input{font:800 24px Nunito;width:8.5em;text-align:center;text-transform:uppercase;border-radius:12px;border:2px solid #c9a98a;padding:8px}#msel .v{font-size:11px;opacity:.5}
@@ -4480,7 +4533,7 @@ body.indlg #pad2,body.portada #pad2,body.enmapa #pad2{display:none!important}
 .p2 button.on{transform:scale(.92);background:#f0d8b0}.p2 [data-k=j]{order:0}.p2 .tap{display:none}
 #pad2.iso [data-k=l],#pad2.iso [data-k=r],#pad2.iso [data-k=j]{display:none}#pad2.iso{bottom:110px}#pad2.iso .tap{display:block;grid-column:1/3;width:auto;height:auto;border-radius:16px;font-size:14px;padding:10px}#pad2.iso .tap.sel{background:#8a63c4;color:#fff}#pad2.iso .alejandra .tap.sel{background:#d2577f}
 #mjchip{position:fixed;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:55;font:800 11px Nunito,sans-serif;padding:2px 10px;border-radius:99px;color:#fff;background:#8a63c4cc;pointer-events:none}`;
-const V='Prueba multijugador 3';
+const V='Prueba multijugador 4';
 function selBox(h){if(!SEL){SEL=document.createElement('div');SEL.id='msel';document.body.appendChild(SEL);
     SEL.addEventListener('keydown',e=>e.stopPropagation());SEL.addEventListener('keyup',e=>e.stopPropagation())}
   SEL.innerHTML=h+`<div class="v">${V}</div>`;SEL.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{audio();act(b.dataset.a)})}
@@ -4493,12 +4546,15 @@ function empieza(){cierraSel();botones();if(!tieneP())return prologo();
 let PANT=null;
 function pinta(){if(!SEL)return;if(PANT==='sala')act('sala-pinta')}
 function act(a){PANT=a;
-  if(a==='inicio'){if(M.mode)olvida();salir();return selBox(`<h2>¿Cómo jugáis?</h2>${B('Solo<small>'+(tieneP()?'Seguir el cuento':'Empezar el cuento')+'</small>','solo')}<div class="row">${B('Dos móviles<small>Cada uno con su princesa</small>','duo','s')}${B('En la tele<small>Todavía no</small>','tele','s')}</div>${B('Probar los dos en esta pantalla','local','s')}${recordada()?B('Volver a la sala '+recordada().c,'volver','s'):''}`)}
+  if(a==='inicio'){if(M.mode)olvida();salir();return selBox(`<h2>¿Cómo jugáis?</h2>${B('Solo<small>'+(tieneP()?'Seguir el cuento':'Empezar el cuento')+'</small>','solo')}<div class="row">${B('Dos móviles<small>Cada uno con su princesa</small>','duo','s')}${B('En la tele<small>Los móviles son los mandos</small>','tele','s')}</div>${B('Probar los dos en esta pantalla','local','s')}${recordada()?B('Volver a la sala '+recordada().c,'volver','s'):''}`)}
   if(a==='solo'){salir();return empieza()}
-  if(a==='volver'){const s=recordada();if(!s)return act('inicio');M.code=s.c;M.mode=s.m;M.me=s.p;M.other=null;M.peer=false;M.ev=[];M.snap=null;M.lejos=0;M.hola=s.m==='guest'?1:0;
-    abre().then(()=>{recuerda();if(s.m==='host')act('sala-pinta');else act('buscando')},sinRed);return selBox('<h2>Conectando…</h2>')}
+  if(a==='volver'){const s=recordada();if(!s)return act('inicio');M.code=s.c;M.mode=s.m;M.me=s.p;M.tvWho=s.w||null;M.pads={};M.other=null;M.peer=false;M.ev=[];M.snap=null;M.lejos=0;M.hola=s.m==='guest'?1:0;
+    abre().then(()=>{recuerda();if(s.m==='host')act('sala-pinta');else if(s.m==='tv')act('tele-pinta');else act('buscando')},sinRed);return selBox('<h2>Conectando…</h2>')}
   if(a==='buscando')return selBox(`<h2>Buscando la sala ${M.code}…</h2><p>En cuanto la encuentre, entras. Puede tardar unos segundos. Si no pasa nada, revisa el código${WEB?' y pon los dos móviles en la misma wifi':''}.</p>${B('Cancelar','inicio','s')}`);
-  if(a==='tele')return selBox(`<h2>En la tele</h2><p>Todavía no está. Lo siguiente es que la tele enseñe el juego y los móviles hagan de mando. Con mandos de la Play se puede probar ya con «los dos en esta pantalla».</p>${B('Volver','inicio','s')}`);
+  if(a==='tele'){if(!WEB&&!window.claude&&!window.BroadcastChannel)return sinRed();const L4='BCDFGLMNPRST',V4='AEIOU',r=s=>s[Math.random()*s.length|0];M.code=r(L4)+r(V4)+r(L4)+r(V4)+(WEB?r(L4)+r(V4):'');M.mode='tv';M.pads={};
+    abre().then(()=>{recuerda();act('tele-pinta')},sinRed);return selBox('<h2>Abriendo la sala…</h2>')}
+  if(a==='tele-pinta'){PANT='sala';const n=Object.keys(M.pads).length;return selBox(`<h2>En la tele</h2><div class="code">${M.code}</div><p>En cada móvil: abrid esta misma página → Dos móviles → Unirme → escribid el código.</p><p><b>${WHO.map(w=>NOM[w]+': '+(M.pads[w]?'dentro':'esperando…')).join(' · ')}</b></p><div class="row">${n===2?B('¡Vamos!','vamos'):''}${B('Cancelar','inicio','s')}</div>`)}
+  if(a.startsWith('tv-')){M.tvWho=a.slice(3);M.me=M.tvWho;M.elige=null;recuerda();cierraSel();botones();return}
   if(a==='local'){M.mode='local';M.me='alba';return empieza()}
   if(a==='duo')return selBox(`<h2>Dos móviles</h2><p>Los dos móviles tienen que tener abierta esta misma página${WEB?', mejor en la misma wifi':''}.</p><div class="row">${B('Crear sala<small>Aquí se guarda la partida</small>','crear')}${B('Unirme<small>Tengo un código</small>','unir','s')}</div>${B('Volver','inicio','s')}`);
   if(a==='crear')return selBox(`<h2>¿Quién eres tú?</h2><p>Tu pareja llevará a la otra.</p><div class="row">${B('Alba<small>Salta alto, planea, mira el agua</small>','soy-alba')}${B('Alejandra<small>Linterna, fuerza</small>','soy-alejandra')}</div>${B('Volver','duo','s')}`);
@@ -4510,10 +4566,10 @@ function act(a){PANT=a;
     abre().then(()=>{recuerda();act('buscando')},sinRed);return selBox('<h2>Conectando…</h2>')}}
 function sinRed(){salir();selBox(`<h2>No hay conexión entre móviles aquí</h2><p>${WEB?'No se ha podido abrir la sala. Comprueba que hay internet y vuelve a probar.':'Esta página solo puede unir dos móviles abierta en claude.ai, con la sesión iniciada en los dos.'}</p>${B('Volver','inicio','s')}`)}
 async function abre(){const m=M.mode,n=await conecta(M.code,recibe);if(M.mode!==m){n.close();return}M.net=n;botones()}
-function salir(){if(M.net){try{M.net.send(null);M.net.close()}catch(_){}}M.net=null;M.mode=null;M.pg=null;M.peer=false;M.other=null;M.hola=0;M.snap=null;botones()}
+function salir(){if(M.net){try{M.net.send(null);M.net.close()}catch(_){}}M.net=null;M.mode=null;M.pg=null;M.tv=false;M.tvWho=null;M.pads={};if(M.mudo===false)SND.silencio(false);M.mudo=null;M.peer=false;M.other=null;M.hola=0;M.snap=null;botones()}
 function botones(){document.body.classList.toggle('coop',on());document.body.classList.toggle('coop-local',local());
-  if(local()&&!PADS)PADS=creaPads();if(!local()&&PADS){PADS.remove();PADS=null}
-  let c=$('#mjchip');if(on()&&!local()&&M.net){if(!c){c=document.createElement('div');c.id='mjchip';document.body.appendChild(c)}chip();c.style.background=M.me==='alba'?'#8a63c4cc':'#d2577fcc';if(chars.length){active=idx(M.me);updLkBtn()}}else if(c)c.remove()}
+  if(M.mode==='local'&&!PADS)PADS=creaPads();if(M.mode!=='local'&&PADS){PADS.remove();PADS=null}
+  let c=$('#mjchip');if(on()&&!local()&&M.net&&!(M.tv&&!M.tvWho)){if(!c){c=document.createElement('div');c.id='mjchip';document.body.appendChild(c)}chip();c.style.background=M.me==='alba'?'#8a63c4cc':'#d2577fcc';if(chars.length){active=idx(M.me);updLkBtn()}}else if(c)c.remove()}
 function init(){const s=document.createElement('style');s.textContent=css;document.head.appendChild(s);requestAnimationFrame(cada);act('inicio')}
 setTimeout(init,0);
 return{M,inps,act,ask,pick:w=>{active=idx(w)},get on(){return on()},world,screen}})();

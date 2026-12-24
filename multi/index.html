@@ -4308,17 +4308,21 @@ new MutationObserver(()=>{if(!on())return;for(const e of [$('#toast'),$('#card')
 
 // ---- secretos escondidos (secretos.js): los encuentra el anfitrión y salen en las dos pantallas ----
 // Alba cuenta como quieta según SUS botones, no los de la activa (que dentro de step es Alejandra).
-{const f0=secJunto;secJunto=function(S){if(on()&&!L.iso){const v=inpOf('alba');if(v.l||v.r||v.j)return false}return f0(S)}}
+// NUEVO = el juego ya pide a las dos pulsar un botón (secListo); si no, Alba lo coge quedándose quieta
+const NUEVO=typeof secListo==='function';
+if(NUEVO){const f0=secUpd;secUpd=function(){f0();if(on()&&!local())secBtn.style.display=L&&secListo()===M.me?'grid':'none'}}
+else{const f0=secJunto;secJunto=function(S){if(on()&&!L.iso){const v=inpOf('alba');if(v.l||v.r||v.j)return false}return f0(S)}}
 const secFind0=secFind;
 secFind=function(k,S,sx,sy){if(!on())return secFind0(k,S,sx,sy);
   if(M.hand&&S.who==='ale'&&M.hand!=='alejandra'){toast('Ese lo tiene que coger Alejandra.');return}
   if(!local()){
-    // el papel de Alejandra solo lo coge quien la lleva
+    // cada papel lo coge solo quien lleva a su princesa
     if(S.who==='ale'&&M.me!=='alejandra'&&!M.sync){toast('Ese lo tiene que coger Alejandra.');return}
+    if(NUEVO&&S.who==='alba'&&M.me!=='alba'&&!M.sync){toast('Ese lo tiene que coger Alba.');return}
     // el invitado no guarda nada: pide cogerlo (el de Alba lo decide el anfitrión al verla quieta)
-    if(guest()){if(S.who!=='alba'&&performance.now()-(M.secT||0)>800){M.secT=performance.now();ask('sec',k)}return}}
+    if(guest()){if((NUEVO||S.who!=='alba')&&performance.now()-(M.secT||0)>800){M.secT=performance.now();ask('sec',k)}return}}
   secFind0(k,S,sx,sy);M.sc=[k,(M.sc?M.sc[1]:0)+1];publish()};
-function cogeSec(w,k){const S=SECRETOS[k];if(!S||k!==secKey()||S.who==='alba'||secGot(k)||SECF||(S.who==='ale'&&(w!=='alejandra'||!secCerca(S))))return;
+function cogeSec(w,k){const S=SECRETOS[k];if(!S||k!==secKey()||secGot(k)||SECF||(S.who==='ale'&&(w!=='alejandra'||!secCerca(S)))||(S.who==='alba'&&(!NUEVO||w!=='alba'||!secJunto(S))))return;
   const at=secSitio(S)||{x:VW/2,y:VH/2,w:40};M.sync=true;try{secFind(k,S,at.x,at.y-at.w)}finally{M.sync=false}}
 // en el invitado: qué hay ya en el álbum y, si se acaba de encontrar uno, su animación
 function sigueSec(s){if(s.sec){if(!M.pg)M.pg={cap:s.c,lv:s.l,done:{}};M.pg.sec={};for(const k of s.sec)M.pg.sec[k]=1}
@@ -4535,7 +4539,7 @@ const PASOS={nw:[-.89,-.45],ne:[.89,-.45],sw:[-.89,.45],se:[.89,.45]};
 const CAPN=['El jardín de otoño','El lago de la luna','El bosque de los relojes','El castillo de nubes','La última página'];
 // ¿hay un papel que esta princesa pueda coger ahora?
 function puedeCoger(w){const k=secKey(),S=SECRETOS[k];if(!S||secGot(k)||SECF||state!=='play'||!secSitio(S))return false;
-  return S.who==='toca'||(S.who==='ale'&&w==='alejandra'&&secCerca(S))}
+  return S.who==='toca'||(S.who==='ale'&&w==='alejandra'&&secCerca(S))||(NUEVO&&S.who==='alba'&&w==='alba'&&secJunto(S))}
 function quieto(){Object.assign(inp,{l:0,r:0,j:0});HD.d=0}
 function botonesMando(){const b=(k,t,c='')=>({k,t,c});
   if(CINE.on)return{m:'fila',tit:'Mirad la tele',bs:[b('cine','Saltar ⏭','ancho')]};
@@ -4637,7 +4641,7 @@ const css=`#mando{position:fixed;inset:0;z-index:53;display:flex;flex-direction:
 #msel h2{font:400 clamp(24px,8vmin,40px) Fondamento,serif;color:#7a3420;margin:0}#msel p{margin:0;max-width:34em;font-size:15px}#msel .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 #msel .btn small{display:block;font-weight:600;font-size:12px;opacity:.85}#msel .code{font:800 clamp(34px,13vmin,64px) Nunito;letter-spacing:.2em;color:#7a3420}
 #msel input{font:800 24px Nunito;width:8.5em;text-align:center;text-transform:uppercase;border-radius:12px;border:2px solid #c9a98a;padding:8px}#msel .v{font-size:11px;opacity:.5}
-body.coop #sw{display:none!important}body.coop-local #mz,body.coop-local #bj,body.coop-local #lk,body.coop-local #ll,body.coop-local #lt{display:none!important}
+body.coop #sw{display:none!important}body.coop-tv #secbtn{display:none!important}body.coop-local #mz,body.coop-local #bj,body.coop-local #lk,body.coop-local #ll,body.coop-local #lt{display:none!important}
 #pad2{position:fixed;left:0;right:0;bottom:max(8px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;pointer-events:none;z-index:2;padding:0 max(8px,env(safe-area-inset-right)) 0 max(8px,env(safe-area-inset-left))}
 body.indlg #pad2,body.portada #pad2,body.enmapa #pad2{display:none!important}
 .p2{display:grid;grid-template-columns:repeat(2,auto);gap:6px;justify-items:center}.p2 b{grid-column:1/3;font:800 12px Nunito;padding:1px 8px;border-radius:9px;color:#fff;background:#8a63c4}.p2.alejandra b{background:#d2577f}
@@ -4645,7 +4649,7 @@ body.indlg #pad2,body.portada #pad2,body.enmapa #pad2{display:none!important}
 .p2 button.on{transform:scale(.92);background:#f0d8b0}.p2 [data-k=j]{order:0}.p2 .tap{display:none}
 #pad2.iso [data-k=l],#pad2.iso [data-k=r],#pad2.iso [data-k=j]{display:none}#pad2.iso{bottom:110px}#pad2.iso .tap{display:block;grid-column:1/3;width:auto;height:auto;border-radius:16px;font-size:14px;padding:10px}#pad2.iso .tap.sel{background:#8a63c4;color:#fff}#pad2.iso .alejandra .tap.sel{background:#d2577f}
 #mjchip{position:fixed;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:55;font:800 11px Nunito,sans-serif;padding:2px 10px;border-radius:99px;color:#fff;background:#8a63c4cc;pointer-events:none}`;
-const V='Prueba multijugador 6';
+const V='Prueba multijugador 7';
 function selBox(h){if(!SEL){SEL=document.createElement('div');SEL.id='msel';document.body.appendChild(SEL);
     SEL.addEventListener('keydown',e=>e.stopPropagation());SEL.addEventListener('keyup',e=>e.stopPropagation())}
   SEL.innerHTML=h+`<div class="v">${V}</div>`;SEL.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{audio();act(b.dataset.a)})}
@@ -4679,7 +4683,7 @@ function act(a){PANT=a;
 function sinRed(){salir();selBox(`<h2>No hay conexión entre móviles aquí</h2><p>${WEB?'No se ha podido abrir la sala. Comprueba que hay internet y vuelve a probar.':'Esta página solo puede unir dos móviles abierta en claude.ai, con la sesión iniciada en los dos.'}</p>${B('Volver','inicio','s')}`)}
 async function abre(){const m=M.mode,n=await conecta(M.code,recibe);if(M.mode!==m){n.close();return}M.net=n;botones()}
 function salir(){if(M.net){try{M.net.send(null);M.net.close()}catch(_){}}mano('alba',null);mano('alejandra',null);M.net=null;M.mode=null;M.pg=null;M.scN=null;M.sc=null;M.tv=false;M.tvWho=null;M.pads={};if(M.mudo===false)SND.silencio(false);M.mudo=null;M.peer=false;M.other=null;M.hola=0;M.snap=null;botones()}
-function botones(){document.body.classList.toggle('coop',on());document.body.classList.toggle('coop-local',local());
+function botones(){document.body.classList.toggle('coop',on());document.body.classList.toggle('coop-local',local());document.body.classList.toggle('coop-tv',tele());
   if(M.mode==='local'&&!PADS)PADS=creaPads();if(M.mode!=='local'&&PADS){PADS.remove();PADS=null}
   let c=$('#mjchip');if(on()&&!local()&&M.net&&!(M.tv&&!M.tvWho)){if(!c){c=document.createElement('div');c.id='mjchip';document.body.appendChild(c)}chip();c.style.background=M.me==='alba'?'#8a63c4cc':'#d2577fcc';if(chars.length){active=idx(M.me);updLkBtn()}}else if(c)c.remove()}
 function init(){const s=document.createElement('style');s.textContent=css;document.head.appendChild(s);requestAnimationFrame(cada);act('inicio')}

@@ -4,4 +4,4 @@ Las cuatro fuentes se distribuyen bajo la SIL Open Font License 1.1 (https://ope
 
 - Fondamento (Astigmatic) — títulos y diálogos
 - Nunito (Vernon Adams, Cyreal, Jacques Le Bailly) — texto
-- Patrick Hand (Patrick Wagesreiter) — notas escritas a mano
+- Nothing You Could Do (Kimberly Geswein) — notas escritas a mano

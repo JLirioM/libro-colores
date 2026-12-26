@@ -4405,11 +4405,12 @@ function run(w,name,a){const f={paso:()=>paso(w,a[0],a[1]),sec:()=>cogeSec(w,a[0
   rot:()=>{const r=ISO.rot[a[0]];if(r&&a[1]!==r.st&&isoTryRot(r,a[1]))fx('giro')},
   walk:()=>{const c=ISO.ch[w];if(c&&!c.from&&ISO.nodes[a[0]]){const p=isoPath(w,a[0]);if(p)c.path=p}},
   jump:()=>{const c=chars[idx(w)];if(c&&state==='play')c.jb=.14},
+  menu:()=>{if(state==='play')menu()},
   btn:()=>{const b=document.querySelector(a[0]);if(b&&b.closest('#ov:not(.off)'))b.click()},
   tap:()=>{if(DLG)dlgTap({preventDefault(){}})},skip:()=>dlgSkip(),
   map:()=>{if(!MAPA)return;const R=mapaRect(innerWidth,innerHeight);mapaTap({preventDefault(){},clientX:R.x+a[0]*R.w,clientY:R.y+a[1]*R.h})},
   cine:()=>CINE.skip(),rst:()=>$('#rst').click()}[name];
-  if(f&&(state==='play'||/btn|tap|skip|map|cine|rst/.test(name)))as(w,f)}
+  if(f&&(state==='play'||/btn|tap|skip|map|cine|rst|menu/.test(name)))as(w,f)}
 
 // ---- invitado: sus toques en pantallas van al host ----
 function sel(b){if(b.id)return'#'+b.id;const d=b.dataset;if(d.c!=null)return`[data-c="${d.c}"][data-i="${d.i}"]`;if(d.cine!=null)return`[data-cine="${d.cine}"]`;return null}
@@ -4440,7 +4441,7 @@ function world(){if(!L)return null;const w={c:chars.map(c=>[r2(c.x),r2(c.y),r2(c
   if(L.iso&&ISO.ch)w.i={v:ISO.v,r:ISO.rot.map(r=>r.st),f:ISO.lifts.map(l=>l.up),ln:ISO.lantern,m:ISO.moon?1:0,ch:WHO.map(n=>{const c=ISO.ch[n];return c?[c.node,c.from,r2(c.t),c.path,c.face]:null})};
   if(L.campo&&CAMPO)w.cp=[bits(CAMPO.ir,q=>q.on),bits(CAMPO.br,q=>q.on),CAMPO.ph];
   if(L.finale&&FIN)w.fn=bits(FIN.spots,q=>q.done);return w}
-function screen(){const t=$('#toast');const bt=tele()&&!$('#ov').classList.contains('off')?[...document.querySelectorAll('#ov button')].filter(b=>b.offsetParent&&!b.disabled&&b.id!=='goal'&&sel(b)).slice(0,24).map(b=>[sel(b),b.textContent.trim().replace(/\s+/g,' ').slice(0,40)]):undefined;
+function screen(){const t=$('#toast');const bt=tele()&&!$('#ov').classList.contains('off')?[...document.querySelectorAll('#ov button')].filter(b=>b.offsetParent&&!b.disabled&&b.id!=='goal'&&sel(b)).slice(0,80).map(b=>[sel(b),(b.dataset.c?b.dataset.c+'.':'')+b.textContent.trim().replace(/\s+/g,' ').slice(0,40)]):undefined;
   return{bt,sec:Object.keys(prog().sec||{}),sc:M.sc,c:CAP,l:lv,st:state,k:M.kind,ov:$('#ov').classList.contains('off')?0:1,
   dl:DLG?[DLG.id,DLG.i]:null,mp:MAPA&&MAPA.mode!=='trans'?(MAPA.anim==null?-1:MAPA.anim):null,ci:CINE.on||null,pg:MAPA||!$('#ov').classList.contains('off')?(p=>({cap:p.cap,lv:p.lv,fin:p.fin,done:p.done,lc:p.lc}))(prog()):undefined,t:t.classList.contains('on')?t.innerHTML.slice(0,400):null}}
 
@@ -4490,6 +4491,8 @@ async function conecta(code,onMsg){
   if(WEB){const cfg={appId:'libro-colores-multi',password:code,identity:'none'};if(window.TRY_RELAYS)cfg.relayConfig={urls:window.TRY_RELAYS};
     const r=window.TRYSTERO.joinRoom(cfg,'sala-'+code),a=r.makeAction('m');
     a.onMessage((d,c)=>onMsg(d,c.peerId));r.onPeerLeave(c=>onMsg(null,c&&c.peerId||c));
+    // se ha encontrado al otro aparato pero la red no deja unirlos: decirlo en vez de buscar sin fin
+    if(r.onError)r.onError(e=>{if(e&&e.code==='peer-connect-failed'&&PANT==='buscando'&&SEL&&!SEL.querySelector('.red')){const q=document.createElement('p');q.className='red';q.innerHTML='<b>Veo la sala, pero esta red no deja conectar.</b> Comprueba la wifi y quita VPN, datos móviles o DNS privado. Si sigue igual, prueba otro móvil o navegador.';SEL.querySelector('h2').after(q)}});
     return{via:'web',send:m=>{a.send(m).catch(()=>{})},close:()=>{r.leave()}}}
   let room=null;try{if(window.claude&&claude.use)room=await claude.use('room')}catch(_){}
   if(room){const r=await room.join('libro-'+code.toLowerCase());const vistos=new Map();
@@ -4568,7 +4571,7 @@ function cada(now){const dt=Math.min(.05,(now-lt)/1000);lt=now;
   requestAnimationFrame(cada)}
 
 // ---- botones de dos en la misma pantalla y mandos ----
-const ICO={l:'‹',r:'›',j:'⤒',a:{alba:'👁',alejandra:'🏮'}};
+const ICO={l:'‹',r:'›',j:'⤒',a:{alba:'Mirar',alejandra:'Farol'}};
 let PADS=null;
 function creaPads(){const d=document.createElement('div');d.id='pad2';
   d.innerHTML=WHO.map(w=>`<div class="p2 ${w}"><b>${NOM[w]}</b><button data-w="${w}" data-k="l">‹</button><button data-w="${w}" data-k="r">›</button><button data-w="${w}" data-k="a" style="visibility:hidden">${ICO.a[w]}</button><button data-w="${w}" data-k="j">⤒</button><button data-w="${w}" data-k="tap" class="tap">Toca: ${NOM[w]}</button></div>`).join('');
@@ -4583,7 +4586,7 @@ function pads(){if(!PADS)return;const iso=L&&L.iso;PADS.classList.toggle('iso',!
   WHO.forEach(w=>{const a=PADS.querySelector(`[data-w="${w}"][data-k="a"]`);let v=false;
     if(iso){const c=ISO.ch&&ISO.ch[w];v=w==='alejandra'&&c&&!c.from&&ISO.nodes[c.node].post&&(ISO.lantern==='alejandra'||ISO.lantern===c.node)}
     else if(L&&w==='alba')v=!!L.look||!!LOOKW||!!candadoCerca();
-    a.style.visibility=v?'visible':'hidden';if(w==='alba')a.textContent=!iso&&L&&candadoCerca()?'🗝':ICO.a.alba;
+    a.style.visibility=v?'visible':'hidden';if(w==='alba')a.textContent=!iso&&L&&candadoCerca()?'Llave':ICO.a.alba;
     PADS.querySelector(`[data-w="${w}"][data-k="tap"]`).classList.toggle('sel',active===idx(w))})}
 let GP=[{},{}];
 function gamepads(){const L2=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[];L2.slice(0,2).forEach((g,n)=>{const w=WHO[n],b=i=>g.buttons[i]&&g.buttons[i].pressed?1:0,x=g.axes[0]||0;
@@ -4602,26 +4605,33 @@ const CAPN=['El jardín de otoño','El lago de la luna','El bosque de los reloje
 function puedeCoger(w){const k=secKey(),S=SECRETOS[k];if(!S||secGot(k)||SECF||state!=='play'||!secSitio(S))return false;
   return S.who==='toca'||(S.who==='ale'&&w==='alejandra'&&secCerca(S))||(NUEVO&&S.who==='alba'&&w==='alba'&&secJunto(S))}
 function quieto(){Object.assign(inp,{l:0,r:0,j:0});HD.d=0}
-function botonesMando(){const b=(k,t,c='')=>({k,t,c});
+const ic=d=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const IC={pincel:ic('<path d="M20 4l-9 9"/><path d="M11 13c-3 0-4 2-4 4 0 1-1 2-3 2 4 3 10 1 9-4z"/>'),agarra:ic('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/>'),suelta:ic('<circle cx="12" cy="12" r="8" stroke-dasharray="3 3.3"/>'),toca:ic('<circle cx="12" cy="14" r="3.6" fill="currentColor"/><path d="M12 3v4M4.5 7l3 2.6M19.5 7l-3 2.6"/>'),
+  coger:ic('<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/>'),mandos:ic('<path d="M9 4h6v5h5v6h-5v5H9v-5H4V9h5z"/>'),niveles:ic('<path d="M4 6h16M4 12h16M4 18h16"/>'),sigue:ic('<path d="M8 5l11 7-11 7z" fill="currentColor"/>'),salta:ic('<path d="M5 6l8 6-8 6zM19 5v14"/>'),
+  arriba:ic('<path d="M12 20V5M5 12l7-7 7 7"/>'),farol:ic('<path d="M9 8h6l1 10H8zM10 8V6a2 2 0 014 0v2M7 21h10"/>'),llave:ic('<circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v4M21 12v3"/>'),mira:ic('<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/>'),
+  nube:ic('<path d="M7 18h10a4 4 0 000-8 6 6 0 00-11.5 1.5A3.3 3.3 0 007 18z"/>'),luna:ic('<path d="M20 14A8 8 0 1110 4a7 7 0 0010 10z"/>'),manivela:ic('<circle cx="8" cy="15" r="4"/><path d="M8 15l7-9h5"/>'),elevador:ic('<path d="M12 3l5 6H7zM12 21l-5-6h10z"/>')};
+function botonesMando(){const b=(k,t,c='',i)=>({k,t,c,i});
   if(M.tvMenu){const n=M.snap?Object.keys(M.snap.taken).length:0;return{m:'fila',tit:n<2?'Ya estás dentro. Falta el otro móvil':'Los dos dentro. Pulsad ¡Vamos!',bs:[]}}
-  if(CINE.on)return{m:'fila',tit:'Mirad la tele',bs:[b('cine','Saltar ⏭','ancho')]};
-  if(DLG)return{m:'fila',tit:'Mirad la tele',bs:[b('tap','Seguir ▶','ancho'),b('skip','Saltar diálogo','peq')]};
-  if(MAPA){if(MAPA.mode==='trans')return{m:'fila',tit:'Mirad la tele',bs:[b('map:1','Seguir ▶','ancho')]};
+  if(CINE.on)return{m:'fila',tit:'Mirad la tele',bs:[b('cine','Saltar','ancho','salta')]};
+  if(DLG)return{m:'fila',tit:'Mirad la tele',bs:[b('tap','Seguir','ancho','sigue'),b('skip','Saltar diálogo','peq')]};
+  if(MAPA){if(MAPA.mode==='trans')return{m:'fila',tit:'Mirad la tele',bs:[b('map:1','Seguir','ancho','sigue')]};
     return{m:'lista',tit:'¿A dónde vamos?',bs:CAPN.map((n,i)=>b('map:'+(i+1),(i+1)+' · '+(capAbierto(i+1)?n:'Por descubrir')))}}
   if(!$('#ov').classList.contains('off')){const bt=M.snap&&M.snap.s.bt||[];
-    return{m:'lista',tit:bt.length?'Elegid':'Mirad la tele',bs:bt.map(([s,t])=>b('btn:'+s,t))}}
+    // primero «Seguir jugando», luego los niveles y al final lo demás
+    const peso=([s])=>s==='#cont'?0:s.startsWith('[data-c=')?1:2,orden=[...bt].sort((x,y)=>peso(x)-peso(y));
+    return{m:'lista',tit:bt.some(x=>peso(x)===1)?'Elegid nivel':bt.length?'Elegid':'Mirad la tele',bs:orden.map(([s,t])=>b('btn:'+s,t))}}
   if(state!=='play'||!L)return{m:'fila',tit:'Mirad la tele',bs:[]};
-  if(MANOMODO||L.finale)return{m:'mano',tit:'Mueve tu manita por la tele',bs:[b('agarra',HD.d?'🖐 Soltar':'✊ Agarrar',HD.d?'puesto':''),b('toca','👆 Tocar'),...(puedeCoger(M.me)?[b('sec','📄 Coger','brilla')]:[]),...(L.finale?[]:[b('mandos','🎮 Botones')])]};
-  const extra=[];if(puedeCoger(M.me))extra.push(b('sec','📄 Coger','brilla'));
+  if(MANOMODO||L.finale)return{m:'mano',tit:'Mueve tu pincel por la tele',bs:[b('agarra',HD.d?'Soltar':'Agarrar',HD.d?'puesto':'',HD.d?'suelta':'agarra'),b('toca','Tocar','','toca'),...(puedeCoger(M.me)?[b('sec','Coger','brilla','coger')]:[]),...(L.finale?[]:[b('mandos','Botones','','mandos')])]};
+  const extra=[];if(puedeCoger(M.me))extra.push(b('sec','Coger','brilla','coger'));
   if(L.iso){const bs=[b('paso:nw','↖'),b('paso:ne','↗'),b('paso:sw','↙'),b('paso:se','↘')],c=ISO.ch&&ISO.ch[M.me];if(!c)return{m:'fila',tit:'Mirad la tele',bs:[]};
     if(!ISO.fixed)extra.push(b('view:-1','⟲ Girar'),b('view:1','Girar ⟳'));
-    ISO.rot.forEach((r,i)=>{if((r.who==='alba')===(M.me==='alba')&&!rotWho(r)&&!crankFar(r,null,ISO.ch.alba.node,ISO.ch.alejandra.node))extra.push(b('crank:'+i,'⚙ Manivela','brilla'))});
-    if(M.me==='alba'){const n=ISO.nodes[c.node];if(n&&n.ctl!=null)extra.push(b('lift:'+n.ctl,'⬍ Elevador','brilla'))}
-    else{const n=ISO.nodes[c.node];if(n&&n.post&&(ISO.lantern==='alejandra'||ISO.lantern===c.node))extra.push(b('lantern',ISO.lantern==='alejandra'?'🏮 Colgar farol':'🏮 Coger farol','brilla'))}
-    if(ISO.clouds)extra.push(b('cloud',ISO.moon?'☁ Nubes':'🌙 Luna'));
-    return{m:'iso',tit:'Mirad la tele',bs,extra:[...extra,b('rst','↻ Reiniciar','peq')]}}
-  if(M.me==='alba'&&(L.look||LOOKW||candadoCerca()))extra.push(b(candadoCerca()?'key':'look',candadoCerca()?'🗝 Llave':'👁 Mirar','brilla'));
-  return{m:'pad',tit:'Mirad la tele',bs:[b('l','‹'),b('r','›'),b('j','⤒')],extra:[...extra,b('mano','✋ La mano'),b('rst','↻ Reiniciar','peq')]}}
+    ISO.rot.forEach((r,i)=>{if((r.who==='alba')===(M.me==='alba')&&!rotWho(r)&&!crankFar(r,null,ISO.ch.alba.node,ISO.ch.alejandra.node))extra.push(b('crank:'+i,'Manivela','brilla','manivela'))});
+    if(M.me==='alba'){const n=ISO.nodes[c.node];if(n&&n.ctl!=null)extra.push(b('lift:'+n.ctl,'Elevador','brilla','elevador'))}
+    else{const n=ISO.nodes[c.node];if(n&&n.post&&(ISO.lantern==='alejandra'||ISO.lantern===c.node))extra.push(b('lantern',ISO.lantern==='alejandra'?'Colgar farol':'Coger farol','brilla','farol'))}
+    if(ISO.clouds)extra.push(b('cloud',ISO.moon?'Nubes':'Luna','',ISO.moon?'nube':'luna'));
+    return{m:'iso',tit:'Mirad la tele',bs,extra:[...extra,b('rst','↻ Reiniciar','peq'),b('menu','Niveles','peq','niveles')]}}
+  if(M.me==='alba'&&(L.look||LOOKW||candadoCerca()))extra.push(b(candadoCerca()?'key':'look',candadoCerca()?'Llave':'Mirar','brilla',candadoCerca()?'llave':'mira'));
+  return{m:'pad',tit:'Mirad la tele',bs:[b('l','‹'),b('j','Saltar','salto','arriba'),b('r','›')],extra:[...extra,b('mano','El pincel','','pincel'),b('rst','↻ Reiniciar','peq'),b('menu','Niveles','peq','niveles')]}}
 function pulsaMando(k,v){const[a,x]=k.split(/:(.*)/s);
   if(a==='l'||a==='r'){inp[a]=v;return}
   if(a==='j'){inp.j=v;if(v)ask('jump');return}
@@ -4641,7 +4651,7 @@ function mandoVis(){const activo=guest()&&M.tv&&M.tvWho;if(!activo){if(MANDO){MA
   MANDO.className=M.me;MANDO.dataset.m=v.m;
   MANDO.innerHTML=`<p>${v.tit} · eres <b>${NOM[M.me]}</b></p>`+(v.m==='mano'?'<div class="panel"><span>Desliza el dedo aquí</span></div>':'')+`<div class="main">${html(v.bs)}</div>`+(v.extra?`<div class="extra">${html(v.extra)}</div>`:'');
   ata(MANDO);const p=MANDO.querySelector('.panel');if(p)panelTactil(p)}
-function html(bs){return bs.map(b=>`<button data-k="${esc(b.k)}" class="${b.c}">${esc(b.t)}</button>`).join('')}
+function html(bs){return bs.map(b=>`<button data-k="${esc(b.k).replace(/"/g,'&quot;')}" class="${b.c}">${b.i?IC[b.i]:''}${esc(b.t)}</button>`).join('')}
 function ata(z){z.querySelectorAll('button').forEach(b=>{const k=b.dataset.k;let on_=0,y0=0;
   const lista=b.closest('#mando').dataset.m==='lista';
   if(lista){b.onclick=()=>{audio();pulsaMando(k,1)};return} // la lista se puede deslizar: solo cuenta el toque
@@ -4654,19 +4664,23 @@ function panelTactil(p){let a=null,mov=0;
   p.addEventListener('pointerup',()=>{if(a&&mov<8&&!HD.d)HD.n++;a=null});p.addEventListener('pointercancel',()=>a=null)}
 // en la tele: las manitas. Tocan el juego igual que un dedo.
 const MANOS={};let AGARRA=null;
+// la punta del pincel está arriba a la izquierda: es donde toca
+const PINCEL='<i></i><svg viewBox="0 0 64 64" width="100%" height="100%"><path d="M27 27L55 55" stroke="#4a3028" stroke-width="10" stroke-linecap="round"/><path d="M27 27L55 55" stroke="#c99a5b" stroke-width="6" stroke-linecap="round"/><path d="M20 26l6-6 7 7-6 6z" fill="#e8c15a" stroke="#4a3028" stroke-width="2" stroke-linejoin="round"/><path class="pelo" d="M3 3c10 1 20 8 23 17l-6 6C11 23 4 13 3 3z" stroke="#fffaf0" stroke-width="3" stroke-linejoin="round"/></svg>';
 function toca(tipo,w,x,y){M.hand=w;try{cv.dispatchEvent(new PointerEvent(tipo,{clientX:x,clientY:y,pointerId:w==='alba'?901:902,bubbles:true}))}finally{M.hand=null}}
 function mano(w,hd){let m=MANOS[w];if(!hd){if(m){if(m.d){toca('pointerup',w,m.px,m.py);AGARRA=null}m.el.remove();delete MANOS[w]}return}
   const[x,y,d,n]=hd,px=x*innerWidth,py=y*innerHeight;
-  if(!m){const el=document.createElement('div');el.className='manita '+w;el.textContent='☝';document.body.appendChild(el);m=MANOS[w]={el,d:0,n,px,py}}
+  if(!m){const el=document.createElement('div');el.className='manita '+w;el.innerHTML=PINCEL;document.body.appendChild(el);m=MANOS[w]={el,d:0,n,px,py}}
   m.el.style.transform=`translate(${px}px,${py}px)`;
   if(m.d&&(px!==m.px||py!==m.py))toca('pointermove',w,px,py);
   if(n>m.n&&!m.d&&!AGARRA){toca('pointerdown',w,px,py);toca('pointerup',w,px,py)}
   if(d&&!m.d){if(AGARRA&&AGARRA!==w)toast('Tu hermana está moviendo algo.');else{AGARRA=w;m.d=1;toca('pointerdown',w,px,py)}}
   else if(!d&&m.d){m.d=0;AGARRA=null;toca('pointerup',w,px,py)}
-  m.el.classList.toggle('agarra',!!m.d);m.el.textContent=m.d?'✊':'☝';Object.assign(m,{n,px,py})}
+  m.el.classList.toggle('agarra',!!m.d);Object.assign(m,{n,px,py})}
 // un paso en el diorama hacia donde apunta la flecha, según se ve en la tele
 function paso(w,sx,sy){const c=ISO.ch[w];if(!L.iso||!c||c.from||c.path.length)return;const a=PJ(...rotNodePos(c.node));let best=null,bs=.5;
-  for(const id of isoNbrs(c.node)){const b=PJ(...rotNodePos(id)),dx=b[0]-a[0],dy=b[1]-a[1],s=(dx*sx+dy*sy)/(Math.hypot(dx,dy)||1);if(s>bs){const p=isoPath(w,id);if(p&&p.length){bs=s;best=p}}}
+  for(const id of isoNbrs(c.node)){const b=PJ(...rotNodePos(id)),dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1,s=(dx*sx+dy*sy)/d;
+    // arriba no vale por abajo, ni izquierda por derecha (con un margen para los tramos casi rectos)
+    if(dx/d*Math.sign(sx)<-.2||dy/d*Math.sign(sy)<-.2)continue;if(s>bs){const p=isoPath(w,id);if(p&&p.length===1){bs=s;best=p}}}
   if(best){c.path=best;clearHint()}else fx('error')}
 // señales: dónde está la hermana que no se ve, y cuándo se puede coger un secreto
 let FUERA=null,ARO=null;
@@ -4695,7 +4709,12 @@ const css=`#mando{position:fixed;inset:0;z-index:61;display:flex;flex-direction:
 #mando[data-m=fila] .main{align-items:center;justify-content:center;flex-direction:column}#mando .ancho{width:min(90%,520px);flex:1;max-height:190px;font-size:min(9vmin,34px)}
 #mando[data-m=lista] .main{flex-direction:column;overflow:auto;align-items:center}#mando[data-m=lista] button{width:min(90%,520px);flex:none;touch-action:pan-y}
 #mando[data-m=mano] .main{flex:none;justify-content:center;flex-wrap:wrap}#mando .panel{flex:1;min-height:0;border:3px dashed #8a63c4;border-radius:22px;touch-action:none;display:grid;place-items:center;font-weight:800;opacity:.75}#mando.alejandra .panel{border-color:#d2577f}
-.manita{position:fixed;left:0;top:0;z-index:45;margin:-6px 0 0 -20px;font-size:40px;line-height:1;pointer-events:none;color:#fff;text-shadow:0 0 4px #8a63c4,0 0 10px #8a63c4,0 0 3px #4a3028;transition:transform .08s linear}.manita.alejandra{text-shadow:0 0 4px #d2577f,0 0 10px #d2577f,0 0 3px #4a3028}.manita.agarra{font-size:46px}
+.manita{position:fixed;left:0;top:0;z-index:45;width:58px;height:58px;margin:-3px 0 0 -3px;pointer-events:none;transition:transform .08s linear;filter:drop-shadow(0 3px 4px #0005)}
+.manita svg{position:relative;overflow:visible}.manita .pelo{fill:#8a63c4}.manita.alejandra .pelo{fill:#d2577f}
+.manita i{position:absolute;left:-19px;top:-19px;width:36px;height:36px;border-radius:50%;border:4px solid #8a63c4;background:#8a63c433;box-shadow:0 0 0 2px #fffaf0;display:none}.manita.alejandra i{border-color:#d2577f;background:#d2577f33}.manita.agarra i{display:block}
+#mando .ic{width:1.25em;height:1.25em;vertical-align:-.25em;margin-right:.35em}
+#mando[data-m=pad] .main button.salto{background:#f6e3b4;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:min(6vmin,24px)}
+#mando[data-m=pad] .main button.salto .ic{width:min(22vmin,84px);height:auto;margin:0 0 6px}
 #fuera{position:fixed;left:0;top:0;margin:-23px 0 0 -23px;width:46px;height:46px;z-index:3;display:none;place-items:center;border-radius:50%;border:3px solid #fff;background:#8a63c4;color:#fff;font:800 13px Nunito;pointer-events:none}#fuera.alejandra{background:#d2577f}#fuera i{position:absolute;font-style:normal;font-size:18px;color:#8a63c4;text-shadow:0 0 3px #fff}#fuera.alejandra i{color:#d2577f}
 #aro{position:fixed;left:0;top:0;z-index:2;display:none;border-radius:50%;border:4px solid #f2c14e;pointer-events:none;animation:brilla 1s ease-in-out infinite alternate}#aro.alba{border-color:#8a63c4}#aro.alejandra{border-color:#d2577f}
 #tvgo{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:62}
@@ -4711,7 +4730,7 @@ body.indlg #pad2,body.portada #pad2,body.enmapa #pad2{display:none!important}
 .p2 button.on{transform:scale(.92);background:#f0d8b0}.p2 [data-k=j]{order:0}.p2 .tap{display:none}
 #pad2.iso [data-k=l],#pad2.iso [data-k=r],#pad2.iso [data-k=j]{display:none}#pad2.iso{bottom:110px}#pad2.iso .tap{display:block;grid-column:1/3;width:auto;height:auto;border-radius:16px;font-size:14px;padding:10px}#pad2.iso .tap.sel{background:#8a63c4;color:#fff}#pad2.iso .alejandra .tap.sel{background:#d2577f}
 #mjchip{position:fixed;bottom:max(4px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:55;font:800 11px Nunito,sans-serif;padding:2px 10px;border-radius:99px;color:#fff;background:#8a63c4cc;pointer-events:none}`;
-const V='Prueba multijugador 9';
+const V='Prueba multijugador 10';
 function selBox(h){if(!SEL){SEL=document.createElement('div');SEL.id='msel';document.body.appendChild(SEL);
     SEL.addEventListener('keydown',e=>e.stopPropagation());SEL.addEventListener('keyup',e=>e.stopPropagation())}
   SEL.innerHTML=h+`<div class="v">${V}</div>`;SEL.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{audio();act(b.dataset.a)})}

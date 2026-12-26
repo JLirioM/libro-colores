@@ -4611,7 +4611,7 @@ const IC={pincel:ic('<path d="M20 4l-9 9"/><path d="M11 13c-3 0-4 2-4 4 0 1-1 2-
   arriba:ic('<path d="M12 20V5M5 12l7-7 7 7"/>'),farol:ic('<path d="M9 8h6l1 10H8zM10 8V6a2 2 0 014 0v2M7 21h10"/>'),llave:ic('<circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v4M21 12v3"/>'),mira:ic('<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/>'),
   nube:ic('<path d="M7 18h10a4 4 0 000-8 6 6 0 00-11.5 1.5A3.3 3.3 0 007 18z"/>'),luna:ic('<path d="M20 14A8 8 0 1110 4a7 7 0 0010 10z"/>'),manivela:ic('<circle cx="7" cy="17" r="3" fill="currentColor"/><path d="M7 17V8h10V5"/><circle cx="17" cy="4" r="2.4" fill="currentColor"/>'),reinicia:ic('<path d="M19 12a7 7 0 11-2.2-5.1M19 3v5h-5"/>'),elevador:ic('<path d="M12 3l5 6H7zM12 21l-5-6h10z"/>')};
 // dibujos del mando (hoja de Javi); construir_multi.py los copia desde multi/mando/
-const AR={"salto":"img/f7fe5b279782.webp","base":"img/075c3e47b92a.webp","bola_alba":"img/4743356bf992.webp","bola_ale":"img/f96c3fa72dd5.webp","giro_d":"img/53fd4cd15bf0.webp","giro_i":"img/515e31f765b4.webp","manivela":"img/c14d98c28d6d.webp","pincel_alba":"img/788a2e04f87b.webp","pincel_ale":"img/7a7d47867caa.webp","tabla":"img/d1b132224fcc.webp","tag_n":"img/40413134504e.webp","tag_r":"img/f00969041368.webp","g_violeta":"img/2920ed43cd88.webp","g_rosa":"img/6c72a6b99669.webp","g_azul":"img/424506e0a64c.webp","g_verde":"img/e3e06e5920e2.webp","g_naranja":"img/d810bd1c456b.webp"};
+const AR={"salto":"img/f7fe5b279782.webp","base":"img/075c3e47b92a.webp","bola_alba":"img/4743356bf992.webp","bola_ale":"img/f96c3fa72dd5.webp","giro_d":"img/b7a79762b2a6.webp","giro_i":"img/f8dcfbadd47a.webp","manivela":"img/c14d98c28d6d.webp","pincel_alba":"img/788a2e04f87b.webp","pincel_ale":"img/7a7d47867caa.webp","tabla":"img/d1b132224fcc.webp","tag_n":"img/40413134504e.webp","tag_r":"img/f00969041368.webp","g_violeta":"img/2920ed43cd88.webp","g_rosa":"img/6c72a6b99669.webp","g_azul":"img/424506e0a64c.webp","g_verde":"img/e3e06e5920e2.webp","g_naranja":"img/d810bd1c456b.webp"};
 function botonesMando(){const b=(k,t,c='',i)=>({k,t,c,i}),g=(k,t,i,col,luz,on)=>({k,t,i,col,luz,on});
   if(M.tvMenu){const n=M.snap?Object.keys(M.snap.taken).length:0;return{m:'fila',tit:n<2?'Ya estás dentro. Falta el otro móvil':'Los dos dentro. Pulsad ¡Vamos!',bs:[]}}
   if(CINE.on)return{m:'fila',tit:'Mirad la tele',bs:[b('cine','Saltar','ancho','salta')]};
@@ -4670,7 +4670,7 @@ function mandoVis(){const activo=guest()&&M.tv&&M.tvWho;if(!activo){if(MANDO){PA
 const fondo=c=>AR['g_'+c]?`background-image:url(${AR['g_'+c]})`:'';
 const pincel=w=>AR['pincel_'+(w==='alba'?'alba':'ale')];
 const flor=w=>{const u=typeof OBJ!=='undefined'&&OBJ[w==='alba'?'violeta':'rosa'];return u?`<img class="flor" src="${u}" alt="">`:''};
-function gota(x,col){if(x.giro)return`<button data-k="${x.k}" class="giro"><img src="${AR[x.giro>0?'giro_d':'giro_i']}" alt=""><b>${x.t}</b></button>`;
+function gota(x,col){if(x.giro)return`<button data-k="${x.k}" class="gota verde" style="${fondo('verde')}"><img class="dib vuelta" src="${AR[x.giro>0?'giro_d':'giro_i']}" alt=""><b>${x.t}</b></button>`;
   const ic=x.i==='pincel'?`<img class="dib" src="${pincel(M.me)}" alt="">`:x.i==='arriba'?`<img class="dib salto" src="${AR.salto}" alt="">`:x.i==='manivela'?`<img class="dib mani" src="${AR.manivela}" alt="">`:IC[x.i]||'';
   return`<button data-k="${x.k}" class="gota ${col}${x.luz?' brilla':''}${x.on?' on2':''}" style="${fondo(col)}">${ic}<b>${x.t}</b></button>`}
 // hojas en las cuatro esquinas del tablero
@@ -4776,8 +4776,7 @@ const css=`#mando{position:fixed;inset:0;z-index:61;display:flex;flex-direction:
 #mando .big .salto{width:auto;height:56%;margin-bottom:1%;pointer-events:none;filter:drop-shadow(0 2px 2px #3a1f3099)}
 #mando .gota.brilla,#mando .gota.on2{filter:drop-shadow(0 0 8px #ffe08a) drop-shadow(0 0 18px #ffc93c);animation:brilla 1s ease-in-out infinite alternate}
 #mando .gota.vacia{opacity:.3;filter:none;background-color:transparent}
-#mando button.giro,#mando.alejandra button.giro{width:100%;height:100%;min-height:0;padding:0;border:0;background:radial-gradient(circle,#fdf4dfcc 45%,#fdf4df00 70%);display:block;position:relative;font-size:calc(3.8*var(--u));color:#3f5a22;filter:drop-shadow(0 4px 3px #3b210f66)}
-#mando .giro img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}#mando .giro b{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%)}
+#mando .gota .vuelta{width:58%;height:58%}
 @media(orientation:portrait){#mando[data-m=arc]{--u:min(.92vw,.6vh);--s:.045vh;grid-template:"nom" auto "tags" auto "got" 1fr "pal" auto/1fr;padding:calc(120*var(--s)) 18px}#mando .tabla{border-width:calc(330*var(--s)) calc(300*var(--s))}#mando .gotas{height:calc(70*var(--u))}#mando .nom{margin:0 0 0 24px}#mando .tags{justify-content:center;margin:10px 0 0}#mando .palanca{justify-self:center;margin:0 0 2vh}#mando .gotas{justify-self:center;align-self:center}}
 .manita{position:fixed;left:0;top:0;z-index:45;width:58px;height:58px;margin:-3px 0 0 -3px;pointer-events:none;transition:transform .08s linear;filter:drop-shadow(0 3px 4px #0005)}
 .manita img{position:relative;width:100%;height:100%;object-fit:contain;object-position:left top}

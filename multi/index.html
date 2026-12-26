@@ -4508,7 +4508,7 @@ function publish(){if(!M.net)return;const ahora=performance.now(),h=document.hid
   else M.net.send({r:'h',id:mid,h,me:M.me,i:[inp.l,inp.r,inp.j],s:screen(),w:world(),t:Math.round(ahora)})}
 function recibe(m,peer){
   if(!m){if(tele()){for(const[w,d]of Object.entries(M.pads))if(d.peer===peer){delete M.pads[w];mano(w,null);suelta(w);Object.assign(inps[w],{l:0,r:0,j:0});toast('El móvil de '+NOM[w]+' se ha desconectado.');pintaTele()}return}
-    if(peer===M.other){M.other=null;M.peer=false;quieta();toast('Tu pareja se ha desconectado.');pinta();botones()}return}
+    if(peer===M.other){M.other=null;M.peer=false;quieta();toast(M.tv?'Se ha perdido la tele un momento.':'Tu pareja se ha desconectado.');pinta();botones()}return}
   if(m.r===(guest()?'g':'h'))return;
   if(tele())return recibeTele(m,peer);
   M.away=m.h;
@@ -4603,6 +4603,7 @@ function puedeCoger(w){const k=secKey(),S=SECRETOS[k];if(!S||secGot(k)||SECF||st
   return S.who==='toca'||(S.who==='ale'&&w==='alejandra'&&secCerca(S))||(NUEVO&&S.who==='alba'&&w==='alba'&&secJunto(S))}
 function quieto(){Object.assign(inp,{l:0,r:0,j:0});HD.d=0}
 function botonesMando(){const b=(k,t,c='')=>({k,t,c});
+  if(M.tvMenu){const n=M.snap?Object.keys(M.snap.taken).length:0;return{m:'fila',tit:n<2?'Ya estás dentro. Falta el otro móvil':'Los dos dentro. Pulsad ¡Vamos!',bs:[]}}
   if(CINE.on)return{m:'fila',tit:'Mirad la tele',bs:[b('cine','Saltar ⏭','ancho')]};
   if(DLG)return{m:'fila',tit:'Mirad la tele',bs:[b('tap','Seguir ▶','ancho'),b('skip','Saltar diálogo','peq')]};
   if(MAPA){if(MAPA.mode==='trans')return{m:'fila',tit:'Mirad la tele',bs:[b('map:1','Seguir ▶','ancho')]};
@@ -4630,7 +4631,7 @@ function pulsaMando(k,v){const[a,x]=k.split(/:(.*)/s);
   else if(a==='sec')ask('sec',secKey());else if(a==='map')ask('map',MAPA_P[+x][0],MAPA_P[+x][1]);
   else if(a==='btn')ask('btn',x);else if(a==='paso')ask('paso',...PASOS[x]);else if(a==='view')ask('view',+x);
   else if(a==='crank'||a==='lift')ask(a,+x);else ask(a)}
-function mandoVis(){const activo=guest()&&M.tv&&M.tvWho&&!M.tvMenu;if(!activo){if(MANDO){MANDO.remove();MANDO=MK=null;MANOMODO=false;quieto()}return}
+function mandoVis(){const activo=guest()&&M.tv&&M.tvWho;if(!activo){if(MANDO){MANDO.remove();MANDO=MK=null;MANOMODO=false;quieto()}return}
   if(!MANDO){MANDO=document.createElement('div');MANDO.id='mando';document.body.appendChild(MANDO);MK=null}
   if(!(state==='play'&&L&&!DLG&&!MAPA)){MANOMODO=false}
   const v=botonesMando();if(!(v.m==='mano'))HD.d=0;const k=JSON.stringify([M.me,v]);if(k===MK)return;
@@ -4709,8 +4710,8 @@ body.indlg #pad2,body.portada #pad2,body.enmapa #pad2{display:none!important}
 .p2 button{pointer-events:auto;width:clamp(46px,13vmin,66px);height:clamp(46px,13vmin,66px);border-radius:50%;border:3px solid #8a63c4;background:#fffaf0d9;font:800 24px Nunito;color:#4a3028;touch-action:none;padding:0}.p2.alejandra button{border-color:#d2577f}
 .p2 button.on{transform:scale(.92);background:#f0d8b0}.p2 [data-k=j]{order:0}.p2 .tap{display:none}
 #pad2.iso [data-k=l],#pad2.iso [data-k=r],#pad2.iso [data-k=j]{display:none}#pad2.iso{bottom:110px}#pad2.iso .tap{display:block;grid-column:1/3;width:auto;height:auto;border-radius:16px;font-size:14px;padding:10px}#pad2.iso .tap.sel{background:#8a63c4;color:#fff}#pad2.iso .alejandra .tap.sel{background:#d2577f}
-#mjchip{position:fixed;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:55;font:800 11px Nunito,sans-serif;padding:2px 10px;border-radius:99px;color:#fff;background:#8a63c4cc;pointer-events:none}`;
-const V='Prueba multijugador 8';
+#mjchip{position:fixed;bottom:max(4px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:55;font:800 11px Nunito,sans-serif;padding:2px 10px;border-radius:99px;color:#fff;background:#8a63c4cc;pointer-events:none}`;
+const V='Prueba multijugador 9';
 function selBox(h){if(!SEL){SEL=document.createElement('div');SEL.id='msel';document.body.appendChild(SEL);
     SEL.addEventListener('keydown',e=>e.stopPropagation());SEL.addEventListener('keyup',e=>e.stopPropagation())}
   SEL.innerHTML=h+`<div class="v">${V}</div>`;SEL.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{audio();act(b.dataset.a)})}
@@ -4723,14 +4724,14 @@ function empieza(){cierraSel();botones();if(!tieneP())return prologo();
 let PANT=null;
 function pinta(){if(!SEL)return;if(PANT==='sala')act('sala-pinta')}
 function act(a){PANT=a;
-  if(a==='inicio'){if(M.mode)olvida();salir();return selBox(`<h2>¿Cómo jugáis?</h2>${B('Solo<small>'+(tieneP()?'Seguir el cuento':'Empezar el cuento')+'</small>','solo')}<div class="row">${B('Dos móviles<small>Cada uno con su princesa</small>','duo','s')}${B('En la tele<small>Los móviles son los mandos</small>','tele','s')}</div>${B('Probar los dos en esta pantalla','local','s')}${recordada()?B('Volver a la sala '+recordada().c,'volver','s'):''}`)}
+  if(a==='inicio'){if(M.mode)olvida();salir();return selBox(`<h2>¿Cómo jugáis?</h2>${B('Solo<small>'+(tieneP()?'Seguir el cuento':'Empezar el cuento')+'</small>','solo')}<div class="row">${B('Dos móviles<small>Cada uno con su princesa</small>','duo','s')}${B('En la tele<small>Púlsalo en la tele, no en el móvil</small>','tele','s')}</div>${B('Este móvil es un mando<small>Para jugar en la tele</small>','mando','s')}${B('Probar los dos en esta pantalla','local','s')}${recordada()?B('Volver a la sala '+recordada().c,'volver','s'):''}`)}
   if(a==='solo'){salir();return empieza()}
   if(a==='volver'){const s=recordada();if(!s)return act('inicio');M.code=s.c;M.mode=s.m;M.me=s.p;M.tvWho=s.w||null;M.pads={};M.other=null;M.peer=false;M.ev=[];M.snap=null;M.lejos=0;M.hola=s.m==='guest'?1:0;
     abre().then(()=>{recuerda();if(s.m==='host')act('sala-pinta');else if(s.m==='tv')act('tele-pinta');else act('buscando')},sinRed);return selBox('<h2>Conectando…</h2>')}
-  if(a==='buscando')return selBox(`<h2>Buscando la sala ${M.code}…</h2><p>En cuanto la encuentre, entras. Puede tardar unos segundos. Si no pasa nada, revisa el código${WEB?' y pon los dos móviles en la misma wifi':''}.</p>${B('Cancelar','inicio','s')}`);
+  if(a==='buscando')return selBox(`<h2>Buscando la sala ${M.code}…</h2><p>En cuanto la encuentre, entras. Puede tardar unos segundos. Si no pasa nada, revisa el código${WEB?', pon este móvil en la misma wifi (sin datos ni VPN) y, si sigue igual, cierra la pestaña y vuelve a entrar':''}.</p>${B('Cancelar','inicio','s')}`);
   if(a==='tele'){if(!WEB&&!window.claude&&!window.BroadcastChannel)return sinRed();const L4='BCDFGLMNPRST',V4='AEIOU',r=s=>s[Math.random()*s.length|0];M.code=r(L4)+r(V4)+r(L4)+r(V4)+(WEB?r(L4)+r(V4):'');M.mode='tv';M.pads={};
     abre().then(()=>{recuerda();act('tele-pinta')},sinRed);return selBox('<h2>Abriendo la sala…</h2>')}
-  if(a==='tele-pinta'){PANT='sala';const n=Object.keys(M.pads).length;return selBox(`<h2>En la tele</h2><div class="code">${M.code}</div><p>En cada móvil: abrid esta misma página → Dos móviles → Unirme → escribid el código.</p><p><b>${WHO.map(w=>NOM[w]+': '+(M.pads[w]?'dentro':'esperando…')).join(' · ')}</b></p><div class="row">${n===2?B('¡Vamos!','vamos'):''}${B('Cancelar','inicio','s')}</div>`)}
+  if(a==='tele-pinta'){PANT='sala';const n=Object.keys(M.pads).length;return selBox(`<h2>En la tele</h2><div class="code">${M.code}</div><p>En cada móvil: abrid esta misma página → <b>Este móvil es un mando</b> → escribid este código.</p><p><b>${WHO.map(w=>NOM[w]+': '+(M.pads[w]?'dentro':'esperando…')).join(' · ')}</b></p><div class="row">${n===2?B('¡Vamos!','vamos'):''}${B('Cancelar','inicio','s')}</div>`)}
   if(a.startsWith('tv-')){M.tvWho=a.slice(3);M.me=M.tvWho;M.elige=null;recuerda();cierraSel();botones();return}
   if(a==='local'){M.mode='local';M.me='alba';return empieza()}
   if(a==='duo')return selBox(`<h2>Dos móviles</h2><p>Los dos móviles tienen que tener abierta esta misma página${WEB?', mejor en la misma wifi':''}.</p><div class="row">${B('Crear sala<small>Aquí se guarda la partida</small>','crear')}${B('Unirme<small>Tengo un código</small>','unir','s')}</div>${B('Volver','inicio','s')}`);
@@ -4738,7 +4739,7 @@ function act(a){PANT=a;
   if(a.startsWith('soy-')){const L4='BCDFGLMNPRST',V4='AEIOU',r=s=>s[Math.random()*s.length|0];M.me=a.slice(4);M.code=r(L4)+r(V4)+r(L4)+r(V4)+(WEB?r(L4)+r(V4):'');M.mode='host';M.other=null;M.peer=false;abre().then(()=>{recuerda();act('sala-pinta')},sinRed);return selBox('<h2>Abriendo la sala…</h2>')}
   if(a==='sala-pinta'){PANT='sala';return selBox(`<h2>Tu sala</h2><div class="code">${M.code}</div><p>En el otro móvil: Dos móviles → Unirme → escribe este código.</p><p><b>${M.peer?'¡Tu pareja ya está dentro!':'Esperando a tu pareja…'}</b></p><div class="row">${M.peer?B('¡Vamos!','vamos'):''}${B('Cancelar','inicio','s')}</div>`)}
   if(a==='vamos')return empieza();
-  if(a==='unir'){selBox(`<h2>Unirme</h2><p>Escribe el código que sale en el otro móvil.</p><input maxlength="${LARGO}" autocomplete="off" autocapitalize="characters" aria-label="Código de la sala"><div class="row">${B('Entrar','entrar')}${B('Volver','duo','s')}</div>`);return}
+  if(a==='unir'||a==='mando'){const tv=a==='mando';selBox(`<h2>${tv?'Mando de la tele':'Unirme'}</h2><p>Escribe el código que sale en ${tv?'la tele':'el otro móvil'}.</p><input maxlength="${LARGO}" autocomplete="off" autocapitalize="characters" aria-label="Código de la sala"><div class="row">${B('Entrar','entrar')}${B('Volver',tv?'inicio':'duo','s')}</div>`);return}
   if(a==='entrar'){const c=(SEL.querySelector('input').value||'').trim().toUpperCase();if(c.length!==LARGO)return;M.code=c;M.mode='guest';M.hola=1;M.ev=[];M.peer=false;M.snap=null;M.lejos=0;
     abre().then(()=>{recuerda();act('buscando')},sinRed);return selBox('<h2>Conectando…</h2>')}}
 function sinRed(){salir();selBox(`<h2>No hay conexión entre móviles aquí</h2><p>${WEB?'No se ha podido abrir la sala. Comprueba que hay internet y vuelve a probar.':'Esta página solo puede unir dos móviles abierta en claude.ai, con la sesión iniciada en los dos.'}</p>${B('Volver','inicio','s')}`)}
@@ -4750,7 +4751,8 @@ function botones(){document.body.classList.toggle('coop',on());document.body.cla
 // el juego anula el toque fuera de sus cartas (para que no se mueva la página), y sin toque el móvil no hace «click»:
 // en las pantallas propias del multijugador se deja pasar
 for(const t of['touchstart','touchmove'])addEventListener(t,e=>{if(e.target.closest&&e.target.closest('#msel,#mando,#tvgo'))e.stopPropagation()},{capture:true,passive:true});
-function init(){const s=document.createElement('style');s.textContent=css;document.head.appendChild(s);requestAnimationFrame(cada);act('inicio')}
+function init(){document.documentElement.style.colorScheme='only light';{const m=document.createElement('meta');m.name='color-scheme';m.content='only light';document.head.appendChild(m)}
+  const s=document.createElement('style');s.textContent=css;document.head.appendChild(s);requestAnimationFrame(cada);act('inicio')}
 setTimeout(init,0);
 return{M,inps,act,ask,zm:()=>ZM,pick:w=>{active=idx(w)},get on(){return on()},world,screen}})();
 window.__mj=MJ;

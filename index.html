@@ -101,7 +101,7 @@ body.pc .skipb::after{content:' · Esc'}
 body.pc #card .btn:not(.s)::after{content:' ↵';opacity:.55;font-size:.8em}
 </style>
 </head>
-<body><div id="clave"><h1>El libro que perdió sus colores</h1><p class="sub">Un cuento de Alba y Alejandra</p><p class="sub" style="font-size:11px;opacity:.55;margin-top:-6px">versión v13.29 · 6d67dbffba</p><img src="hermanas.webp" alt="Alba y Alejandra"><form><p>Escribe la palabra mágica para abrir el libro</p><input type="password" autocomplete="current-password" aria-label="Palabra mágica"><button>Abrir el libro</button><p class="mal" hidden>Esa no es. Prueba otra vez.</p></form></div><script>{const H="dc77489214f22ab63072a88a185fb66bf093d18405947886d1c8ce23785ba1a3",K="libro-clave",el=document.getElementById("clave");let ok=false;try{ok=localStorage.getItem(K)===H}catch(e){}{if(ok){const f0=el.querySelector("form");f0.querySelector("input").remove();f0.querySelector("p").textContent="Alba y Alejandra te esperan dentro del cuento"}for(const t of ["keydown","keyup"])el.addEventListener(t,e=>e.stopPropagation());let mus=false;const musica=()=>{if(mus||!window.Sonido)return;mus=true;try{Sonido.iniciar();Sonido.musica("tema")}catch(_){}};el.addEventListener("pointerdown",e=>{musica();if(e.target.tagName==="INPUT")setTimeout(()=>e.target.focus(),0)});el.addEventListener("focusin",musica);const f=el.querySelector("form"),i=f.querySelector("input"),m=f.querySelector(".mal");f.onsubmit=async e=>{e.preventDefault();musica();if(ok){x0()}else{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(i.value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g,"")));const x=[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,"0")).join("");if(x===H){try{localStorage.setItem(K,H)}catch(_){}x0()}else{m.hidden=false;i.select()}}};function x0(){if(i)i.blur();const ir=()=>{const g=document.getElementById("goC")||document.getElementById("go");if(!g)return false;el.classList.add("fuera");g.click();setTimeout(()=>el.remove(),900);return true};if(ir())return;const bt=f.querySelector("button");bt.disabled=true;bt.textContent="Abriendo…";const w=setInterval(()=>{if(ir())clearInterval(w)},80)}}}</script>
+<body><div id="clave"><h1>El libro que perdió sus colores</h1><p class="sub">Un cuento de Alba y Alejandra</p><p class="sub" style="font-size:11px;opacity:.55;margin-top:-6px">versión v13.30 · 6d63812835</p><img src="hermanas.webp" alt="Alba y Alejandra"><form><p>Escribe la palabra mágica para abrir el libro</p><input type="password" autocomplete="current-password" aria-label="Palabra mágica"><button>Abrir el libro</button><p class="mal" hidden>Esa no es. Prueba otra vez.</p></form></div><script>{const H="dc77489214f22ab63072a88a185fb66bf093d18405947886d1c8ce23785ba1a3",K="libro-clave",el=document.getElementById("clave");let ok=false;try{ok=localStorage.getItem(K)===H}catch(e){}{if(ok){const f0=el.querySelector("form");f0.querySelector("input").remove();f0.querySelector("p").textContent="Alba y Alejandra te esperan dentro del cuento"}for(const t of ["keydown","keyup"])el.addEventListener(t,e=>e.stopPropagation());let mus=false;const musica=()=>{if(mus||!window.Sonido)return;mus=true;try{Sonido.iniciar();Sonido.musica("tema")}catch(_){}};el.addEventListener("pointerdown",e=>{musica();if(e.target.tagName==="INPUT")setTimeout(()=>e.target.focus(),0)});el.addEventListener("focusin",musica);const f=el.querySelector("form"),i=f.querySelector("input"),m=f.querySelector(".mal");f.onsubmit=async e=>{e.preventDefault();musica();if(ok){x0()}else{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(i.value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g,"")));const x=[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,"0")).join("");if(x===H){try{localStorage.setItem(K,H)}catch(_){}x0()}else{m.hidden=false;i.select()}}};function x0(){if(i)i.blur();const ir=()=>{const g=document.getElementById("goC")||document.getElementById("go");if(!g)return false;el.classList.add("fuera");g.click();setTimeout(()=>el.remove(),900);return true};if(ir())return;const bt=f.querySelector("button");bt.disabled=true;bt.textContent="Abriendo…";const w=setInterval(()=>{if(ir())clearInterval(w)},80)}}}</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="tinta" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency="0.16" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.7" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <canvas id="cv"></canvas>
 <div id="hud">
@@ -187,12 +187,41 @@ body.pc #card .btn:not(.s)::after{content:' ↵';opacity:.55;font-size:.8em}
     return b;
   }
 
+  /* Modo ligero para móviles modestos (si no dan abasto, la música petardea): menos ecos, menos voces y más colchón de
+     salida. En los que van bien no cambia nada. Se activa de entrada en móviles muy justos, o solo cuando el reloj del
+     audio se retrasa respecto al real (señal de cortes); se recuerda en 'libro-audio-ligero'. */
+  let ligero = false, lineasExtra = [], reloj0 = null, fallos = [], colchonT = -1;
+  function movilJusto() {
+    try { if (global.localStorage && localStorage.getItem('libro-audio-ligero') === '1') return true; } catch (e) {}
+    const n = global.navigator; if (!n) return false;
+    return (n.deviceMemory > 0 && n.deviceMemory <= 2) || (/Android/i.test(n.userAgent || '') && n.hardwareConcurrency > 0 && n.hardwareConcurrency <= 4);
+  }
+  S.ligero = function (on) {
+    if (on !== undefined && !!on !== ligero) {
+      ligero = !!on;
+      lineasExtra.forEach(([pre, dl]) => { try { if (ligero) pre.disconnect(dl); else pre.connect(dl); } catch (e) {} });
+    }
+    return ligero;
+  };
+  function vigilarCortes() {
+    if (ligero || !global.performance || (global.document && document.hidden)) { reloj0 = null; return; }
+    const real = performance.now() / 1000, audio = ctx.currentTime;
+    if (!reloj0) { reloj0 = [real, audio]; return; }
+    const dr = real - reloj0[0];
+    if (dr < 4) return;
+    const falta = dr - (audio - reloj0[1]); reloj0 = [real, audio];
+    // entre 0,12 s y 1 s perdidos en 4 s = cortes (más de 1 s es que la página se paró, no cuenta)
+    if (falta > 0.12 && falta < 1) { fallos = fallos.filter(t => real - t < 40); fallos.push(real); }
+    if (fallos.length >= 3) { S.ligero(true); try { localStorage.setItem('libro-audio-ligero', '1'); } catch (e) {} }
+  }
+
   S.iniciar = function (opc) {
     opc = opc || {};
     if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return S; }
     const AC = global.AudioContext || global.webkitAudioContext;
     if (!opc.contexto && !AC) return S;
-    ctx = opc.contexto || new AC({ latencyHint: 'playback' });
+    const justo = !opc.contexto && movilJusto();
+    ctx = opc.contexto || new AC({ latencyHint: justo ? 0.2 : 'playback' });
     master = ctx.createGain(); master.gain.value = muted ? 0 : 0.75;
     const calidez = ctx.createBiquadFilter(); calidez.type = 'highshelf';
     calidez.frequency.value = 7000; calidez.gain.value = -4; // suaviza agudos, sonido "de papel"
@@ -215,6 +244,7 @@ body.pc #card .btn:not(.s)::after{content:' ↵';opacity:.55;font-size:.8em}
     // desbloqueo iOS: un buffer mudo dentro del gesto
     try { const s = ctx.createBufferSource(); s.buffer = ctx.createBuffer(1, 1, 22050); s.connect(ctx.destination); s.start(0); } catch (e) {}
     if (!opc.contexto) {
+      if (justo) S.ligero(true);
       timer = setInterval(tic, 40);
       if (global.SonidoOrquestaDatos) setTimeout(() => S.cargarOrquesta(), 300);
       if (global.document) document.addEventListener('visibilitychange', () => {
@@ -234,7 +264,7 @@ body.pc #card .btn:not(.s)::after{content:' ↵';opacity:.55;font-size:.8em}
       const dl = ctx.createDelay(0.2); dl.delayTime.value = d;
       const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200; lp.Q.value = 0.3;
       const g = ctx.createGain(); g.gain.value = fb;
-      pre.connect(dl); dl.connect(lp); lp.connect(g); g.connect(dl); lp.connect(lado);
+      pre.connect(dl); if (d > 0.06) lineasExtra.push([pre, dl]); dl.connect(lp); lp.connect(g); g.connect(dl); lp.connect(lado);
     });
   }
   function envio(nodo, cant) { const g = ctx.createGain(); g.gain.value = cant; nodo.connect(g).connect(revIn); }
@@ -1665,7 +1695,11 @@ body.pc #card .btn:not(.s)::after{content:' ↵';opacity:.55;font-size:.8em}
         const esencial = e.capa === 'melodia' || e.capa === 'bajo';
         // si hay mucha carga, o un efecto grande sonando, solo melodía y bajo (el resto vuelve solo)
         if (!esencial && (ahora < respiroHasta || cargaVoces() > MAX_VOCES)) { if (++p.idx >= lista.length) { p.idx = 0; p.vuelta++; } continue; }
-        if (vivas.length >= MAX_NOTAS && e.capa !== 'melodia' && e.capa !== 'bajo') { if (++p.idx >= lista.length) { p.idx = 0; p.vuelta++; } continue; }
+        // modo ligero: sin destellos, el colchón con una sola voz y menos notas a la vez
+        const sobra = ligero && (e.capa === 'brillo' || e.capa === 'celesta' || (e.capa === 'colchon' && colchonT === t));
+        if (e.capa === 'colchon') colchonT = t;
+        if (sobra) { if (++p.idx >= lista.length) { p.idx = 0; p.vuelta++; } continue; }
+        if (vivas.length >= (ligero ? 10 : MAX_NOTAS) && e.capa !== 'melodia' && e.capa !== 'bajo') { if (++p.idx >= lista.length) { p.idx = 0; p.vuelta++; } continue; }
         vivas.push(t + e.d * p.spb + 1);
         if (!e.fijo) t += rnd(-0.007, 0.007);
         // rubato de frase: empieza sin prisa, avanza en el centro y respira al final (sin acumular retraso)
@@ -1720,7 +1754,7 @@ body.pc #card .btn:not(.s)::after{content:' ↵';opacity:.55;font-size:.8em}
   function tic() {
     if (!ctx || ctx.state !== 'running') return;
     const ahora = ctx.currentTime, horiz = ahora + 0.35;
-    programarMusica(ahora, horiz); ticContinuos(ahora, horiz); ticAmbiente(ahora);
+    vigilarCortes(); programarMusica(ahora, horiz); ticContinuos(ahora, horiz); ticAmbiente(ahora);
     if (voces.length > 200) cargaVoces();
   }
 
@@ -1776,11 +1810,11 @@ const LEVELS1=[
        '..........hh.....#########','..1.2............#########','##########################','##########################'],
   panels:[{x:15,y:5,w:2,h:1,axis:'y',min:0,max:4,off:4,pinned:true,tira:1,cuerda:1}]},
  {name:'Los faroles del laberinto',iso:true,pk:null,story:'Detrás de la fuente, el jardín se alza como una torre de papel. Gíralo: desde otro lado se ve lo que desde aquí queda escondido.',
-  hints:['Gira el jardín con las flechas grandes: desde otro lado se ve el elevador escondido.', 'Subid juntas por la escalera. Alejandra gira la pieza en L desde su esquina.', 'Al otro lado, las dos suben en la columna: una pisa la flor violeta y la toca.', 'Primero cruzad el puente que forma la L; luego la columna os sube a la meta.'],
-  toast:'Gira el jardín con las flechas: desde otro lado aparece el elevador. Toca la manivela y la flor violeta.',map:['1.2.................','....................'],panels:[],
+  hints:['Gira el jardín con las flechas grandes: desde otro lado se ve el elevador escondido.', 'Subid juntas por la escalera. Alejandra gira la pieza en L desde su esquina.', 'Al otro lado, las dos suben en la columna: una pisa la casilla del cordón violeta y toca el botón.', 'Primero cruzad el puente que forma la L; luego la columna os sube a la meta.'],
+  toast:'Gira el jardín con las flechas: desde otro lado aparece el elevador. Toca la manivela y el botón del elevador.',map:['1.2.................','....................'],panels:[],
   isoData:{"R":4,"v0":0,"nodes":[{"p":[0,0,0],"st":"alba"},{"p":[1,0,0],"st":"alejandra"},{"p":[2,0,0]},{"p":[2,1,0]},{"p":[2,2,1]},{"p":[2,3,2]},{"p":[2,4,3]},{"p":[2,5,3]},{"p":[2,6,3]},{"p":[6,7,3]},{"p":[7,7,3]},{"p":[8,7,3],"lift":0},{"p":[8,8,3],"lift":0,"ctl":0},{"p":[9,7,6],"goal":1},{"p":[9,8,6],"goal":1}],"deco":[[4,0,0,"tree"]],"rotors":[{"piv":[2,7,3],"arms":[{"o":[0,1]},{"o":[0,2]},{"o":[0,3]},{"o":[-1,0]}],"st":0,"who":"ale"}],"lifts":[{"dz":3}],"zw":0.05,"opq":1}},
  {name:'El puente de la luna',iso:true,pk:null,story:'Un puente de baldosas de luna cruza el jardín por lo alto. Solo existe a oscuras, pero las doradas solo con luz.',
-  hints:['Alba pisa la flor violeta y la toca: la columna sube con las dos.', 'Alejandra gira la pieza en L desde su esquina.', 'Las baldosas de luna solo se pisan a oscuras: cuelga el farol en el poste de la L.'],
+  hints:['Alba pisa la casilla del cordón violeta y toca el botón: la columna sube con las dos.', 'Alejandra gira la pieza en L desde su esquina.', 'Las baldosas de luna solo se pisan a oscuras: cuelga el farol en el poste de la L.'],
   toast:'La cámara no se mueve: se mueven las piezas. Las baldosas de luna solo se pisan sin luz.',map:['1.2.................','....................'],panels:[],
   isoData:{"pil":1.6,"R":2,"v0":0,"fixed":1,"lifts":[{"dz":3}],"nodes":[{"p":[0,0,0],"st":"alba"},{"p":[1,0,0],"st":"alejandra"},{"p":[2,0,0]},{"p":[2,1,0]},{"p":[3,0,0],"lift":0,"ctl":0},{"p":[3,1,0],"lift":0},{"p":[4,0,3]},{"p":[8,0,3],"t":"M"},{"p":[9,0,3],"t":"M"},{"p":[10,0,3],"goal":1},{"p":[10,1,3],"goal":1}],"deco":[],"rotors":[{"piv":[5,0,3],"arms":[{"o":[0,-1]},{"o":[0,-2]},{"o":[1,0],"post":1}],"st":0,"who":"ale"}]}},
  {name:'El gran arce',pk:'p4',before:'p4_inicio',after:'cierre',stuck:'p4_atasco',story:'El arce más viejo del jardín guarda la última gota de naranja. El zorro dice que la Polilla Gris no es mala: solo está triste porque nadie la ha mirado.',
@@ -3111,7 +3145,7 @@ function isoRender(){isoFit();isoAlign();if(ISO.guide>0&&!ISO.hint&&state==='pla
         if(ISO.lantern!==it.id){const lx=hx+sg*W*.17,ly=hy2-W*.62;ctx.save();ctx.globalAlpha=.45+.25*Math.sin(time*3);ctx.setLineDash([3,3]);ctx.strokeStyle='#d99a2a';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(lx-W*.07,ly-W*.07,W*.14,W*.17,W*.04);ctx.stroke();ctx.setLineDash([]);ctx.restore()}
         if(ISO.lantern===it.id){const lx=hx+sg*W*.17,ly=hy2-W*.68;if(oOK('farol_encendido')){const im=OBJI.farol_encendido,w=W*.2,h=w*im.naturalHeight/im.naturalWidth;ctx.drawImage(im,lx-w/2,ly-W*.13,w,h)}else{ctx.fillStyle='#ffe6a6';ctx.fillRect(lx-W*.06,ly-W*.06,W*.12,W*.14);ctx.strokeStyle='#5a3a26';ctx.lineWidth=1.5;ctx.strokeRect(lx-W*.06,ly-W*.06,W*.12,W*.14)}}}
       if(n.goal&&it.id===Object.keys(ISO.nodes).find(k=>ISO.nodes[k].goal)){}
-      if(n.ctl!=null)ctlFlower(it.id);
+      if(n.lift!=null||n.ctl!=null)elevDeco(it,items);
     }else if(it.t==='deco'&&CAP===2){const[x,y,z,kind]=it.d;const c=PJ(x,y,z);BTOP='bi_piedra';block(x,y,z,0,.5,'#4d6070','#3a4868','#2e3a56');BTOP=null;if(oOK('junco0')&&oOK('junco1')&&oOK('junco2')){const im=OBJI['junco'+((((x+y)%3)+3)%3)],w=W*.62,h=w*im.naturalHeight/im.naturalWidth;ctx.drawImage(im,c[0]-w/2,c[1]-h+W*.06,w,h)}else{ctx.strokeStyle='#3e5d4f';ctx.lineWidth=2;for(let k=0;k<7;k++){const bx=c[0]+(k-3)*W*.05,hh=W*(.3+((k*7+x)%5)*.08);ctx.beginPath();ctx.moveTo(bx,c[1]);ctx.quadraticCurveTo(bx+W*.03,c[1]-hh*.6,bx+Math.sin(time+k)*W*.03,c[1]-hh);ctx.stroke()}}}
     else if(it.t==='deco'){const[x,y,z,kind]=it.d;BTOP=CAP===1||CAP===3?'bi_hierba':null;block(x,y,z,0,z+1.6,'#a9ad62','#b48663','#9c7355');BTOP=null;const c=PJ(x,y,z),dkb=DK(x,y,z),baseHid=Object.keys(ISO.nodes).some(id=>{const p=rotNodePos(id);if(DK(...p)<=dkb)return false;const q=PJ(...p);return Math.abs(q[0]-c[0])<W*.5&&Math.abs(q[1]-c[1])<W*.3});
       if(kind==='tree'){const cc=[c[0],c[1]-W*.75],dk=DK(x,y,z),hid=Object.keys(ISO.nodes).some(id=>{const p=rotNodePos(id);if(DK(...p)>=dk)return false;const q=PJ(...p);return Math.hypot(q[0]-cc[0],q[1]-cc[1])<W*.62})||Object.values(ISO.ch).some(ch=>{const q=PJ(...rotNodePos(ch.node));return Math.hypot(q[0]-cc[0],q[1]-W*.4-cc[1])<W*.7}),ta=hid?.18:.55;if(oOK('arbol'+CAP)){const im=OBJI['arbol'+CAP],th=W*1.5,tw=th*im.naturalWidth/im.naturalHeight;ctx.save();ctx.globalAlpha=hid?.55:1;ctx.translate(c[0],0);if(ISO.v%2)ctx.scale(-1,1);ctx.drawImage(otoGris(im,desvFondo()),-tw/2,c[1]-th*.93,tw,th);ctx.restore()}else if(oOK('arbol')&&CAP!==2){const im=OBJI.arbol,th=W*1.55,tw=th*im.naturalWidth/im.naturalHeight;ctx.globalAlpha=hid?.3:1;ctx.drawImage(im,c[0]-tw*.46,c[1]-th*.95,tw,th);ctx.globalAlpha=1}else{ctx.globalAlpha=hid?.35:1;ctx.strokeStyle='#6b4a34';ctx.lineWidth=W*.06;ctx.beginPath();ctx.moveTo(c[0],c[1]);ctx.lineTo(c[0],c[1]-W*.6);ctx.stroke();const R2=rng(x*31+y*7);
@@ -3146,10 +3180,42 @@ const PRI={};
 function isoProps(){for(const p of ISO.props){const k=p.k;let im;if(p.o){im=OBJI[k]}else{if(!PRI[k]){PRI[k]=new Image();PRI[k].src=PROPS[k]}im=PRI[k]}if(!im)continue;if(!im.complete||!im.naturalWidth)continue;const s=PJ(...p.p),h=ISO.W*p.h,w=h*im.naturalWidth/im.naturalHeight;ctx.save();ctx.globalAlpha=p.a==null?1:p.a;ctx.drawImage(im,s[0]-w/2,s[1]-h*(p.by||.9),w,h);ctx.restore()}}
 // pieza que gira Alba: su flor en el centro con una flecha de acuarela
 function florGiro(r,b){const W=ISO.W;ctx.save();ctx.translate(b[0],b[1]);ctx.scale(1,.5);ctx.rotate(r.ang);florPint('violeta',W,0);ctx.restore()}
+// elevadores de Alba: cuerda violeta por el canto, que dobla redonda en las esquinas, y su lazo en una esquina que se vea
+let _rv=null;function ropeVioleta(){const im=OBJI.cuerda;if(_rv&&_rv.src===im)return _rv;const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const q=c.getContext('2d');q.drawImage(im,0,0);q.globalCompositeOperation='multiply';q.fillStyle='#9b63e0';q.fillRect(0,0,c.width,c.height);q.globalCompositeOperation='destination-in';q.drawImage(im,0,0);c.src=im;return _rv=c}
+const topQ=(x,y,z)=>[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]].map(([a,b])=>PJ(x+a,y+b,z));
+function grupoElev(n){const k=n.lift!=null?n.lift:null,m=k!=null?Object.keys(ISO.nodes).filter(i=>ISO.nodes[i].lift===k):[n.id];return{k,ids:m,pos:m.map(i=>rotNodePos(i))}}
+// tramos del canto que se ven desde aqui: los de fuera del grupo y mirando a camara
+function cantos(G){const c=Math.cos(ISO.vang),s=Math.sin(ISO.vang),N=[[0,-1],[1,0],[0,1],[-1,0]],out=[];G.pos.forEach((p,t)=>{const Q=topQ(...p);N.forEach(([nx,ny],i)=>{if(G.pos.some(o=>Math.abs(o[0]-p[0]-nx)<.1&&Math.abs(o[1]-p[1]-ny)<.1&&Math.abs(o[2]-p[2])<.1))return;if(nx*c-ny*s+nx*s+ny*c<=.01)return;
+  let a=Q[i],b=Q[(i+1)%4],ba=Q[(i+3)%4],bb=Q[(i+2)%4];if(a[0]>b[0]){[a,b]=[b,a];[ba,bb]=[bb,ba]}out.push({t,id:G.ids[t],a,b,ba,bb,Q})})});return out}
+function cordon(pts,w){const im=ropeVioleta(),h=w*im.height/im.width;let s=(pts[0][0]*.9+pts[0][1]*.45)%h;s=(s+h)%h;
+  for(let i=1;i<pts.length;i++){const[x0,y0]=pts[i-1],[x1,y1]=pts[i],L=Math.hypot(x1-x0,y1-y0);if(L<.01)continue;ctx.save();ctx.translate(x0,y0);ctx.rotate(Math.atan2(y1-y0,x1-x0)-Math.PI/2);
+    const e=i<pts.length-1?w*.22:.7;for(let d=0;d<L;){const k=Math.min(L-d,h-s),x=d+k>=L-.01?e:.7;if(window.__dbg){ctx.fillStyle='#f0f';ctx.fillRect(-w/2,d,w,k+x)}else ctx.drawImage(im,0,im.height*s/h,im.width,Math.max(.5,Math.min(im.height-im.height*s/h,im.height*(k+x)/h)),-w/2,d,w,k+x);d+=k;s=(s+k)%h;if(h-s<.01)s=0}ctx.restore()}}
+function elevDeco(it,items){const n=ISO.nodes[it.id];if(!oOK('cuerda')||!oOK('lazo_violeta'))return;const G=grupoElev(n),E=cantos(G),W=ISO.W,w=W*.085,o=w*.72;
+  const igual=(p,q)=>Math.abs(p[0]-q[0])<2&&Math.abs(p[1]-q[1])<2,sigue=(e,p)=>E.some(f=>f!==e&&(igual(f.a,p)||igual(f.b,p)));
+  // la casilla del boton, cuando no es parte del elevador: cordon cerrado encima (las vecinas taparian el canto)
+  if(G.k==null){const Q=topQ(...it.p),c=[(Q[0][0]+Q[2][0])/2,(Q[0][1]+Q[2][1])/2],l=(p,q,u)=>[p[0]+(q[0]-p[0])*u,p[1]+(q[1]-p[1])*u],R=Q.map(q=>l(c,q,.82)),pts=[];
+    R.forEach((q,i)=>{const a0=l(q,R[(i+3)%4],.28),b0=l(q,R[(i+1)%4],.28);for(let j=0;j<=8;j++){const u=j/8;pts.push(l(l(a0,q,u),l(q,b0,u),u))}});pts.push(pts[0]);cordon(pts,w*.8);
+    const F=pts.reduce((m,p)=>p[1]>m[1]?p:m),lw=W*.2,lh=lw*OBJI.lazo_violeta.naturalHeight/OBJI.lazo_violeta.naturalWidth;if(window.__dbg){ctx.fillStyle='#0ff';ctx.fillRect(F[0]-lw*.3,F[1]-lh*.2,lw*.6,lh*.5)}else ctx.drawImage(OBJI.lazo_violeta,F[0]-lw/2,F[1]-lh*.35,lw,lh);return}
+  const mio=E.filter(e=>e.id===it.id);if(mio.length){ctx.save();ctx.beginPath();ctx.rect(-1e4,-1e4,3e4,3e4);const Q=topQ(...it.p);Q.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]+1):ctx.moveTo(q[0],q[1]+1));ctx.closePath();ctx.clip('evenodd');
+    const lerp2=(p,q,u)=>[p[0]+(q[0]-p[0])*u,p[1]+(q[1]-p[1])*u],bez=(p,c,q)=>[...Array(19)].map((_,i)=>{const u=i/18;return lerp2(lerp2(p,c,u),lerp2(c,q,u),u)});
+    for(const e of mio){const dn=p=>[p[0],p[1]+o],ea=sigue(e,e.a),eb=sigue(e,e.b);let pts=[];
+      // en las puntas libres la cuerda dobla y se pierde por detras
+      const cen=[(Q[0][0]+Q[2][0])/2,(Q[0][1]+Q[2][1])/2],giro=(p,otro,atras,dir)=>{const ini=dn(lerp2(p,otro,.2)),ctl=[p[0]+dir*w*1.7,p[1]+o*.55],fin=lerp2(lerp2(p,atras,.3),cen,.3);return bez(ini,ctl,fin)};
+      if(!ea)pts.push(...giro(e.a,e.b,e.ba,-1).reverse());else pts.push(dn(e.a));
+      if(!eb)pts.push(...giro(e.b,e.a,e.bb,1));else pts.push(dn(e.b));cordon(pts,w)}
+    ctx.restore()}
+  // lazo: uno por elevador, en la esquina mas adelantada que no quede tapada
+  if(G.k==null)return;const cs=[];for(const e of E)for(const p of[e.a,e.b])if(!cs.some(c=>igual(c.p,p)))cs.push({p,id:e.id});if(!cs.length)return;
+  const dentro=(P,x,y)=>{let r=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])r=!r}return r};
+  const lw=W*.27,im=OBJI.lazo_violeta,lh=lw*im.naturalHeight/im.naturalWidth;
+  const tapado=c=>{const i=items.findIndex(x=>x.id===c.id&&x.t==='tile');let t=0;for(const x of items.slice(i+1)){if(x.t!=='tile'&&x.t!=='deco')continue;const q=x.t==='tile'?x.p:x.d,m=x.t==='tile'?ISO.nodes[x.id]:null,d=m&&(m.rot!=null||m.t==='L'||m.t==='M')?W*.15:CAP>=4?W*2:W*.7,[L0,L1,L2,L3]=topQ(q[0],q[1],q[2]).slice();const A=[L0,L1,L2,L3],l=A.reduce((a,b)=>b[0]<a[0]?b:a),r=A.reduce((a,b)=>b[0]>a[0]?b:a),f=A.reduce((a,b)=>b[1]>a[1]?b:a),k=A.reduce((a,b)=>b[1]<a[1]?b:a),H=[l,k,r,[r[0],r[1]+d],[f[0],f[1]+d],[l[0],l[1]+d]];
+      for(const[dx,dy]of[[0,.25],[-.3,.1],[.3,.1],[-.2,.6],[.2,.6]])if(dentro(H,c.p[0]+dx*lw,c.p[1]+dy*lh))t++}return t};
+  cs.forEach(c=>c.v=tapado(c)*1000-c.p[1]);const best=cs.sort((a,b)=>a.v-b.v)[0];
+  if(best.id===it.id){const x=best.p[0]-lw/2,y=best.p[1]+o*.3-lh*.2;if(window.__dbg){ctx.fillStyle='#0ff';ctx.fillRect(x+lw*.2,y+lh*.2,lw*.6,lh*.6)}else ctx.drawImage(im,x,y,lw,lh)}}
 function ctlPos(id){const s=PJ(...rotNodePos(id));return[s[0],s[1]]}
 function liftTap(li){if(Object.values(ISO.ch).some(c=>c.from))return;clearHint();for(const c of Object.values(ISO.ch))c.path=[];
   const ctlNode=Object.keys(ISO.nodes).find(id=>ISO.nodes[id].ctl===li),who=Object.keys(ISO.ch).find(w=>w==='alba'&&ISO.ch[w].node===ctlNode);
-  if(!who){fx('error');toast('Los elevadores los mueve Alba: que se ponga encima de la flor violeta.');return}
+  if(!who){fx('error');toast('Los elevadores los mueve Alba: que se ponga en la casilla del cordón violeta.');return}
   const l=ISO.lifts[li],old=l.up;l.up=old?0:1;const m={};let ok=true;for(const id in ISO.nodes){const k=key(npos(id));if(m[k])ok=false;m[k]=1}for(const dd of ISO.deco)if(m[key(dd.slice(0,3))])ok=false;
   if(!ok||!isoValid()){l.up=old;isoLit();fx('giroTope');toast('Ahora no: alguien se quedaría sin suelo.');return}
   ISO.cranked++;fx('capa');if(ISO.pm)ISO.pm=null}
@@ -3272,7 +3338,7 @@ function hintBtn(){if(!L||!L.iso||state!=='play'||isoBusy())return;audio();if(!I
 function showHint(){document.querySelectorAll('.pista').forEach(b=>b.classList.remove('pista'));const h=ISO.hint;if(!h){toast('Desde aquí no encuentro el camino. Prueba a empezar el puzle otra vez.');return}
   fx('campanillas');const who=h.k==='walk'?h.who:h.k==='lantern'?'alejandra':null;if(who&&chars[active].id!==who)$('#sw').classList.add('pista');
   if(h.k==='view')$(h.d>0?'#vr':'#vl').classList.add('pista');if(h.k==='lantern')$('#lt').classList.add('pista');if(h.k==='cloud')$('#cl').classList.add('pista');
-  toast(h.k==='lift'?'Siguiente paso: toca el botón dorado de la flor.':h.k==='walk'?`Siguiente paso: lleva a ${NAMES[h.who]} hasta la casilla que brilla.`:h.k==='view'?`Siguiente paso: gira ${['','el jardín','el lago','el bosque','el castillo','la página'][CAP]} con la flecha que brilla.`:h.k==='crank'?(ISO.rot[h.ri].who==='alba'&&L.isoData.florAlba?'Siguiente paso: toca la flor violeta de Alba.':'Siguiente paso: toca la manivela que brilla.'):h.k==='lantern'?(ISO.lantern==='alejandra'?'Siguiente paso: Alejandra cuelga el farol en este poste.':'Siguiente paso: Alejandra coge el farol.'):'Siguiente paso: toca la nube para '+(ISO.moon?'tapar':'destapar')+' la luna.')}
+  toast(h.k==='lift'?'Siguiente paso: toca el botón dorado de la flor.':h.k==='walk'?`Siguiente paso: lleva a ${NAMES[h.who]} hasta la casilla que brilla.`:h.k==='view'?`Siguiente paso: gira ${['','el jardín','el lago','el bosque','el castillo','la página'][CAP]} con la flecha que brilla.`:h.k==='crank'?(ISO.rot[h.ri].who==='alba'&&L.isoData.florAlba?'Siguiente paso: toca la manivela de Alba.':'Siguiente paso: toca la manivela que brilla.'):h.k==='lantern'?(ISO.lantern==='alejandra'?'Siguiente paso: Alejandra cuelga el farol en este poste.':'Siguiente paso: Alejandra coge el farol.'):'Siguiente paso: toca la nube para '+(ISO.moon?'tapar':'destapar')+' la luna.')}
 function clearHint(){if(!ISO.hint)return;ISO.hint=null;document.querySelectorAll('.pista').forEach(b=>b.classList.remove('pista'))}
 function updHpBtn(){const b=$('#hp');if(!b)return;if(L&&L.iso&&state==='play'&&lvT>20&&!L._ov){L._ov=1;const nm=chars[active]&&chars[active].id==='alba'?'Alba':'Alejandra';toast(`Los círculos marcan adónde puede ir ${nm} ahora.\nSi no hay ninguno, ${ISO.fixed?'mueve una pieza':'gira '+['','el jardín','el lago','el bosque','el castillo','la página'][CAP]} o cambia de hermana.`)}const on=!!(L&&L.iso&&state==='play'&&lvT>60);if(on!==b._on){b._on=on;b.style.display=on?'grid':'none';if(on&&!L._hp){L._hp=1;toast('¿Atascadas? La bombilla de arriba enseña el siguiente paso.')}}}
 
@@ -3871,7 +3937,7 @@ function showWin(vista){const g=drops.filter(d=>d.got).length;const last=lv===LE
   if(last&&CAP===5&&vista!==true&&!SKIP){closeCard();state='card';CINE.play('fin',()=>showWin(true));return}
   if(last){card(CAP===1?`<h1>¡Ha vuelto el naranja!</h1>${portraits()}<p class="cuento">El gran arce se enciende de rojo y oro. Alba y Alejandra han devuelto el otoño al jardín, y Don Pliegue se ofrece a guiarlas hasta el Lago de la Luna, donde la Polilla Gris escondió el azul.</p>${drops.length?`<p>Gotas de naranja en este puzle: ${g} de ${drops.length}.</p>`:''}<p class="note">Fin del capítulo 1.</p><div class="row"><button class="btn" id="nxc">Pasar la página</button><button class="btn s" id="pick">Elegir puzle</button></div>`:CAP===2?`<h1>¡Ha vuelto el azul!</h1>${portraits()}<p class="cuento">La luna se refleja entera en el lago y el agua vuelve a ser azul. La Polilla Gris huye hacia el Bosque de los Relojes.</p>${drops.length?`<p>Gotas de azul en este puzle: ${g} de ${drops.length}.</p>`:''}<p class="note">Fin del capítulo 2.</p><div class="row"><button class="btn" id="nxc3">Pasar la página</button><button class="btn s" id="pick">Elegir puzle</button></div>`:CAP===4?`<h1>¡Han vuelto el rosa y el violeta!</h1>${portraits()}<p class="cuento">Las hermanas se abrazan en el puente entre las dos torres y el castillo se tiñe de rosa y violeta. Pero la Polilla, sin colores, empieza a borrarse...</p>${drops.length?`<p>Gotas de color en este puzle: ${g} de ${drops.length}.</p>`:''}<p class="note">Fin del capítulo 4.</p><div class="row"><button class="btn" id="nxc5">Pasar la página</button><button class="btn s" id="pick">Elegir puzle</button></div>`:CAP===5?`<h1>Fin</h1><img src="${PROPS.ultima_pagina}" alt="La última página del libro: Alba y Alejandra pintadas en el campo de lirios y cerezos" style="display:block;margin:4px auto 8px;width:100%;max-height:34vh;object-fit:contain;border-radius:4px;box-shadow:0 4px 14px #5a3a2a44"><p class="cuento">El libro vuelve a tener todos sus colores. En la última página salen Alba y Alejandra pintadas, con Don Pliegue, Cucú y una mariposa enorme sobre sus coronas.</p><div class="nota">Para Alba y Alejandra.<br>Este cuento lo empecé para vosotras.<br>Ahora os toca terminarlo.<br><span>Papá</span></div><p class="cuento">Y desde abajo: «¡Niñas, a merendar!»</p><div class="row"><button class="btn" id="post">Muchos años después…</button><button class="btn s" id="home2">Volver a la portada</button><button class="btn s" id="pick">Elegir puzle</button></div>`:`<h1>¡Ha vuelto el verde!</h1>${portraits()}<p class="cuento">El gran reloj vuelve a andar, el musgo trepa por los troncos y Cucú canta las cinco. La Polilla Gris vuela hacia el Castillo de nubes.</p>${drops.length?`<p>Gotas de verde en este puzle: ${g} de ${drops.length}.</p>`:''}<p class="note">Fin del capítulo 3.</p><div class="row"><button class="btn" id="nxc4">Pasar la página</button><button class="btn s" id="pick">Elegir puzle</button></div>`,()=>{const n=$('#nxc');if(n)n.onclick=()=>{pasaCap(1)};const a=$('#again');if(a)a.onclick=()=>level(0);const n3=$('#nxc3');if(n3)n3.onclick=()=>{pasaCap(2)};const n4=$('#nxc4');if(n4)n4.onclick=()=>{pasaCap(3)};const n5=$('#nxc5');if(n5)n5.onclick=()=>{pasaCap(4)};const h2=$('#home2');if(h2)h2.onclick=intro;const po=$('#post');if(po)po.onclick=postcred;$('#pick').onclick=menu})}
   else card(`<h2>¡Página coloreada!</h2><p class="cuento">${['','El jardín','El lago','El bosque','El castillo','La página'][CAP]} recupera un poco más de color.</p>${drops.length?`<p>Gotas de ${CH().color}: ${g} de ${drops.length}.</p>`:''}<div class="row"><button class="btn" id="nx">Siguiente puzle</button><button class="btn s" id="rp">Repetir</button></div>`,()=>{$('#nx').onclick=()=>level(lv+1);$('#rp').onclick=()=>level(lv)})}
-const VERS='v13.29 · 6d67dbffba';
+const VERS='v13.30 · 6d63812835';
 // fin de capítulo: cinemática y, al acabar o saltarla, el primer puzle pendiente del siguiente (el progreso ya lo guardó winSave)
 // final de capítulo a medias (p.pte): se guarda al ganar por primera vez el último puzle y se borra al terminar de verlo o al entrar en
 // un capítulo posterior. Las partidas de antes no lo llevan y siguen como siempre.
@@ -4547,5 +4613,5 @@ resize();load(0);state='card';sndIcon();intro();requestAnimationFrame(loop);
 window.__alba={isoPath,llaveBtn,candadoCerca,get panels(){return panels},liftTap,isoTapXY:id=>PJ(...rotNodePos(id)),mapa,prologo,mapaRect,mapaXY,get MAPA(){return MAPA},isoSolve,hintBtn,get lvT(){return lvT},set lvT(v){lvT=v},dlgSkip,postcred,toast,get CAMPO(){return CAMPO},get TW(){return TW},paintAt,get FIN(){return FIN},finaleTap,get paints(){return paints},lookBtn,get LOOKW(){return LOOKW},isoCloud,setCap,get CAP(){return CAP},get active(){return active},get LEVELS(){return LEVELS},isoView,crankTap,crankPos,render,talk,dlgTap,dlgStep,get DLG(){return DLG},get ISO(){return ISO},isoPath,isoTryRot,lanternBtn,isoNbrs,get boxes(){return boxes},solidAt:(x,y)=>{const r={x,y,w:.01,h:.01};return solids(r,null,y-.5).some(q=>ov(r,q))},get portal(){return portal},get pins(){return pins},get drops(){return drops},get chars(){return chars},get panels(){return panels},get state(){return state},load,level,step,inp,moveTo,swap,jump,closeCard,setState:s=>state=s,get lit(){return lit},get L(){return L}};
 })();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>{const sw=navigator.serviceWorker;sw.addEventListener('message',e=>{const v=e.data&&e.data.ver,c=document.getElementById('clave');if(!v||v==='6d67dbffba'||!c||c.classList.contains('fuera'))return;const i=c.querySelector('input'),b=c.querySelector('button');if((i&&i.value)||(b&&b.disabled)||sessionStorage.getItem('libro-recarga')===v)return;sessionStorage.setItem('libro-recarga',v);location.reload()});sw.addEventListener('controllerchange',()=>{sw.controller&&sw.controller.postMessage('version')});sw.register('sw.js').then(r=>r.update()).catch(()=>{});sw.startMessages()})</script></body>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>{const sw=navigator.serviceWorker;sw.addEventListener('message',e=>{const v=e.data&&e.data.ver,c=document.getElementById('clave');if(!v||v==='6d63812835'||!c||c.classList.contains('fuera'))return;const i=c.querySelector('input'),b=c.querySelector('button');if((i&&i.value)||(b&&b.disabled)||sessionStorage.getItem('libro-recarga')===v)return;sessionStorage.setItem('libro-recarga',v);location.reload()});sw.addEventListener('controllerchange',()=>{sw.controller&&sw.controller.postMessage('version')});sw.register('sw.js').then(r=>r.update()).catch(()=>{});sw.startMessages()})</script></body>
 </html>

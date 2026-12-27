@@ -5278,7 +5278,7 @@ body.indlg #pad2,body.portada #pad2,body.enmapa #pad2{display:none!important}
 const V='Prueba multijugador 14';
 function selBox(h){if(!SEL){SEL=document.createElement('div');SEL.id='msel';document.body.appendChild(SEL);
     SEL.addEventListener('keydown',e=>e.stopPropagation());SEL.addEventListener('keyup',e=>e.stopPropagation())}
-  SEL.innerHTML=h+`<div class="v">${V}</div>`;SEL.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{audio();if(b.dataset.dos&&!b.dataset.ok){b.dataset.ok=1;b.innerHTML='¿Borrar la de dos?<small>Toca otra vez</small>';return}act(b.dataset.a)})}
+  SEL.innerHTML=h;SEL.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{audio();if(b.dataset.dos&&!b.dataset.ok){b.dataset.ok=1;b.innerHTML='¿Borrar la de dos?<small>Toca otra vez</small>';return}act(b.dataset.a)})}
 function cierraSel(){if(SEL){SEL.remove();SEL=null}}
 const B=(t,a,c='')=>`<button class="btn ${c}" data-a="${a}">${t}</button>`;
 const tieneP=()=>hayPartida(prog());

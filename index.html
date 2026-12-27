@@ -5317,7 +5317,7 @@ function empieza(){cierraSel();botones();if(!tieneP())return prologo();
 let PANT=null;
 function pinta(){if(!SEL)return;if(PANT==='sala')act('sala-pinta')}
 function act(a){PANT=a;
-  if(a==='inicio'){salir();return selBox(`<h2>¿Cómo jugáis?</h2>${B('Solo<small>'+(tieneP()?'Seguir el cuento':'Empezar el cuento')+'</small>','solo')}<div class="row">${B('Dos móviles<small>Cada uno con su princesa</small>','duo','s')}${B('En la tele<small>Púlsalo en la tele, no en el móvil</small>','tele','s')}</div>${B('Este móvil es un mando<small>Para jugar en la tele</small>','mando','s')}${B('Probar los dos en esta pantalla','local','s')}${recordada()?B('Volver a la sala '+recordada().c,'volver','s'):''}`)}
+  if(a==='inicio'){salir();return selBox(`<h2>¿Cómo jugáis?</h2>${B('Solo<small>'+(tieneP()?'Seguir el cuento':'Empezar el cuento')+'</small>','solo')}<div class="row">${B('Dos móviles<small>Cada uno con su princesa</small>','duo','s')}${B('En la tele<small>Púlsalo en la tele, no en el móvil</small>','tele','s')}</div>${B('Este móvil es un mando<small>Para jugar en la tele</small>','mando','s')}${recordada()?B('Volver a la sala '+recordada().c,'volver','s'):''}`)}
   if(a==='solo'){salir();return empieza()}
   if(a==='volver'){const s=recordada();if(!s)return act('inicio');M.code=s.c;M.mode=s.m;usaPartida();M.me=s.p;M.tvWho=s.w||null;M.pads={};M.other=null;M.peer=false;M.ev=[];M.snap=null;M.lejos=0;M.hola=s.m==='guest'?1:0;
     abre().then(()=>{recuerda();if(s.m==='host')act('sala-pinta');else if(s.m==='tv')act('tele-pinta');else act('buscando')},sinRed);return selBox('<h2>Conectando…</h2>')}

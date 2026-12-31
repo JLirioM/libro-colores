@@ -56,7 +56,7 @@ const IMG={}, GRIS={};
 const NOMBRES=['fondo','delante','albaCasa','aleCasa','libroColor','albaVuela','aleSalta','albaHola','aleHola','alba','ale','albaSopla','aleFarol','pliegue',
   'trote1','trote2','trote3','trote4','trote5','trote6','trote7','trote8','triste','pgris','prosa','hoja','violetaC','rosaC',
   'gota_rosa','gota_naranja','gota_azul','gota_verde','gota_violeta',
-  'p2','p3','p4','p5','transforma','bg_lago','bg_bosque','bg_nubes','bg_final','arbol','zsent','farol','agach','aterriza','cuco','cucupuerta','nube','abrazo','mariposa','destello','petalo_rosa','petalo_violeta','mancha_naranja','mancha_azul','mancha_verde','mancha_rosa','mancha_violeta'];
+  'p2','p3','p4','p5','transforma','zorroNaranja','albaSaluda','aleSaluda','reloj','bg_lago','bg_bosque','bg_nubes','bg_final','arbol','zsent','farol','agach','aterriza','cuco','nube','abrazo','mariposa','destello','petalo_rosa','petalo_violeta','mancha_naranja','mancha_azul','mancha_verde','mancha_rosa','mancha_violeta'];
 const ORDEN=['rosa','naranja','azul','verde','violeta'], TINTA={rosa:'#ee7ca0',naranja:'#f59a36',azul:'#5a96d8',verde:'#74ad62',violeta:'#9b72cc'};
 const lienzo=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
 function desteñir(img){
@@ -132,6 +132,7 @@ function dibuja(a){
   g.save(); g.translate(x,y); g.rotate(giro); g.scale(sx,sy);
   if(a.pulso){const p=1+Math.max(0,Math.sin(t*4))*.05;g.scale(p,p);}
   if(a.flota&&/^(triste|pgris|prosa|p[2-5]|mariposa)$/.test(img))alas(g,im,-w/2,-h,w,h,1-(.5+.5*Math.sin(t*(en?20:6)))*(en?.3:.16)); else g.drawImage(im,-w/2,-h,w,h);
+  if(a.brillo){const q=60+Math.sin(t*3.5)*18; g.drawImage(IMG.destello,-w/2+a.brillo[0]*w-q,-h+a.brillo[1]*h-q,q*2,q*2);}
   g.restore();
   a.cx=x; a.cy=y-h/2;
 }
@@ -194,7 +195,7 @@ const PAGINAS=[
 /* 3 · la saludan y llega Don Pliegue */
 {cap:2, titulo:'La Polilla Gris', musica:'jardin', texto:['—¡Hola, Polilla! —Estoy solita.','—Pues ven con nosotras.','¡Plop! La gota rosa.','Y llegó Don Pliegue: —Yo os enseño el camino.'],
  inicia(){return{
-   alba:actor('albaHola',240,150,470,{modo:'salta'}), ale:actor('aleHola',590,150,490,{modo:'salta'}),
+   alba:actor('albaSaluda',240,150,470,{modo:'salta'}), ale:actor('aleSaluda',590,150,490,{modo:'salta'}),
    polilla:actor('pgris',1040,AL*.33,330,{modo:'vuelta',dur:2.6,flota:true,pulso:true}),
    zorro:actor('pliegue',1270,130,330,{modo:'trota',dur:2.2,visible:false})};},
  fondo(){papel('#fdf2f0');aguada(420,AL-130,520,140,'#e896b477');if(hecho){aguada(1050,AL*.5,520,460,'#f4aac355');aguada(1350,AL-90,330,110,'#eea45a66');}},
@@ -213,13 +214,10 @@ const PAGINAS=[
    arbol:actor('arbol',1360,90,620,{modo:'menea',dur:1.4}),
    alba:actor('albaHola',180,130,430,{modo:'salta'}), ale:actor('aleHola',430,130,450,{modo:'salta'}),
    polilla:actor('prosa',760,AL*.27,270,{modo:'vuelta',dur:2.6,flota:true}),
-   zorro:actor('zsent',1100,90,420,{modo:'salta'}),
-   fruta:actor('mancha_naranja',910,150,130,{modo:'crece',pulso:true})};},
+   zorro:actor('zorroNaranja',1070,90,450,{modo:'salta',pulso:true,brillo:[.1,.47]})};},
  fondo(){suelo('#e8a94688',hecho?'#f7b04a55':null);},
  toca(n,a,A){
-   if(n==='fruta'||n==='zorro'){
-     if(!hecho&&anima(a)){hecho=true;A.fruta.visible=false;son('salto');suelta('estrella',A.fruta.cx,A.fruta.cy,14,TINTA.naranja);cambia(A.polilla,'p2','naranja');return;}
-   }
+   if(n==='zorro'&&!hecho&&anima(a)){hecho=true;a.pulso=false;a.brillo=null;const ox=a.cx-ancho(a)*.4,oy=a.cy;son('salto');mancha(ox,oy,200,TINTA.naranja);suelta('estrella',ox,oy,16,TINTA.naranja);cambia(A.polilla,'p2','naranja');return;}
    if(!anima(a))return;
    if(n==='arbol'){son('hojas');for(let i=0;i<8;i++)suelta('hoja',a.cx+azar(-220,220),a.cy-azar(0,200),1);}
    else if(n==='zorro'){son('zorro');suelta('hoja',a.cx,a.cy,5);}
@@ -244,19 +242,17 @@ const PAGINAS=[
 /* 6 · el bosque del cuco */
 {cap:5, titulo:'El bosque de los relojes', musica:'bosque', texto:['En el bosque esperaron calladitas.','Tic, tac, tic, tac… ¡Cucú!','—¡La última gota está en las nubes!','¡Plop! La gota verde.'],
  inicia(){return{
-   reloj:actor('cucupuerta',1320,120,520,{modo:'menea',dur:1.2,pulso:true}),
+   reloj:actor('reloj',1300,100,Math.min(720,AL-440),{modo:'menea',dur:1.2,pulso:true}),
    alba:actor('agach',210,110,380,{modo:'salta'}), ale:actor('aterriza',490,110,420,{modo:'salta'}),
-   polilla:actor('p3',850,AL*.22,300,{modo:'vuelta',dur:2.6,flota:true}),
-   cuco:actor('cuco',1010,AL*.42,190,{modo:'vuelta',dur:2,flota:true,visible:false})};},
+   polilla:actor('p3',850,AL*.22,300,{modo:'vuelta',dur:2.6,flota:true})};},
  fondo(){lamina('bg_bosque');velo();},
  toca(n,a,A){
    if(!anima(a))return;
    if(n==='reloj'){
-     if(!hecho){hecho=true;a.pulso=false;A.cuco.visible=true;A.cuco.t=t;son('campanillas');son('pajaros',{retraso:.3});suelta('estrella',a.cx,a.cy,14,TINTA.verde);
+     if(!hecho){hecho=true;a.pulso=false;a.modo='crece';son('campanillas');son('pajaros',{retraso:.3});suelta('estrella',a.cx,a.cy-a.h*.2,18,TINTA.verde);
        setTimeout(()=>{if(P===A)cambia(A.polilla,'p4','verde');},900);}
-     else{son('campanillas');suelta('hoja',a.cx,a.cy,5);}
+     else{son('pajaros');suelta('hoja',a.cx,a.cy,5);}
    }
-   else if(n==='cuco')chispas(a,'rosa','pajaros');
    else if(n==='polilla')chispas(a,'verde','aleteo');
    else chispas(a,n==='alba'?'violeta':'rosa','campanillas');
  }},

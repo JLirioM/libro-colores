@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="es-cuento" content="1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cinco gotas">
+<meta name="theme-color" content="#faf2e4">
+<title>Alba, Alejandra y las cinco gotas</title>
+<meta name="claude:search" content="Cuento interactivo en acuarela para niños muy pequeños, pensado para tablet en horizontal. Un adulto lee el texto y los niños tocan los dibujos para que se muevan, suenen y cojan color. Se pasa página con una flecha grande.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+@font-face{font-family:Cuento;src:url(Nunito-800.ttf)}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#f3e6cf}
+body{position:fixed;inset:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none}
+#casa{position:absolute;z-index:4;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));width:52px;height:52px;border-radius:50%;border:0;padding:4px;display:none;opacity:.6;touch-action:none;background:conic-gradient(#c8693f var(--k,0%),#fff0 0)}
+#casa span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#fffaf0;color:#8a5a3a;font-size:24px;pointer-events:none}
+#portada{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;padding:2vh 4vw;box-sizing:border-box;font-family:Cuento,system-ui;color:#4a3426;text-align:center;background:radial-gradient(ellipse at 50% 55%,#fde7ea,#faf2e4 55%,#f3e6cf)}
+#portada h1{margin:0;font-size:min(5.6vw,8vh);line-height:1.15}
+#portada .ninas{display:flex;align-items:flex-end;justify-content:center;gap:5vw;height:40vh}
+#portada .ninas img{height:100%;width:auto;pointer-events:none}
+#portada button{font:inherit;color:#6b4a34;border:3px solid #c9a47a;background:#fffaf0;border-radius:99px;cursor:pointer;touch-action:manipulation}
+#empezar{font-size:min(4vw,5vh)!important;padding:.45em 1.8em;border-color:#8a5a3a!important}
+#portada nav{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#portada nav button{font-size:15px;padding:.5em 1em}
+#portada p{margin:0;font-size:14px;max-width:44em;opacity:.75}
+#telon{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 min(6vw,9vh) Cuento,system-ui;color:#4a3426;text-align:center;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s;background:radial-gradient(circle at 30% 35%,#f9d3df,#0000 45%),radial-gradient(circle at 72% 62%,#d5e6f7,#0000 45%),radial-gradient(circle at 55% 25%,#fde3bd,#0000 40%),#faf2e4}
+#telon.on{opacity:1;visibility:visible}
+#telon small{font-size:.5em;opacity:.65}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Cuento para tocar"></canvas>
+<iframe id="j" title="El jardín para jugar"></iframe>
+<button id="casa" aria-label="Volver a la portada (mantener pulsado)"><span>⌂</span></button>
+<div id="portada">
+  <h1>Alba, Alejandra<br>y las cinco gotas</h1>
+  <div class="ninas"><img src="img/albaVuela.webp" alt="Alba"><img src="img/libroColor.webp" alt="" style="height:52%"><img src="img/aleSalta.webp" alt="Alejandra" style="height:92%"></div>
+  <button id="empezar">Empezar el cuento</button>
+  <nav aria-label="Ir a un capítulo"><button data-pag="0">1 · El libro mágico</button><button data-pag="1">2 · La Polilla Gris</button><button data-pag="2">¡Hola, Polilla!</button><button data-pag="3">El jardín</button></nav>
+  <p>Para mamá y papá: subid el volumen. Para volver a esta portada, mantened pulsada la casita de arriba durante tres segundos.</p>
+</div>
+<div id="telon" aria-live="polite"></div>
+<script src="orquesta-datos.js"></script>
+<script src="sonido.js"></script>
+<script>
+(()=>{
+'use strict';
+const cv=document.getElementById('c'), g=cv.getContext('2d'), J=document.getElementById('j'), CASA=document.getElementById('casa'), PORTADA=document.getElementById('portada'), TELON=document.getElementById('telon');
+const IMG={}, GRIS={};
+const NOMBRES=['fondo','delante','albaCasa','aleCasa','libroGris','libroColor','albaVuela','aleSalta','albaHola','aleHola','alba','ale','albaSopla','aleFarol','pliegue',
+  'trote1','trote2','trote3','trote4','trote5','trote6','trote7','trote8','triste','pgris','prosa','hoja','violetaC','rosaC',
+  'gota_rosa','gota_naranja','gota_azul','gota_verde','gota_violeta'];
+const ORDEN=['rosa','naranja','azul','verde','violeta'], TINTA={rosa:'#ee7ca0',naranja:'#f59a36',azul:'#5a96d8',verde:'#74ad62',violeta:'#9b72cc'};
+const lienzo=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
+function desteñir(img){
+  const c=lienzo(img.width,img.height), x=c.getContext('2d'); x.drawImage(img,0,0);
+  const d=x.getImageData(0,0,c.width,c.height), p=d.data;
+  for(let i=0;i<p.length;i+=4){const l=p[i]*.3+p[i+1]*.59+p[i+2]*.11; p[i]=(l+(p[i]-l)*.1)*.82+46; p[i+1]=(l+(p[i+1]-l)*.1)*.82+43; p[i+2]=(l+(p[i+2]-l)*.1)*.82+38;}
+  x.putImageData(d,0,0); return c;
+}
+const azar=(a,b)=>a+Math.random()*(b-a), uno=a=>a[Math.random()*a.length|0];
+const son=(n,o)=>{try{window.Sonido&&Sonido.efecto(n,o);}catch(e){}};
+
+/* ---------- vista: ancho fijo 1600; el alto depende de la tablet (1200 en 4:3, 1000 en 16:10) ---------- */
+const AN=1600; let W=0,H=0,S=1,AL=1200;
+function medir(){const d=Math.min(devicePixelRatio||1,2); W=cv.width=Math.round(innerWidth*d); H=cv.height=Math.round(innerHeight*d); S=Math.min(W/AN,H/900); AL=H/S;}
+addEventListener('resize',medir);
+const OX=()=>(W-AN*S)/2;
+
+/* ---------- partículas y manchas ---------- */
+let t=0, trozos=[], manchas=[];
+function suelta(tipo,x,y,n,color){for(let i=0;i<n;i++)trozos.push({tipo,x:x+azar(-50,50),y:y+azar(-40,40),vx:azar(-130,130),vy:tipo==='gota'?azar(-420,-180):tipo==='chispa'?azar(-220,60):azar(-80,30),a:azar(0,6),va:azar(-3,3),t0:t,vida:azar(1.2,2.6),r:azar(.7,1.3),color});}
+function mancha(x,y,R,color,vida){manchas.push({x,y,R,color,t0:t,vida:vida||2.2,pts:Array.from({length:20},()=>azar(.75,1.15))});}
+function pintaManchas(){
+  manchas=manchas.filter(m=>{const e=t-m.t0; if(e>m.vida)return false; const k=Math.min(1,e/.7), r=m.R*(1-(1-k)*(1-k));
+    g.save(); g.fillStyle=m.color; for(const [esc,a] of [[1,.12],[.8,.14],[.6,.16]]){g.globalAlpha=a*Math.min(1,(m.vida-e)*1.4);g.beginPath();
+      m.pts.forEach((q,i)=>{const an=i/20*6.283,px=m.x+Math.cos(an)*r*q*esc,py=m.y+Math.sin(an)*r*q*esc;i?g.lineTo(px,py):g.moveTo(px,py);});g.closePath();g.fill();}
+    g.restore(); return true;});
+}
+function pintaTrozos(dt){
+  trozos=trozos.filter(q=>{const e=t-q.t0; if(e>q.vida)return false;
+    q.vy+=(q.tipo==='gota'?900:q.tipo==='hoja'?150:q.tipo==='chispa'?160:-20)*dt; if(q.tipo==='hoja')q.vy=Math.min(q.vy,200);
+    q.x+=(q.vx+(q.tipo==='hoja'?Math.sin(t*3+q.a)*90:0))*dt; q.y+=q.vy*dt; q.a+=q.va*dt;
+    g.save(); g.globalAlpha=Math.min(1,(q.vida-e)*1.5); g.translate(q.x,q.y); g.rotate(q.a);
+    if(q.tipo==='hoja'||q.tipo==='hojaGris'){const w=62*q.r;g.drawImage(q.tipo==='hoja'?IMG.hoja:GRIS.hoja,-w/2,-w*.44,w,w*.88);}
+    else if(q.tipo==='estrella'){g.fillStyle=q.color;g.beginPath();for(let i=0;i<10;i++){const r=(i%2?7:18)*q.r,an=i*.628;i?g.lineTo(Math.cos(an)*r,Math.sin(an)*r):g.moveTo(r,0);}g.fill();}
+    else{g.fillStyle=q.color;g.beginPath();g.arc(0,0,11*q.r,0,7);g.fill();}
+    g.restore(); return true;});
+}
+
+/* ---------- actores: x = centro, pie = distancia desde abajo, h = alto ---------- */
+function actor(img,x,pie,h,o){return Object.assign({img,x,pie,h,t:-9,visible:true,dur:.8},o);}
+const ya=a=>AL-a.pie;
+const ancho=a=>{const im=IMG[a.img];return a.h*im.width/im.height;};
+function dibuja(a){
+  if(!a.visible)return;
+  const k=(t-a.t)/a.dur, en=k>=0&&k<1, arco=en?Math.sin(k*Math.PI):0;
+  let x=a.x, y=ya(a), sx=1, sy=1+Math.sin(t*1.8+a.x)*.008, giro=0, img=a.img;
+  if(a.flota){x+=Math.sin(t*.7+a.pie)*24; y+=Math.sin(t*1.9+a.x)*16;}
+  if(en){
+    if(a.modo==='salta'){y-=arco*110; sy*=1+arco*.05;}
+    else if(a.modo==='menea'){giro=Math.sin(k*18)*.16*(1-k);}
+    else if(a.modo==='crece'){sx=sy=1+arco*.22;}
+    else if(a.modo==='vuelta'){const an=k*6.283; x+=Math.sin(an)*220; y+=(Math.cos(an)-1)*90; sx=Math.cos(an)<0?-1:1;}
+    else if(a.modo==='trota'){x+=Math.sin(k*Math.PI)*-210; y-=Math.abs(Math.sin(k*Math.PI*4))*55; img='trote'+(1+Math.floor(t*14)%8); sx=k<.5?-1:1;}
+    if(a.pose)img=a.pose;
+  }
+  if(a.entra!==undefined){const e=Math.min(1,(t-a.entra)/1.4); x+=(1-e)*(1-e)*700; if(e<1){img='trote'+(1+Math.floor(t*14)%8);sx=-1;}}
+  const im=(a.gris?GRIS:IMG)[img], h=img.startsWith('trote')?a.h*.82:a.h, w=h*im.width/im.height;
+  if(!a.flota){g.fillStyle='rgba(90,66,40,.16)';g.beginPath();g.ellipse(x,ya(a)-6,Math.min(w,h)*.38,h*.04,0,0,7);g.fill();}
+  g.save(); g.translate(x,y); g.rotate(giro); g.scale(sx,sy);
+  if(a.pulso){const p=1+Math.max(0,Math.sin(t*4))*.05;g.scale(p,p);}
+  g.drawImage(im,-w/2,-h,w,h); g.restore();
+  a.cx=x; a.cy=y-h/2;
+}
+const tocado=(a,x,y)=>a.visible&&a.cx!==undefined&&Math.hypot((x-a.cx)/Math.max(110,ancho(a)*.6),(y-a.cy)/Math.max(110,a.h*.6))<1?Math.hypot(x-a.cx,y-a.cy):1e9;
+function anima(a,quieto){if(t-a.t<(quieto||a.dur))return false;a.t=t;return true;}
+
+/* ---------- fondos ---------- */
+function papel(color){g.fillStyle=color;g.fillRect(-OX()/S,0,W/S,AL);}
+function aguada(x,y,rx,ry,color){const r=g.createRadialGradient(0,0,0,0,0,1);r.addColorStop(0,color);r.addColorStop(.6,color);r.addColorStop(1,color.slice(0,7)+'00');g.save();g.translate(x,y);g.scale(rx,ry);g.fillStyle=r;g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore();}
+function jardinGris(){const e=Math.max(W/S/2048,AL/1309), w=2048*e,h=1309*e; g.drawImage(GRIS.fondo,(AN-w)/2,AL-h,w,h); g.fillStyle='rgba(250,245,234,.3)';g.fillRect(-OX()/S,0,W/S,AL);}
+
+/* ---------- páginas ---------- */
+let gotas=0, pag=-1, P=null, hecho=false, tPag=0, ultimo=0, vuelo=null;
+function consigue(color,desde){
+  if(vuelo||gotas>ORDEN.indexOf(color))return;
+  vuelo={color,x:desde.cx,y:desde.cy,t0:t}; son('gota',{i:ORDEN.indexOf(color)});
+}
+
+const PAGINAS=[
+/* 1 · el libro */
+{cap:1, titulo:'El libro mágico', musica:'desvan', texto:['Alba y Alejandra abrieron un libro.','¡Zas! Vueltas y más vueltas…','¡Ya son princesas!'],
+ inicia(){
+   const a={albaCasa:actor('albaCasa',330,190,430,{modo:'salta'}), aleCasa:actor('aleCasa',1270,190,430,{modo:'salta'}),
+     libro:actor('libroGris',800,170,260,{modo:'crece',pulso:true}),
+     alba:actor('albaVuela',520,210,560,{modo:'vuelta',dur:2,visible:false,flota:true}), ale:actor('aleSalta',1090,210,500,{modo:'salta',visible:false})};
+   return a;},
+ fondo(){papel('#faf2e4');aguada(800,AL-140,760,170,'#c9a47a55');if(hecho)aguada(800,AL*.55,800,520,'#ffe6a866');
+   if(hecho){g.lineCap='round';g.lineWidth=22;ORDEN.forEach((c,k)=>{g.strokeStyle=TINTA[c]+'66';g.beginPath();for(let j=0;j<=60;j++){const u=j/60,an=u*7+k*1.26+t*.8,r=80+620*u,x=800+Math.cos(an)*r,y=AL-200-u*(AL-520)+Math.sin(an)*r*.22;j?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();});}},
+ toca(n,a,A){
+   if(n==='libro'){
+     if(!anima(a,1.2))return;
+     if(!hecho){hecho=true; try{Sonido.musica('tema')}catch(e){} A.albaCasa.visible=A.aleCasa.visible=false; A.alba.visible=A.ale.visible=true; A.alba.t=A.ale.t=t; a.img='libroColor'; a.pulso=false;
+       a.pie=60; son('abrirLibro'); son('colorVuelve',{retraso:.35}); for(const c of ORDEN){mancha(azar(300,1300),azar(AL*.35,AL*.8),azar(260,420),TINTA[c],3);suelta('estrella',800,AL-300,8,TINTA[c]);}}
+     else{son('pincelada');for(const c of ORDEN)suelta('estrella',a.cx,a.cy,4,TINTA[c]);}
+   } else if(anima(a)){
+     if(n==='alba'){suelta('estrella',a.cx,a.cy,12,TINTA.violeta);son('campanillas');}
+     else if(n==='ale'){suelta('estrella',a.cx,a.cy,12,'#ffd36b');son('linterna');}
+     else{son('salto');suelta('chispa',a.cx,a.cy,8,n==='albaCasa'?TINTA.violeta:TINTA.rosa);}
+   }
+ }},
+/* 2 · la Polilla sola */
+{cap:2, titulo:'La Polilla Gris', musica:'polilla', gris:true, texto:['Dentro había una Polilla pequeñita.','Era gris, gris, gris.','No tenía con quién jugar.','Y lloraba bajito: —Ay, ay.'],
+ inicia(){return{
+   polilla:actor('triste',800,250,340,{modo:'vuelta',dur:2.6,flota:true,pulso:true}),
+   flor:actor('violetaC',300,110,330,{modo:'menea',gris:true}), flor2:actor('rosaC',1300,100,340,{modo:'menea',gris:true})};},
+ fondo(){jardinGris();},
+ toca(n,a){
+   if(!anima(a))return;
+   if(n==='polilla'){hecho=true;a.pulso=false;son('polillaTriste');suelta('gota',a.cx,a.cy,7,'#9a9690');mancha(a.cx,a.cy,260,'#8d8a96');}
+   else{son('hojas');suelta('hojaGris',a.cx,a.cy,5);}
+ },
+ nada(x,y){suelta('hojaGris',x,y,4);son('paso',{superficie:'hojas'});}},
+/* 3 · la saludan y llega Don Pliegue */
+{cap:2, titulo:'La Polilla Gris', musica:'jardin', texto:['—¡Hola, Polilla! —Estoy solita.','—Pues ven con nosotras.','¡Plop! La gota rosa.','Y llegó Don Pliegue: —Yo os enseño el camino.'],
+ inicia(){return{
+   alba:actor('albaHola',240,150,470,{modo:'salta'}), ale:actor('aleHola',590,150,490,{modo:'salta'}),
+   polilla:actor('pgris',1040,AL*.33,330,{modo:'vuelta',dur:2.6,flota:true,pulso:true}),
+   zorro:actor('pliegue',1270,130,330,{modo:'trota',dur:2.2,visible:false})};},
+ fondo(){papel('#fdf2f0');aguada(420,AL-130,520,140,'#e896b477');if(hecho){aguada(1050,AL*.5,520,460,'#f4aac355');aguada(1350,AL-90,330,110,'#eea45a66');}},
+ toca(n,a,A){
+   if(!anima(a))return;
+   if(n==='polilla'){
+     if(!hecho){hecho=true;a.img='prosa';a.pulso=false;a.h=360;son('mariposa');mancha(a.cx,a.cy,520,TINTA.rosa,3);suelta('estrella',a.cx,a.cy,22,TINTA.rosa);consigue('rosa',a);
+       setTimeout(()=>{if(P===A){A.zorro.visible=true;A.zorro.entra=t;son('zorro');son('hojas',{retraso:.3});}},1800);}
+     else{son('aleteo');suelta('chispa',a.cx,a.cy,10,TINTA.rosa);}
+   } else if(n==='zorro'){a.entra=undefined;son('zorro');suelta('hoja',a.cx,a.cy,6);}
+   else{suelta('estrella',a.cx,a.cy-80,9,n==='alba'?TINTA.violeta:TINTA.rosa);son('campanillas');window.Sonido&&Sonido.voz(n==='alba'?'alba':'alejandra','');}
+ }},
+/* seguirá: de momento, el jardín para jugar */
+{cap:3, titulo:'A jugar al jardín', jardin:true}
+];
+
+let sonando=false, pasando=false;
+function va(n){
+  if(n<-1||n>=PAGINAS.length)return;
+  pag=n; tPag=t; hecho=false; trozos=[]; manchas=[]; vuelo=null; P=null;
+  gotas=n>2?1:0;
+  const p=PAGINAS[n];
+  PORTADA.style.display=n<0?'flex':'none'; CASA.style.display=n<0?'none':'block';
+  J.style.display=p&&p.jardin?'block':'none';
+  if(p&&p.jardin){try{Sonido.musica(null);}catch(e){}J.src='jardin.html';return;}
+  J.removeAttribute('src');
+  if(!p){try{Sonido.musica(null);}catch(e){}return;}
+  P=p.inicia();
+  try{Sonido.musica(p.musica);Sonido.color(n);}catch(e){}
+  son('pagina');
+}
+/* paso de página: fundido corto; al cambiar de capítulo, telón con su nombre */
+function pasa(n){
+  if(pasando||n<0||n>=PAGINAS.length)return;
+  pasando=true;
+  const p=PAGINAS[n], nuevo=pag<0||PAGINAS[pag].cap!==p.cap;
+  TELON.innerHTML=nuevo?(p.jardin?'':'<small>Capítulo '+p.cap+'</small>')+'<span>'+p.titulo+'</span>':'';
+  TELON.classList.add('on');
+  if(nuevo){try{Sonido.musica(null);}catch(e){} son('campanillas'); son('pincelada',{retraso:.2});}
+  setTimeout(()=>{va(n);},nuevo?1900:520);
+  setTimeout(()=>{TELON.classList.remove('on');tPag=t;pasando=false;},nuevo?2100:650);
+}
+
+/* ---------- toques ---------- */
+function despierta(){
+  if(!window.Sonido)return;
+  try{
+    Sonido.iniciar();
+    if(!sonando){sonando=true;
+      const antes=localStorage.getItem('libro-mute'); Sonido.silencio(false); if(antes!==null)localStorage.setItem('libro-mute',antes); // no tocar el ajuste del juego
+      const v=Sonido.volumen(); Sonido.volumen({musica:v.musica*.7});   // música de fondo suave
+    }
+  }catch(e){}
+}
+const listo=()=>hecho&&t-tPag>3 || t-tPag>14;
+const flechaS=()=>({x:AN-110,y:AL-110,r:88}), flechaA=()=>({x:80,y:AL-80,r:52});
+function toca(x,y){
+  despierta(); ultimo=t;
+  if(!P||pasando||t-tPag<.6)return;
+  const s=flechaS(), a=flechaA();
+  if(listo()&&Math.hypot(x-s.x,y-s.y)<s.r+25){pasa(pag+1);return;}
+  if(pag>0&&Math.hypot(x-a.x,y-a.y)<a.r+10){pasa(pag-1);return;}
+  const i=Math.round((x-800)/120)+2;
+  if(y>AL-120&&i>=0&&i<gotas){son('gota',{i});suelta('chispa',x,AL-80,8,TINTA[ORDEN[i]]);return;}
+  let mejor=null,d0=1e9;
+  for(const [n,o] of Object.entries(P)){const d=tocado(o,x,y);if(d<d0){d0=d;mejor=n;}}
+  const p=PAGINAS[pag];
+  if(mejor){p.toca(mejor,P[mejor],P);return;}
+  if(p.nada){p.nada(x,y);return;}
+  const c=TINTA[uno(ORDEN)]; mancha(x,y,150,c); suelta('chispa',x,y,6,c); son('gota',{i:Math.random()*5|0});
+}
+// varios dedos a la vez; nada de zoom, menús ni arrastrar la página
+cv.addEventListener('pointerdown',e=>{e.preventDefault();const k=W/innerWidth;toca((e.clientX*k-OX())/S,e.clientY*k/S);});
+for(const n of ['touchend','click'])addEventListener(n,despierta);   // Safari solo deja sonar tras levantar el dedo
+for(const n of ['touchstart','touchmove','touchend'])cv.addEventListener(n,e=>e.preventDefault(),{passive:false});
+cv.addEventListener('touchend',despierta);
+for(const n of ['gesturestart','gesturechange','dblclick','contextmenu','selectstart'])addEventListener(n,e=>e.preventDefault(),{passive:false});
+// portada (la usan los padres)
+document.getElementById('empezar').addEventListener('click',()=>{despierta();if(IMG.fondo)pasa(0);});
+for(const b of PORTADA.querySelectorAll('nav button'))b.addEventListener('click',()=>{despierta();if(IMG.fondo)pasa(+b.dataset.pag);});
+// casita: hay que mantenerla 3 s
+let pulsa=0;
+const suelta_=()=>{clearInterval(pulsa);pulsa=0;CASA.style.setProperty('--k','0%');};
+CASA.addEventListener('pointerdown',e=>{e.preventDefault();suelta_();const t0=performance.now();
+  pulsa=setInterval(()=>{const k=(performance.now()-t0)/3000;CASA.style.setProperty('--k',Math.min(100,k*100)+'%');if(k>=1){suelta_();if(!pasando)va(-1);}},50);});
+for(const n of ['pointerup','pointercancel','pointerleave'])CASA.addEventListener(n,suelta_);
+CASA.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+
+/* ---------- dibujo ---------- */
+function texto(lineas){
+  const tam=Math.min(58,AL*.05), alto=tam*1.32, ancho=()=>Math.max(...lineas.map(l=>g.measureText(l).width));
+  g.font=`800 ${tam}px Cuento, system-ui`; g.textAlign='center'; g.textBaseline='top';
+  aguada(800,30+alto*lineas.length/2,ancho()*.72+80,alto*lineas.length*.85+20,'#fbf6ebee');
+  g.fillStyle='#4a3426'; lineas.forEach((l,i)=>g.fillText(l,800,34+i*alto));
+}
+function flecha(f,dir,a){g.save();g.globalAlpha=a;g.fillStyle='#fffaf0';g.strokeStyle='#8a5a3a';g.lineWidth=6;g.beginPath();g.arc(f.x,f.y,f.r,0,7);g.fill();g.stroke();
+  g.lineWidth=f.r*.2;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(f.x-dir*f.r*.18,f.y-f.r*.38);g.lineTo(f.x+dir*f.r*.25,f.y);g.lineTo(f.x-dir*f.r*.18,f.y+f.r*.38);g.stroke();g.restore();}
+function filaGotas(){
+  for(let i=0;i<5;i++){const n=ORDEN[i], im=(i<gotas?IMG:GRIS)['gota_'+n], h=100, w=h*im.width/im.height; g.globalAlpha=i<gotas?1:.6; g.drawImage(im,800+(i-2)*120-w/2,AL-112,w,h); g.globalAlpha=1;}
+  if(vuelo){const k=Math.min(1,(t-vuelo.t0)/1.4), i=ORDEN.indexOf(vuelo.color), im=IMG['gota_'+vuelo.color], h=190-90*k, w=h*im.width/im.height;
+    const x=vuelo.x+(800+(i-2)*120-vuelo.x)*k*k, y=vuelo.y+(AL-62-vuelo.y)*k*k-Math.sin(k*Math.PI)*220; g.drawImage(im,x-w/2,y-h/2,w,h);
+    if(k>=1){gotas=i+1;vuelo=null;suelta('estrella',800+(i-2)*120,AL-70,14,TINTA[ORDEN[i]]);son('gotaAgua');}}
+}
+let antes=0;
+function cuadro(ms){
+  const dt=Math.min(.05,(ms-antes)/1000||0); antes=ms; t+=dt;
+  if(P){
+    const p=PAGINAS[pag];
+    g.setTransform(1,0,0,1,0,0); g.fillStyle='#f3e6cf'; g.fillRect(0,0,W,H); g.setTransform(S,0,0,S,OX(),0);
+    p.fondo(); pintaManchas();
+    for(const a of Object.values(P))dibuja(a);
+    pintaTrozos(dt); texto(p.texto); filaGotas();
+    if(pag>0)flecha(flechaA(),-1,.75);
+    if(listo()){const f=flechaS();f.r=88*(1+Math.sin(t*3.5)*.06);flecha(f,1,1);}
+  }
+  requestAnimationFrame(cuadro);
+}
+const carga=n=>new Promise((ok,mal)=>{const i=new Image();i.onload=()=>{IMG[n]=i;ok();};i.onerror=mal;i.src='img/'+n+'.webp';});
+Promise.all([...NOMBRES.map(carga),document.fonts.load('800 40px Cuento').catch(()=>{})]).then(()=>{
+  for(const n of ['fondo','violetaC','rosaC','hoja',...ORDEN.map(c=>'gota_'+c)])GRIS[n]=desteñir(IMG[n]);
+  GRIS.triste=IMG.triste;
+  medir(); va(-1); requestAnimationFrame(cuadro);
+  window.__c={va,pasa,toca,get P(){return P},get AL(){return AL},get gotas(){return gotas},toc:n=>toca(P[n].cx,P[n].cy),flecha:()=>{const f=flechaS();toca(f.x,f.y)}};
+});
+})();
+</script>
+<script>
+// Guardar el cuento para verlo sin internet. El juego (carpeta de arriba) tiene su propio
+// service worker, que guarda cualquier página que se abre como si fuera su portada: se repara aquí.
+if('serviceWorker' in navigator){
+  const repara=async()=>{try{
+    for(const k of await caches.keys()){
+      if(!k.startsWith('libro-')||k==='libro-img')continue;
+      const c=await caches.open(k), url=new URL('../index.html',location.href).href, x=await c.match(url);
+      if(x&&(await x.text()).includes('name="es-cuento"')){const r=await fetch(url+'?r='+Date.now(),{cache:'no-store'});if(r.ok)await c.put(url,r);}
+    }
+  }catch(e){}};
+  addEventListener('load',()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+    navigator.serviceWorker.ready.then(r=>r.active&&r.active.postMessage('guarda'));
+    for(const ms of [1500,6000])setTimeout(repara,ms);
+  });
+}
+</script>
+</body>
+</html>

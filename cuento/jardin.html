@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="es-cuento" content="1">
+<title>Cuento para tocar: el jardín</title>
+<meta name="claude:search" content="Boceto de una página de un cuento para tocar para niños muy pequeños, en acuarela. En un jardín desteñido, cada toque devuelve el color, mueve un personaje o una flor y suena. No hay texto, botones ni forma de perder.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#f3e6cf}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Jardín de cuento: toca para devolverle el color"></canvas>
+<script src="orquesta-datos.js"></script>
+<script src="sonido.js"></script>
+<script>
+(()=>{
+'use strict';
+const WW=2048, WH=1309, K=0.75;           // mundo del dibujo y escala de los lienzos de fondo
+const cv=document.getElementById('c'), g=cv.getContext('2d');
+const IMG={}, GRIS={};
+const nombres=['fondo','delante','alba','albaSopla','ale','aleFarol','zorro','violeta','violetaC','rosa','rosaC','hoja',
+  ...[1,2,3,4,5,6].map(i=>'polilla'+i), ...[1,2,3,4,5,6,7,8].map(i=>'trote'+i)];
+const lienzo=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
+function desteñir(img){                    // versión casi sin color (sin ctx.filter: Safari no lo tiene)
+  const c=lienzo(img.width,img.height), x=c.getContext('2d'); x.drawImage(img,0,0);
+  const d=x.getImageData(0,0,c.width,c.height), p=d.data;
+  for(let i=0;i<p.length;i+=4){
+    const l=p[i]*.3+p[i+1]*.59+p[i+2]*.11;
+    p[i]=(l+(p[i]-l)*.1)*.82+46; p[i+1]=(l+(p[i+1]-l)*.1)*.82+43; p[i+2]=(l+(p[i+2]-l)*.1)*.82+38;
+  }
+  x.putImageData(d,0,0); return c;
+}
+let fondoRev, delRev;                      // lo que ya ha recuperado color
+
+/* ---------- vista ---------- */
+let W=0,H=0,S=1,OX=0,OY=0;
+function medir(){
+  const dpr=Math.min(devicePixelRatio||1,2);
+  W=cv.width=Math.round(innerWidth*dpr); H=cv.height=Math.round(innerHeight*dpr);
+  S = W>H ? Math.max(W/WW,H/WH) : W/WW;    // apaisado llena; en vertical se ve entero
+  OX=(W-WW*S)/2; OY = W>H ? H-WH*S : (H-WH*S)/2;
+}
+addEventListener('resize',medir);
+
+/* ---------- cosas que se tocan (x = centro, y = pies) ---------- */
+const cosas={
+  alba:{x:330,y:1215,h:430,r:190,p:0,t:-9},
+  violeta:{x:560,y:1235,h:270,r:150,p:0,t:-9},
+  zorro:{x:850,y:1185,h:245,r:170,p:0,t:-9},
+  rosa:{x:1090,y:1240,h:280,r:150,p:0,t:-9},
+  ale:{x:1340,y:1215,h:430,r:180,p:0,t:-9},
+  fuente:{x:1558,y:1095,r:130,p:0,t:-9,cy:1030},
+  arbol:{x:1860,y:900,r:250,p:0,t:-9,cy:720},
+  polilla:{x:1060,y:640,h:240,r:190,p:0,t:-9,volando:false}
+};
+let manchas=[], trocitos=[], t=0, ultimoToque=0, fiesta=0, apagando=0, sonando=false;
+const azar=(a,b)=>a+Math.random()*(b-a);
+const son=(n,o)=>window.Sonido&&Sonido.efecto(n,o);
+
+function mancha(x,y,R,dur){
+  const pts=[]; for(let i=0;i<22;i++)pts.push(azar(.78,1.12));
+  manchas.push({x,y,R,pts,t0:t,dur:dur||1.1});
+}
+function pintaMancha(m){
+  const k=Math.min(1,(t-m.t0)/m.dur), r=m.R*(1-Math.pow(1-k,2));
+  for(const [dest,src] of [[fondoRev,IMG.fondo],[delRev,IMG.delante]]){
+    const x=dest.getContext('2d');
+    for(const [esc,a] of [[1,.10],[.85,.22],[.68,.6]]){
+      x.save(); x.beginPath();
+      m.pts.forEach((q,i)=>{const an=i/m.pts.length*Math.PI*2, px=(m.x+Math.cos(an)*r*q*esc)*K, py=(m.y+Math.sin(an)*r*q*esc)*K; i?x.lineTo(px,py):x.moveTo(px,py);});
+      x.closePath(); x.clip(); x.globalAlpha=a; x.drawImage(src,0,0); x.restore();
+    }
+  }
+  return k<1;
+}
+function suelta(tipo,x,y,n,color){
+  for(let i=0;i<n;i++)trocitos.push({tipo,x:x+azar(-60,60),y:y+azar(-50,50),vx:azar(-90,90),
+    vy:tipo==='gota'?azar(-420,-200):tipo==='pelusa'?azar(-120,-20):azar(-60,40),
+    a:azar(0,6),va:azar(-3,3),t0:t,vida:azar(1.8,3.2),r:azar(.7,1.2),color});
+}
+
+const hace={
+  alba(o){ mancha(o.x,o.y-220,360); suelta('pelusa',o.x+90,o.y-300,16); son('capa'); son('campanillas',{retraso:.15}); window.Sonido&&Sonido.voz('alba',''); },
+  ale(o){ mancha(o.x,o.y-220,420); suelta('chispa',o.x+80,o.y-390,18,'#ffd36b'); son('linterna'); window.Sonido&&Sonido.voz('alejandra',''); },
+  zorro(o){ mancha(o.x,o.y-100,380); son('zorro'); son('hojas',{retraso:.2}); },
+  violeta(o){ mancha(o.x,o.y-140,330); suelta('chispa',o.x,o.y-200,14,'#a98ad8'); son('gota',{i:1}); },
+  rosa(o){ mancha(o.x,o.y-140,330); suelta('chispa',o.x,o.y-200,14,'#f09ab5'); son('gota',{i:3}); },
+  fuente(o){ mancha(o.x,o.cy,330); suelta('gota',o.x,o.cy-60,20,'#7fb8d8'); son('chapoteo'); son('gotaAgua',{retraso:.25}); },
+  arbol(o){ mancha(o.x,o.cy,520); for(let i=0;i<9;i++)suelta('hoja',o.x-60-azar(-60,300),o.cy+azar(-80,160),1); son('hojas'); son('pajaros',{retraso:.3}); },
+  polilla(o){ mancha(o.x,o.y,300); son('aleteo'); window.Sonido&&Sonido.voz('polilla',''); }
+};
+
+function toca(px,py){
+  const x=(px-OX)/S, y=(py-OY)/S;
+  if(!sonando&&window.Sonido){ sonando=true; try{Sonido.iniciar();Sonido.musica('jardin');Sonido.color(0);}catch(e){} }
+  else if(window.Sonido) Sonido.iniciar();
+  ultimoToque=t; apagando=0;
+  let mejor=null, d0=1;
+  for(const [n,o] of Object.entries(cosas)){
+    const cx=o.x, cy=o.cy!==undefined?o.cy:(n==='polilla'?o.py||o.y:o.y-o.h/2);
+    const d=Math.hypot(x-(n==='polilla'?o.px||o.x:cx),y-cy)/o.r;
+    if(d<d0){d0=d;mejor=n;}
+  }
+  if(!mejor){ mancha(x,y,170); suelta('chispa',x,y,8,['#e9a34b','#a98ad8','#f09ab5','#8fbf7a'][Math.random()*4|0]); son('gota',{i:Math.random()*5|0}); return; }
+  const o=cosas[mejor];
+  if(t-o.t<.7)return;                      // un manotazo repetido no amontona sonidos
+  o.t=t; const nuevo=o.p===0; o.p=Math.max(o.p,.001); hace[mejor](o);
+  const n=Object.values(cosas).filter(c=>c.p>0).length;
+  window.Sonido&&Sonido.color(Math.min(4,n>>1));
+  if(nuevo&&n===Object.keys(cosas).length&&!fiesta) fiesta=t+1.4;
+}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();const k=cv.width/innerWidth;toca(e.clientX*k,e.clientY*k);});
+addEventListener('contextmenu',e=>e.preventDefault());
+
+/* ---------- dibujo ---------- */
+function sprite(nombre,x,y,h,p,esc,giro){
+  const im=IMG[nombre], w=h*im.width/im.height;
+  g.save(); g.translate(x,y); g.rotate(giro||0); g.scale(esc?esc[0]:1,esc?esc[1]:1);
+  if(p<1)g.drawImage(GRIS[nombre],-w/2,-h,w,h);
+  if(p>0){g.globalAlpha=p;g.drawImage(im,-w/2,-h,w,h);}
+  g.restore();
+}
+const sombra=(x,y,w)=>{g.fillStyle='rgba(90,66,40,.18)';g.beginPath();g.ellipse(x,y-6,w,w*.16,0,0,7);g.fill();};
+function bote(o,alto){const k=(t-o.t)/.7;return k>0&&k<1?Math.sin(k*Math.PI)*alto:0;}
+function meneo(o){const k=t-o.t;return k<1.6?Math.sin(k*11)*(1-k/1.6):0;}
+
+let antes=0;
+function cuadro(ms){
+  const dt=Math.min(.05,(ms-antes)/1000||0); antes=ms; t+=dt;
+  manchas=manchas.filter(pintaMancha);
+  if(fiesta>0&&t>fiesta){
+    fiesta=0; mancha(WW/2,WH*.65,1700,2.6); son('colorVuelve');
+    for(let i=0;i<30;i++)suelta('hoja',azar(100,1950),azar(330,520),1); for(let i=0;i<22;i++)suelta('pelusa',azar(150,1900),azar(380,900),1);
+    cosas.zorro.t=t; cosas.alba.t=t; cosas.ale.t=t; cosas.polilla.t=t;
+    fiesta=-1;
+  }
+  if(fiesta===-1&&t-ultimoToque>25){fiesta=0;apagando=t;}
+  if(apagando){
+    const a=dt*.9;
+    for(const [dest,src] of [[fondoRev,GRIS.fondo],[delRev,GRIS.delante]]){const x=dest.getContext('2d');x.globalAlpha=a;x.drawImage(src,0,0);x.globalAlpha=1;}
+    for(const o of Object.values(cosas))o.p=Math.max(0,o.p-dt*.3);
+    if(t-apagando>5){apagando=0;fondoRev.getContext('2d').drawImage(GRIS.fondo,0,0);const x=delRev.getContext('2d');x.clearRect(0,0,delRev.width,delRev.height);x.drawImage(GRIS.delante,0,0);for(const o of Object.values(cosas))o.p=0;window.Sonido&&Sonido.color(0);}
+  } else for(const o of Object.values(cosas)) if(o.p>0)o.p=Math.min(1,o.p+dt*1.3);
+
+  g.setTransform(1,0,0,1,0,0); g.fillStyle='#f3e6cf'; g.fillRect(0,0,W,H);
+  g.setTransform(S,0,0,S,OX,OY);
+  g.drawImage(fondoRev,0,0,WW,WH);
+
+  // fuente: un hilo de agua que salta al tocarla
+  const c=cosas;
+  // Polilla: flota; al tocarla da una vuelta grande
+  { const o=c.polilla, k=(t-o.t)/3.2, vuela=k>=0&&k<1;
+    const a=vuela?k*Math.PI*2:0;
+    o.px=o.x+(vuela?Math.sin(a)*520:Math.sin(t*.6)*40);
+    o.py=o.y+(vuela?(Math.cos(a)-1)*120:Math.sin(t*1.7)*18);
+    const f=1+(Math.floor(t*(vuela?14:6))%6);
+    sprite('polilla'+f,o.px,o.py+o.h/2,o.h,o.p,[vuela&&Math.cos(a)<0?-1:1,1]); }
+
+  // Don Pliegue: sentado; al tocarlo da un trote y vuelve
+  { const o=c.zorro, k=(t-o.t)/2.2;
+    if(k>=0&&k<1){
+      const ida=k<.5, u=ida?k*2:2-k*2, x=o.x+Math.sin(u*Math.PI/2)*190, y=o.y-Math.abs(Math.sin(k*Math.PI*4))*70;
+      sombra(x,o.y,90); sprite('trote'+(1+Math.floor(t*14)%8),x,y,o.h*.82,o.p,[ida?1:-1,1]);
+    } else { sombra(o.x,o.y,90); sprite('zorro',o.x,o.y,o.h,o.p,[1,1+Math.sin(t*2)*.012]); } }
+
+  for(const [n,quieta,accion] of [['alba','alba','albaSopla'],['ale','ale','aleFarol']]){
+    const o=c[n], activa=t-o.t<2.2, b=bote(o,60), img=activa?accion:quieta;
+    sombra(o.x,o.y,85); sprite(img,o.x,o.y-b,o.h,o.p,[1,1+Math.sin(t*1.8+o.x)*.008]);
+  }
+  for(const [n,cap,flor] of [['violeta','violetaC','violeta'],['rosa','rosaC','rosa']]){
+    const o=c[n], abre=Math.min(1,o.p*1.4), e=1+bote(o,.18);
+    sombra(o.x,o.y,60);
+    sprite(o.p>.35?flor:cap,o.x,o.y,o.h*(o.p>.35?.8+.2*abre:.85),o.p,[e,e],Math.sin(t*1.3+o.x)*.025+meneo(o)*.12);
+  }
+
+  // hojas, gotas, pelusas y chispas
+  trocitos=trocitos.filter(q=>{
+    const e=t-q.t0; if(e>q.vida)return false;
+    q.vy+=(q.tipo==='gota'?900:q.tipo==='hoja'?120:q.tipo==='pelusa'?-8:-30)*dt;
+    if(q.tipo==='hoja')q.vy=Math.min(q.vy,190);
+    q.x+=(q.vx+(q.tipo==='hoja'||q.tipo==='pelusa'?Math.sin(t*3+q.a)*90:0))*dt; q.y+=q.vy*dt; q.a+=q.va*dt;
+    g.save(); g.globalAlpha=Math.min(1,(q.vida-e)*1.5); g.translate(q.x,q.y);
+    if(q.tipo==='hoja'){g.rotate(q.a);const w=62*q.r;g.drawImage(IMG.hoja,-w/2,-w*.44,w,w*.88);}
+    else if(q.tipo==='pelusa'){g.strokeStyle='rgba(255,252,240,.95)';g.lineWidth=3;g.shadowColor='rgba(110,80,50,.6)';g.shadowBlur=4;g.rotate(Math.sin(q.a)*.4);g.beginPath();g.moveTo(0,0);g.lineTo(0,24*q.r);for(let i=0;i<7;i++){const an=Math.PI*(1.05+i*.15);g.moveTo(0,0);g.lineTo(Math.cos(an)*17*q.r,Math.sin(an)*17*q.r);}g.stroke();g.fillStyle='#8a6a42';g.fillRect(-3,22*q.r,6,9);}
+    else{g.fillStyle=q.color;g.beginPath();g.arc(0,0,(q.tipo==='gota'?9:11)*q.r,0,7);g.fill();}
+    g.restore(); return true;
+  });
+
+  // ramas de arriba pegadas al borde superior, hierba de abajo al inferior
+  const arriba=Math.max(0,-OY/S), dw=delRev.width, corte=delRev.height*.5;
+  g.drawImage(delRev,0,0,dw,corte, 0,arriba-(H>W?0:20),WW,corte/K);
+  g.drawImage(delRev,0,corte,dw,delRev.height-corte, 0,corte/K+125,WW,WH-corte/K);
+  requestAnimationFrame(cuadro);
+}
+
+Promise.all(nombres.map(n=>new Promise((ok,mal)=>{const i=new Image();i.onload=()=>{IMG[n]=i;ok();};i.onerror=mal;i.src='img/'+n+'.webp';}))).then(()=>{
+  for(const n of nombres) if(n!=='hoja') GRIS[n]=desteñir(IMG[n]);
+  fondoRev=lienzo(IMG.fondo.width,IMG.fondo.height); fondoRev.getContext('2d').drawImage(GRIS.fondo,0,0);
+  delRev=lienzo(IMG.delante.width,IMG.delante.height); delRev.getContext('2d').drawImage(GRIS.delante,0,0);
+  medir(); requestAnimationFrame(cuadro);
+  window.__cuento={cosas,toca:n=>{const o=cosas[n];toca(OX+(o.px||o.x)*S,OY+(o.cy!==undefined?o.cy:(o.py||o.y-o.h/2))*S);}};
+});
+})();
+</script>
+</body>
+</html>

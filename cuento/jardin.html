@@ -22,7 +22,7 @@ const WW=2048, WH=1309, K=0.75;           // mundo del dibujo y escala de los li
 const cv=document.getElementById('c'), g=cv.getContext('2d');
 const IMG={}, GRIS={};
 const nombres=['fondo','delante','alba','albaSopla','ale','aleFarol','zorro','violeta','violetaC','rosa','rosaC','hoja',
-  ...[1,2,3,4,5,6].map(i=>'polilla'+i), ...[1,2,3,4,5,6,7,8].map(i=>'trote'+i)];
+  'pfrente','pfrente_color','destello','petalo_rosa','petalo_violeta','semilla',...['naranja','azul','verde','rosa','violeta'].map(c=>'mancha_'+c), ...[1,2,3,4,5,6,7,8].map(i=>'trote'+i)];
 const lienzo=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
 function desteñir(img){                    // versión casi sin color (sin ctx.filter: Safari no lo tiene)
   const c=lienzo(img.width,img.height), x=c.getContext('2d'); x.drawImage(img,0,0);
@@ -60,19 +60,19 @@ let manchas=[], trocitos=[], t=0, ultimoToque=0, fiesta=0, apagando=0, sonando=f
 const azar=(a,b)=>a+Math.random()*(b-a);
 const son=(n,o)=>window.Sonido&&Sonido.efecto(n,o);
 
-function mancha(x,y,R,dur){
-  const pts=[]; for(let i=0;i<22;i++)pts.push(azar(.78,1.12));
-  manchas.push({x,y,R,pts,t0:t,dur:dur||1.1});
-}
+// el color vuelve a través de una salpicadura de acuarela pintada (no de una forma geométrica)
+const pincel=[], tmp=document.createElement('canvas');
+function mancha(x,y,R,dur){ manchas.push({x,y,R,b:Math.random()*5|0,giro:azar(0,6.3),t0:t,dur:dur||1.1}); }
 function pintaMancha(m){
-  const k=Math.min(1,(t-m.t0)/m.dur), r=m.R*(1-Math.pow(1-k,2));
+  const k=Math.min(1,(t-m.t0)/m.dur), r=m.R*(1-Math.pow(1-k,2))*1.15;
+  if(r<4)return true;
+  if(!pincel[m.b]){const c=lienzo(256,256),p=c.getContext('2d');const im=IMG['mancha_'+['naranja','azul','verde','rosa','violeta'][m.b]];for(const [dx,dy,w] of [[48,48,164],[10,70,110],[120,20,116],[130,120,108],[40,130,104],[96,0,70],[4,30,74]])p.drawImage(im,dx,dy,w,w);pincel[m.b]=c;}
   for(const [dest,src] of [[fondoRev,IMG.fondo],[delRev,IMG.delante]]){
-    const x=dest.getContext('2d');
-    for(const [esc,a] of [[1,.10],[.85,.22],[.68,.6]]){
-      x.save(); x.beginPath();
-      m.pts.forEach((q,i)=>{const an=i/m.pts.length*Math.PI*2, px=(m.x+Math.cos(an)*r*q*esc)*K, py=(m.y+Math.sin(an)*r*q*esc)*K; i?x.lineTo(px,py):x.moveTo(px,py);});
-      x.closePath(); x.clip(); x.globalAlpha=a; x.drawImage(src,0,0); x.restore();
-    }
+    const lado=r*2*K, x0=m.x*K-lado/2, y0=m.y*K-lado/2, n=Math.max(8,Math.min(1400,Math.round(lado))), e=n/lado;
+    tmp.width=tmp.height=n; const q=tmp.getContext('2d');
+    q.translate(n/2,n/2); q.rotate(m.giro); q.drawImage(pincel[m.b],-n/2,-n/2,n,n); q.setTransform(1,0,0,1,0,0);
+    q.globalCompositeOperation='source-in'; q.drawImage(src,-x0*e,-y0*e,src.width*e,src.height*e);
+    const x=dest.getContext('2d'); x.globalAlpha=.3; x.drawImage(tmp,x0,y0,lado,lado); x.globalAlpha=1;
   }
   return k<1;
 }
@@ -123,10 +123,32 @@ function sprite(nombre,x,y,h,p,esc,giro){
   if(p>0){g.globalAlpha=p;g.drawImage(im,-w/2,-h,w,h);}
   g.restore();
 }
+// chispas y gotas: pétalos, destellos y gotitas de acuarela
+const RGB={'#ffd36b':'naranja','#e9a34b':'naranja','#a98ad8':'violeta','#f09ab5':'rosa','#8fbf7a':'verde','#7fb8d8':'azul'};
+function pinta(q){
+  const c=RGB[q.color]||'naranja';
+  if(q.tipo==='gota'){const w=24*q.r;g.drawImage(IMG.mancha_azul,-w*.4,-w*.65,w*.8,w*1.3);return;}
+  const d=q.d||(q.d=Math.random());
+  if(d<.34){g.rotate(q.a);const w=34*q.r, im=IMG[c==='violeta'||c==='azul'?'petalo_violeta':'petalo_rosa'];g.drawImage(im,-w/2,-w/2,w,w);}
+  else if(d<.55){const w=56*q.r;g.drawImage(IMG.destello,-w/2,-w/2,w,w);}
+  else{g.rotate(q.a);const w=30*q.r;g.drawImage(IMG['mancha_'+c],-w/2,-w/2,w,w);}
+}
 const sombra=(x,y,w)=>{g.fillStyle='rgba(90,66,40,.18)';g.beginPath();g.ellipse(x,y-6,w,w*.16,0,0,7);g.fill();};
 function bote(o,alto){const k=(t-o.t)/.7;return k>0&&k<1?Math.sin(k*Math.PI)*alto:0;}
 function meneo(o){const k=t-o.t;return k<1.6?Math.sin(k*11)*(1-k/1.6):0;}
 
+function alas(x,im,dx,dy,w,h,f){
+  const a=.39,b=.61, iw=im.width, ih=im.height, cw=w*(b-a);
+  x.drawImage(im,iw*a,0,iw*(b-a),ih, dx+w*a,dy,cw,h);
+  const ala=w*a*f;
+  x.drawImage(im,0,0,iw*a,ih, dx+w*a-ala+.5,dy,ala,h);
+  x.drawImage(im,iw*b,0,iw*(1-b),ih, dx+w*b-.5,dy,ala,h);
+}
+function volar(px,py,h,p,f,giro){
+  g.save(); g.translate(px,py); g.rotate(giro);
+  for(const [im,al] of [[IMG.pfrente,1],[IMG.pfrente_color,p]]){ if(al<=0)continue; g.globalAlpha=al; const w=h*im.width/im.height; alas(g,im,-w/2,-h/2,w,h,f); }
+  g.restore();
+}
 let antes=0;
 function cuadro(ms){
   const dt=Math.min(.05,(ms-antes)/1000||0); antes=ms; t+=dt;
@@ -156,8 +178,8 @@ function cuadro(ms){
     const a=vuela?k*Math.PI*2:0;
     o.px=o.x+(vuela?Math.sin(a)*520:Math.sin(t*.6)*40);
     o.py=o.y+(vuela?(Math.cos(a)-1)*120:Math.sin(t*1.7)*18);
-    const f=1+(Math.floor(t*(vuela?14:6))%6);
-    sprite('polilla'+f,o.px,o.py+o.h/2,o.h,o.p,[vuela&&Math.cos(a)<0?-1:1,1]); }
+    const f=1-(.5+.5*Math.sin(t*(vuela?22:7)))*(vuela?.34:.2);
+    volar(o.px,o.py,o.h*1.2,o.p,f,Math.sin(a)*.12+Math.sin(t*.9)*.05); }
 
   // Don Pliegue: sentado; al tocarlo da un trote y vuelve
   { const o=c.zorro, k=(t-o.t)/2.2;
@@ -184,8 +206,8 @@ function cuadro(ms){
     q.x+=(q.vx+(q.tipo==='hoja'||q.tipo==='pelusa'?Math.sin(t*3+q.a)*90:0))*dt; q.y+=q.vy*dt; q.a+=q.va*dt;
     g.save(); g.globalAlpha=Math.min(1,(q.vida-e)*1.5); g.translate(q.x,q.y);
     if(q.tipo==='hoja'){g.rotate(q.a);const w=62*q.r;g.drawImage(IMG.hoja,-w/2,-w*.44,w,w*.88);}
-    else if(q.tipo==='pelusa'){g.strokeStyle='rgba(255,252,240,.95)';g.lineWidth=3;g.shadowColor='rgba(110,80,50,.6)';g.shadowBlur=4;g.rotate(Math.sin(q.a)*.4);g.beginPath();g.moveTo(0,0);g.lineTo(0,24*q.r);for(let i=0;i<7;i++){const an=Math.PI*(1.05+i*.15);g.moveTo(0,0);g.lineTo(Math.cos(an)*17*q.r,Math.sin(an)*17*q.r);}g.stroke();g.fillStyle='#8a6a42';g.fillRect(-3,22*q.r,6,9);}
-    else{g.fillStyle=q.color;g.beginPath();g.arc(0,0,(q.tipo==='gota'?9:11)*q.r,0,7);g.fill();}
+    else if(q.tipo==='pelusa'){g.rotate(Math.sin(q.a)*.4);const h=52*q.r;g.drawImage(IMG.semilla,-h*.42,-h/2,h*.84,h);}
+    else pinta(q);
     g.restore(); return true;
   });
 
